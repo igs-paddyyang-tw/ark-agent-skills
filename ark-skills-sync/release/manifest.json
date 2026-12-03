@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.11-r58",
-  "commit": "7bf9c6f",
-  "generated_at": "2026-11-27T15:42:18+08:00",
+  "release": "skills-2026.12-r59",
+  "commit": "c93c73f",
+  "generated_at": "2026-12-03T16:14:41+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -252,9 +252,9 @@
       "updated": "2026-10-29"
     },
     "ark-game-proto": {
-      "version": "1.10.1",
-      "tree_hash": "sha256:7579e35100b286eb3a3487affdab618cb86eb0185eeff709b73dc732c5232541",
-      "contract_hash": "sha256:2942d68c707f52492a547b37ec67523bc453038a2fdb85ac85e0f274c416ad33",
+      "version": "1.11.0",
+      "tree_hash": "sha256:a66d5bc27eb71bade1622ea6da27a2e2b4004ef1d6b05d246ec0c3ab3175f0d6",
+      "contract_hash": "sha256:d60b4ac8cf794fdce9e6c3eb95c825fcd1ee316020701e4d99e8874a2daf3dda",
       "status": "active",
       "category": "view",
       "depends_on": [
@@ -276,7 +276,7 @@
         }
       ],
       "replaces": [],
-      "updated": "2026-11-06"
+      "updated": "2026-12-03"
     },
     "ark-game-quicktest": {
       "version": "2.6.0",
