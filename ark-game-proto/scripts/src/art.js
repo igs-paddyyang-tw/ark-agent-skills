@@ -254,7 +254,22 @@
     <text x="100" y="178" font-family="${FONT}" font-size="24" text-anchor="middle" fill="#fff3b0" font-weight="900">神燈</text>`,
     `<radialGradient id="mlsc" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#6a3fbf"/><stop offset="1" stop-color="#1a0b3a"/></radialGradient>` + goldGrad('gSCl'));
 
-  const SETS = { milefo: S, tiger_dragon: TD, three_pigs: TP, huffnpuff_open_house: HF, magic_lamp: ML };
+  // ───── fu_xing_gao_zhao_4（福星高照4）：通用吉祥字寶石（不仿原廠美術）；名稱 = 規格書符號代碼 ─────
+  const FX = {};
+  FX.M1 = gem('FX1', '#ff5f6d', '#8b0a1a', '財'); FX.M2 = gem('FX2', '#ffb347', '#8a4a06', '壽');
+  FX.M3 = gem('FX3', '#4facfe', '#0b2a6b', '祿'); FX.M4 = gem('FX4', '#47e891', '#0b5a2e', '喜');
+  FX.M5 = gem('FX5', '#c38bff', '#3a0f6b', '安');
+  FX.FA = card('A', '#2e7d5b', '#0e3326'); FX.FK = card('K', '#2b5aa8', '#0c1f45'); FX.FQ = card('Q', '#8e3b8e', '#2e0f33');
+  FX.WW = S.WW;
+  FX.SS = wrap(`<circle cx="100" cy="100" r="88" fill="url(#fxss)" stroke="#ffe08a" stroke-width="7"/>
+    <rect x="52" y="52" width="96" height="96" rx="8" transform="rotate(45 100 100)" fill="none" stroke="#ffe08a" stroke-width="5"/>
+    <text x="100" y="128" font-family="${FONT}" font-size="78" text-anchor="middle" fill="#ffe08a" font-weight="900">福</text>`,
+    `<radialGradient id="fxss" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#e5383b"/><stop offset="1" stop-color="#6a0d0d"/></radialGradient>`);
+
+  // ───── fu_xing_gao_zhao_3（福星高照3）：沿用 FX 吉祥字寶石；多一個白金 FW（主盤不出現，步步高升場景用色塊）─────
+  const FX3 = { ...FX, FW: gem('FX6', '#f4f7fb', '#5c6b80', '星') };
+
+  const SETS = { milefo: S, tiger_dragon: TD, three_pigs: TP, huffnpuff_open_house: HF, magic_lamp: ML, fu_xing_gao_zhao_4: FX, fu_xing_gao_zhao_3: FX3 };
 
   // 背景（廟宇紅金 + 雲紋）
   function background(w, h) {

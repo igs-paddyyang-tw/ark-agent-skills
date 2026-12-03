@@ -40,7 +40,9 @@
   const HC = C.model === 'house-collect';
   const HF = C.model === 'huff-house';
   const FC = C.model === 'frame-chest';
-  const exactOf = (c) => SlotCore.exact(c, HC ? { bonusN: 8000, mgN: 120000 } : HF || FC ? { bonusN: 20000 } : { bonusN: 40000 });
+  const FU = C.model === 'fu-collect';
+  const X3 = C.model === 'fx3-climb';                 // 福星高照3 步步高升（整手由模型自理；C++ 移植快測）
+  const exactOf = (c) => SlotCore.exact(c, HC ? { bonusN: 8000, mgN: 120000 } : HF || FC || FU || X3 ? { bonusN: 20000 } : { bonusN: 40000 });
   let E = exactOf(C);
   const groupDetail = T.fg_group_detail || {}, bonusSpec = T.bonus || {};
   const TX2 = T.bonus || {};                       // house：§2 三變體 + Free（adapter targets_extra）
@@ -184,7 +186,78 @@
       ${E.reelsets.map((r) => { const rs = C.reelsets[r.idx]; return `<tr><td>#${r.idx}</td><td>${esc(rs.desc || '')}</td><td class="num">${rs.use.join('')}</td><td class="num">${r.w}（${rs.w_xlsx}）</td><td class="num">${f(r.mg_rtp, 2)}%</td><td class="num">${f(r.trig, 3)}%</td></tr>`; }).join('')}</table>`;
     $('#pane-l1').innerHTML = h;
   }
+  // ───── fu-collect（福星高照4）L1 ─────
+  const FUZ = cfg.fg.group_zh || {};
+  function renderL1FU() {
+    E = exactOf(C);
+    const X = E.fu, par = cfg.go_parity || [], tolT = TS.tol || TOL;
+    const rows = [
+      ['主遊戲 RTP', TS.rtp_main, E.rtp_main, '%', vPP(E.rtp_main, TS.rtp_main, 0.2), '表 M-1 × 輪帶逐停點 × 243 Ways（解析；SS 不連線）'],
+      ['FG 觸發率', TS.fg_freq ? 100 / TS.fg_freq : null, E.fg_rate, '%', vRel(E.fg_rate, TS.fg_freq ? 100 / TS.fg_freq : null, 0.02), 'SS 顆數逐軸卷積（解析；門檻 G-FX4-1）'],
+      ['FG 平均倍率（不含 JP）', TS.fg_avg, E.fg_avg, '倍', vCI(E.fg_avg, TS.fg_avg, 3 * E.fg_avg_ci), `依觸發盤條件分布抽 ${credits(E.bonusN)} 場（±${f(E.fg_avg_ci)} 倍）`],
+      ['JP RTP（滿盤巨獎）', null, E.rtp_bonus, '%', 'pass', '表 J-1 × 滿盤率；照 Go 不進 FG 贏分（G-FX4-7）'],
+      ['總 RTP（含 JP）', TS.rtp_total, E.rtp_total, '%', vPP(E.rtp_total, TS.rtp_total, Math.max(tolT, 0.6)), `容許 ±${Math.max(tolT, 0.6)} pp（快測 95% CI ±0.85）`],
+    ];
+    const tot = rows[rows.length - 1];
+    $('#chipL1').innerHTML = `L1 精算總 RTP <b>${f(E.rtp_total, 2)}%</b> / 快測 ${f(TS.rtp_total, 2)}% ${badge(tot[4])}`;
+    let h = `<h3>一表看完：Go 快測（${credits(TS.spins)} 手）vs 引擎精算（fu-collect）</h3>
+      <p class="note">§2 目標讀 <code>${esc(T.src || '')}</code>。主遊戲與觸發率逐停點解析；FG 與進場紅福位置、倍數相關 → 先以「權重 × 該組觸發率」抽 MG 轉輪組，組內拒絕抽樣到 SS ≥ ${C.fu.minTrig}，抽倍數後跑整場。
+      ${par.length ? `<b>Go 逐局對照 ${par.map((x) => credits(x.spins) + ' 手').join(' + ')}、不一致 ${par.reduce((a, x) => a + x.mismatch, 0)}</b>（見「Go 對照」）。` : ''}</p>
+      <div class="kpis">
+        <div class="kpi"><div class="l">總 RTP（精算，含 JP）</div><div class="n">${f(E.rtp_total, 2)}%</div><div class="s">快測 ${f(TS.rtp_total, 2)}% · Δ ${f(E.rtp_total - TS.rtp_total, 2)} pp</div></div>
+        <div class="kpi"><div class="l">主遊戲 RTP</div><div class="n">${f(E.rtp_main, 3)}%</div><div class="s">快測 ${f(TS.rtp_main, 3)}%</div></div>
+        <div class="kpi"><div class="l">FG 每幾手一次</div><div class="n">${f(100 / E.fg_rate, 1)}</div><div class="s">快測 ${f(TS.fg_freq, 2)}</div></div>
+      </div>
+      <table><tr><th>指標</th><th>快測</th><th>精算</th><th>差</th><th>判定</th></tr>
+      ${rows.map((r) => `<tr title="${esc(r[5])}"><td>${r[0]}</td><td class="num">${r[1] == null ? '—' : f(r[1], 3) + r[3]}</td><td class="num">${f(r[2], 3)}${r[3]}</td><td class="num">${r[1] == null || r[2] == null ? '—' : f(r[2] - r[1], 3)}</td><td>${badge(r[4])}</td></tr>`).join('')}</table>
+      <h3>FG 結構（精算）</h3><table><tr><th>平均手數</th><th>平均箭頭</th><th>滿盤 JP</th><th>封頂</th></tr>
+      <tr><td class="num">${f(X.spins, 3)}</td><td class="num">${f(X.arrows, 3)}</td><td class="num">${f(X.jp_rate, 3)}%</td><td class="num">${f(X.cap_rate, 3)}%</td></tr></table>
+      <h3>強度組（表 F-1 依進場顆數抽）</h3>
+      <table><tr><th>組</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均手數</th><th>滿盤率</th><th>RTP 貢獻</th></tr>
+      ${C.G.map((g) => { const x = E.groups[g] || {}; return `<tr><td>${esc(g)}（${esc(FUZ[g] || '')}）</td><td class="num">${f(x.share)}%</td><td class="num">${x.n ? f(x.avg_win) + ' ±' + f(x.avg_ci) : '—'}</td><td class="num">${f(x.spins)}</td><td class="num">${x.n ? f(x.jp_rate, 2) + '%' : '—'}</td><td class="num">${f(x.rtp)}%</td></tr>`; }).join('')}</table>
+      <h3>進場 SS 顆數（佔 FG，解析）</h3><table><tr>${Object.keys(E.entry).filter((k) => E.entry[k] > 1e-3).map((k) => `<th>${k}</th>`).join('')}</tr>
+      <tr>${Object.keys(E.entry).filter((k) => E.entry[k] > 1e-3).map((k) => `<td class="num">${f(E.entry[k], 2)}%</td>`).join('')}</tr></table>
+      <h3>轉輪組：主遊戲 RTP 與觸發率逐組精算（表 M-1）</h3>
+      <table><tr><th>組</th><th>說明</th><th>R1～R5</th><th>權重</th><th>MG RTP</th><th>FG 觸發率</th></tr>
+      ${E.reelsets.map((r) => { const rs = C.reelsets[r.idx]; return `<tr><td>#${r.idx}</td><td>${esc(rs.desc || '')}</td><td class="num">${rs.use.join('')}</td><td class="num">${r.w}</td><td class="num">${f(r.mg_rtp, 2)}%</td><td class="num">${f(r.trig, 3)}%</td></tr>`; }).join('')}</table>`;
+    $('#pane-l1').innerHTML = h;
+  }
+  // ───── fx3-climb（福星高照3）L1 ─────
+  const X3Z = cfg.fg.group_zh || {};
+  function renderL1X3() {
+    E = exactOf(C);
+    const X = E.x3, par = cfg.go_parity || [], tolT = TS.tol || TOL;
+    const rows = [
+      ['主遊戲 RTP', TS.rtp_main, E.rtp_main, '%', vPP(E.rtp_main, TS.rtp_main, 0.2), '單一輪帶逐停點 × 243 Ways（解析；第 1 軸實際符號起算，WW 第 2 軸起）'],
+      ['FG 觸發率', TS.fg_freq ? 100 / TS.fg_freq : null, E.fg_rate, '%', vRel(E.fg_rate, TS.fg_freq ? 100 / TS.fg_freq : null, 0.02), 'SS 顆數逐軸卷積（解析；≥ feature_min）'],
+      ['步步高升 平均局數', TS.fg_spins, X.spins, '局', vRel(X.spins, TS.fg_spins, 0.01), '起始 6（Extra +2）＋ +1 局，上限 spin_cap'],
+      ['步步高升 平均倍率（不含 JP）', TS.fg_avg, E.fg_avg, '倍', vCI(E.fg_avg, TS.fg_avg, 3 * E.fg_avg_ci), `依觸發盤條件分布抽 ${credits(E.bonusN)} 場（±${f(E.fg_avg_ci)} 倍）`],
+      ['JP RTP（Grand 底獎＋累積池）', TS.rtp_jp, E.rtp_bonus, '%', 'pass', `底獎 ${f(X.jp_base, 3)}%＋池 ${f(X.jp_pool, 3)}%（池長期全數付出＝提撥率，G-FX3P-3）；快測 JP 樣本極少`],
+      ['總 RTP（含 JP）', TS.rtp_total, E.rtp_total, '%', vPP(E.rtp_total, TS.rtp_total, Math.max(tolT, 0.6)), `容許 ±${Math.max(tolT, 0.6)} pp（快測 95% CI ±0.63）`],
+    ];
+    const tot = rows[rows.length - 1];
+    $('#chipL1').innerHTML = `L1 精算總 RTP <b>${f(E.rtp_total, 2)}%</b> / 快測 ${f(TS.rtp_total, 2)}% ${badge(tot[4])}`;
+    $('#pane-l1').innerHTML = `<h3>一表看完：Go 快測（${credits(TS.spins)} 手）vs 引擎精算（fx3-climb）</h3>
+      <p class="note">§2 目標讀 <code>${esc(T.src || '')}</code>。規格書沒有參數表（G-FX3P-1）→ 參數全取快測設定檔。主遊戲與觸發率逐停點解析；步步高升與進場紅福位置相關 → 拒絕抽樣到 SS ≥ ${C.x3.feature_min} 後跑整場。
+      ${X.kill_active ? '<b>⚠️ 設定開了砍分閘門：解析不含重轉，總 RTP 不可比。</b>' : ''}
+      ${par.length ? `<b>Go 逐局對照 ${par.map((x) => credits(x.spins) + ' 手').join(' + ')}、不一致 ${par.reduce((a, x) => a + x.mismatch, 0)}</b>（贏分＋SFMT 耗用次數，見「Go 對照」）。` : ''}</p>
+      <div class="kpis">
+        <div class="kpi"><div class="l">總 RTP（精算，含 JP）</div><div class="n">${f(E.rtp_total, 2)}%</div><div class="s">快測 ${f(TS.rtp_total, 2)}% · Δ ${f(E.rtp_total - TS.rtp_total, 2)} pp</div></div>
+        <div class="kpi"><div class="l">主遊戲 RTP</div><div class="n">${f(E.rtp_main, 3)}%</div><div class="s">快測 ${f(TS.rtp_main, 3)}%</div></div>
+        <div class="kpi"><div class="l">步步高升 每幾手一次</div><div class="n">${f(100 / E.fg_rate, 1)}</div><div class="s">快測 ${f(TS.fg_freq, 2)}</div></div>
+      </div>
+      <table><tr><th>指標</th><th>快測</th><th>精算</th><th>差</th><th>判定</th></tr>
+      ${rows.map((r) => `<tr title="${esc(r[5])}"><td>${r[0]}</td><td class="num">${r[1] == null ? '—' : f(r[1], 3) + r[3]}</td><td class="num">${f(r[2], 3)}${r[3]}</td><td class="num">${r[1] == null || r[2] == null ? '—' : f(r[2] - r[1], 3)}</td><td>${badge(r[4])}</td></tr>`).join('')}</table>
+      <h3>步步高升結構（精算）</h3><table><tr><th>砍成 6 顆</th><th>平均白金</th><th>終局有分格</th><th>滿 15 格 Grand</th><th>分數上限提前結束</th></tr>
+      <tr><td class="num">${f(X.to6, 2)}%</td><td class="num">${f(X.fw, 3)}</td><td class="num">${f(X.fin, 2)}</td><td class="num">${f(X.grand_rate, 4)}%</td><td class="num">${f(X.exceed_rate, 3)}%</td></tr></table>
+      <h3>模式（super_gate 抽）</h3><table><tr><th>模式</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均局數</th><th>Grand 率</th><th>RTP 貢獻</th></tr>
+      ${C.G.map((g) => { const x = E.groups[g] || {}; return `<tr><td>${esc(g)}（${esc(X3Z[g] || '')}）</td><td class="num">${f(x.share)}%</td><td class="num">${x.n ? f(x.avg_win) + ' ±' + f(x.avg_ci) : '—'}</td><td class="num">${f(x.spins)}</td><td class="num">${x.n ? f(x.jp_rate, 3) + '%' : '—'}</td><td class="num">${f(x.rtp)}%</td></tr>`; }).join('')}</table>
+      <h3>進場 SS 顆數（佔 FG，解析；開場再依 to6_gate 砍）</h3><table><tr>${Object.keys(E.entry).filter((k) => E.entry[k] > 1e-3).map((k) => `<th>${k}</th>`).join('')}</tr>
+      <tr>${Object.keys(E.entry).filter((k) => E.entry[k] > 1e-3).map((k) => `<td class="num">${f(E.entry[k], 2)}%</td>`).join('')}</tr></table>`;
+  }
   function renderL1() {
+    if (X3) { renderL1X3(); return; }
+    if (FU) { renderL1FU(); return; }
     if (HC) { renderL1House(); return; }
     if (HF) { renderL1Huff(); return; }
     if (FC) { renderL1FC(); return; }
@@ -356,7 +429,7 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
       ['主遊戲命中率', TS.mg_hit, null, r.mg_hit, 196 * Math.sqrt((r.mg_hit / 100) * (1 - r.mg_hit / 100) / N), '%'],
       ['FG 觸發率', TS.fg_rate, E.fg_rate, r.fg_rate, ciFg, '%'],
       ['FG 平均倍率', TS.fg_avg, E.fg_avg, r.fg_avg, ciAvg, '倍'],
-      ...(CL || HC || HF || FC ? [] : [['平均初始基底', T.fg_detail?.base_avg, E.fg_base, r.fg_base, ciBase, '倍'],
+      ...(CL || HC || HF || FC || FU || X3 ? [] : [['平均初始基底', T.fg_detail?.base_avg, E.fg_base, r.fg_base, ciBase, '倍'],
         ['全放 888 佔 FG', T.fg_detail?.all888_rate, null, r.all888_rate, st.fgN ? 196 * Math.sqrt((r.all888_rate / 100) * (1 - r.all888_rate / 100) / st.fgN) : null, '%']]),
       ...(C.maxWin ? [['MaxWin 封頂局', null, null, r.cap_rate, null, '%']] : []),
     ];
@@ -368,7 +441,11 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
       ${rows.map((x) => { const ref = x[2] ?? x[1]; const v = x[4] != null ? vCI(x[3], ref, Math.max(x[4], 1e-9)) : vRel(x[3], ref, 0.02);
         return `<tr><td>${x[0]}</td><td class="num">${f(x[1], 3)}${x[5]}</td><td class="num">${x[2] == null ? '—' : f(x[2], 3) + x[5]}</td><td class="num">${f(x[3], 3)}${x[4] != null ? ' ±' + f(x[4], 3) : ''}</td><td>${badge(v)}</td></tr>`; }).join('')}</table>
       <p class="note">判定基準：有精算值時比「模擬 vs 精算」（驗引擎實作）；無精算值時比「模擬 vs 規格」。手數少時 FG 相關指標 CI 很寬，屬正常。</p>
-      ${FC ? `<h3>強度組（模擬）</h3><table><tr><th>組</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均手數</th><th>金箱≥4</th><th>Super／Ultra 事件</th><th>快測均倍</th></tr>
+      ${X3 ? `<h3>模式（模擬）</h3><table><tr><th>模式</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均局數</th><th>平均白金</th><th>Grand</th><th>提前結束</th></tr>
+      ${C.G.map((g) => { const x = r.groups[g] || {}; return `<tr><td>${esc(g)}（${esc(X3Z[g] || '')}）</td><td class="num">${f(x.share)}%</td><td class="num">${f(x.avg_win)}${x.n ? ' ±' + f(x.avg_ci) : ''}</td><td class="num">${f(x.spins)}</td><td class="num">${f(x.fw, 3)}</td><td class="num">${x.n ? f(x.jp_rate, 3) + '%' : '—'}</td><td class="num">${x.n ? f(x.exceed_rate, 2) + '%' : '—'}</td></tr>`; }).join('')}</table>`
+      : FU ? `<h3>強度組（模擬）</h3><table><tr><th>組</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均手數</th><th>平均箭頭</th><th>滿盤 JP</th><th>封頂</th></tr>
+      ${C.G.map((g) => { const x = r.groups[g] || {}; return `<tr><td>${esc(g)}（${esc(FUZ[g] || '')}）</td><td class="num">${f(x.share)}%</td><td class="num">${f(x.avg_win)}${x.n ? ' ±' + f(x.avg_ci) : ''}</td><td class="num">${f(x.spins)}</td><td class="num">${f(x.arrows)}</td><td class="num">${x.n ? f(x.jp_rate, 2) + '%' : '—'}</td><td class="num">${x.n ? f(x.cap_rate, 2) + '%' : '—'}</td></tr>`; }).join('')}</table>`
+      : FC ? `<h3>強度組（模擬）</h3><table><tr><th>組</th><th>佔 FG</th><th>均倍 ±CI</th><th>平均手數</th><th>金箱≥4</th><th>Super／Ultra 事件</th><th>快測均倍</th></tr>
       ${C.G.map((g) => { const x = r.groups[g] || {}; return `<tr><td>${esc(g)}（${esc(FCZ[g] || '')}）</td><td class="num">${f(x.share)}%</td><td class="num">${f(x.avg_win)}${x.n ? ' ±' + f(x.avg_ci) : ''}</td><td class="num">${f(x.spins)}</td><td class="num">${f(x.gold4, 1)}%</td><td class="num">${f(x.ev1, 2)}% / ${f(x.ev2, 2)}%</td><td class="num">${f(((T.frame_chest || {}).groups || {})[g] && T.frame_chest.groups[g].avg_win)}</td></tr>`; }).join('')}</table>`
       : HF ? `<h3>五種玩法（模擬）</h3><table><tr><th>玩法</th><th>佔玩法</th><th>每幾局</th><th>均倍 ±CI</th><th>平均手數</th><th>結構</th><th>快測均倍</th></tr>
       ${C.G.map((g) => { const x = r.groups[g] || {}; const st = !x.n ? '—' : g === 'OH' ? `宮殿 ${f(x.reach[3], 1)}% · 重玩 ${f(x.replays, 3)}` : `均 ${f(x.frames, 2)} 框 · 封頂停 ${f(x.cap_stop, 1)}%`;
@@ -430,6 +507,16 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
       `Strip：${res.stops.map((s, i) => `R${i + 1}@${s}`).join('、')}`,
       `243 Ways（WILD 第 ${C.wildFrom + 1} 軸起替代）：${res.ways.length ? res.ways.map((w) => `${w.sym}×${w.len}連 ${w.ways} ways × ${w.odds} = ${w.win}`).join('；') : '無連線'} → ${res.mgWin} credit`,
       `建材 ${C.hf.mats.map((m, i) => `${HNAME[m]} ${res.nMat[i]}`).join(' · ')}（合計 ${res.nMat.reduce((a, b) => a + b, 0)}；≥${C.trig.min} → Open House，否則 ${C.trig.order.map((k) => C.trig.mats[k].code).join('→')} 每顆各擲）${fg ? ` → ${HFL[fg.type]}` : ' → 未觸發'}`,
+    ] : X3 ? [
+      `JP 提撥（用上一手押注）→ 砍分閘門 RANDOM(${C.x3.kill_gate_max}) &lt; ${C.x3.kill_gate}${res.killGate ? ' 未過 → 重轉到沒贏、沒進特色' : ' 通過'}${res.respins > 1 ? `（重轉 ${res.respins} 次）` : ''}`,
+      `Strip（單一輪帶）：${res.stops.map((s, i) => `R${i + 1}@${s}`).join('、')}`,
+      `243 Ways：${res.ways.length ? res.ways.map((w) => `${w.sym}×${w.len}連 ${w.ways} ways × ${w.odds} = ${w.win}`).join('；') : '無連線'} → ${res.mgWin} credit`,
+      `紅福 SS ${res.nSS} 顆（≥ ${C.x3.feature_min} 進步步高升；面額在進場時才抽）${fg ? ` → ${fg.group}（${X3Z[fg.group] || ''}）` : ''}`,
+    ] : FU ? [
+      `表 M-1 → 輪帶組 #${rs.idx}「${esc(rs.desc || '')}」（權重 ${rs.w}/${C.reelsetT.total}）各軸用 Reels_${rs.use.join('/')}`,
+      `G-FX4-3 全盤事件空抽一次（結果 0）→ Strip：${rs.use.map((x, i) => `R${i + 1}=Reels_${x}@${res.stops[i]}`).join('、')}`,
+      `243 Ways：${res.ways.length ? res.ways.map((w) => `${w.sym}×${w.len}連 ${w.ways} ways × ${w.odds} = ${w.win}`).join('；') : '無連線'} → ${res.mgWin} credit`,
+      `SS ${res.nSS} 顆（表 M-2 倍數：${(res.score || []).flat().filter((v) => v).join('、') || '—'}；≥ ${C.fu.minTrig} 進 FG）${res.paste ? `；表 M-3 第 ${res.paste.reel + 1} 軸藏 SC（演出）` : res.expect ? '；表 M-3 激熱預中（演出）' : ''}${fg ? ` → 表 F-1 抽到 ${fg.group}（${FUZ[fg.group] || ''}）` : ''}`,
     ] : FC ? [
       `表 M-1 → 輪帶組 #${rs.idx}「${esc(rs.desc || '')}」（權重 ${rs.w}/${C.reelsetT.total}，R-8 線上權重；xlsx 欄 ${rs.w_xlsx}）各軸用 Reels_${rs.use.join('/')}`,
       `G-ML-5 全盤事件空抽一次（結果 0）→ Strip：${rs.use.map((x, i) => `R${i + 1}=Reels_${x}@${res.stops[i]}`).join('、')}`,
@@ -446,7 +533,7 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
       `All Ways：${res.ways.length ? res.ways.map((w) => `${w.sym}×${w.len}連 ${w.ways} ways × ${w.odds} = ${w.win}`).join('；') : '無連線'} → ${res.mgWin} credit`,
       `特殊符號 SC ${res.nSC} + SS ${res.nSS} = ${res.nSC + res.nSS}（G-1 門檻 ${C.trigMin}）${fg ? ' → 進 FG' : ''}`,
     ];
-    if (!CL && !HF && !FC && !fg) trace.push(`盤面 SC/SS 分數牌：表 M-2（演出，不計分）`);
+    if (!CL && !HF && !FC && !FU && !X3 && !fg) trace.push(`盤面 SC/SS 分數牌：表 M-2（演出，不計分）`);
     if (res.tease) trace.push('表 M-4 → 第五輪彩色聽牌（演出）');
     if (fg && CL) {
       const B = C.bonus[fg.type];
@@ -461,6 +548,20 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
     } else if (fg && HF) {
       fg.houses.forEach((H, i) => trace.push(`第 ${i + 1} 房 ${HHOUSE[H.mat]}${H.replay ? `（宮殿重玩第 ${H.round} 次，鑰匙率 ×${f(H.kp / C.hf.oh.key_p[3], 3)}）` : ''}：起始 ${H.carryN} 框 → ${H.mats.length} 框 · 鑰匙 ${H.keys}/${H.need} ${H.pass ? '晉級' : '止步'} · ${H.hands.length} 手${H.hands.some((h) => h.bonus) ? `（+1 手 ${H.hands.filter((h) => h.bonus).length} 次）` : ''}${H.pool != null ? ` · P-11 獎項池 #${H.pool}` : ''} · 小計 ${credits(H.sub)}`));
       trace.push(`Open House 合計 ${credits(fg.credits)}（${f(fg.credits / BET)} 倍）· 到達第 ${fg.reached} 房${fg.replays ? `、宮殿重玩 ${fg.replays} 次` : ''}`);
+    } else if (fg && X3) {
+      const SN = { 10: '紅', 11: '綠', 12: '黃', 9: '白金', 0: '死格' };
+      trace.push(`進場 ${fg.entry} 顆 → 砍到 ${fg.init} 顆${fg.to6 ? '（to6_gate 命中）' : ''}；${fg.group === 'SUPER' ? 'Super 模式（super_gate）' : '一般模式'}；起始 ${C.x3.feature_spins + C.x3.extra_bet * C.x3.extra_feature_spins} 局`);
+      (fg.timeline || []).forEach((t) => {
+        const fresh = []; t.fresh.forEach((row, y) => row.forEach((v, x) => { if (v && t.ss[y][x] !== C.x3.sym_empty) fresh.push(`R${x + 1}-${y + 1}${SN[t.ss[y][x]] || ''}`); }));
+        trace.push(`第 ${t.i} 局：新貼 ${fresh.length ? fresh.join(' ') : '無'}${t.added ? `、+${t.added} 局` : ''}；白金 ${t.fw} 顆${t.hits && t.hits.length ? `打 ${t.hits.length} 次` : ''}；剩 ${t.remain} 局；預估 ${credits(t.est)}${t.est >= C.x3.max_combo ? ' ≥ 上限 → 提前結束' : ''}`);
+      });
+      trace.push(`終分 ${credits(fg.win)}（${f(fg.win / BET)} 倍）· 有分格 ${fg.fin}${fg.grand ? ` → 滿 15 格 Grand ${credits(fg.jpWin)}` : ''}${fg.exceed ? '（分數上限：以預估值給分，G-FX3P-2）' : ''}`);
+    } else if (fg && FU) {
+      const SN = { 0: '·', 2: '紅', 3: '+1', 4: '綠', 5: '金', 6: '綠+1' }, AN = ['', '↕', '↔', '✦'];
+      trace.push(`特殊格 #${fg.special}（表 F-2）；初始 ${C.fu.spins} 手、+1 Spin 上限 ${C.fu.spinMax}、門檻 ${C.fu.spinGate}（表 F-3）→ 實際 ${fg.spins} 手`);
+      (fg.timeline || []).forEach((t) => trace.push(t.empty ? `第 ${t.i + 1} 手：保底未觸發（剩 ${t.remain}）` :
+        `第 ${t.i + 1} 手${t.guar ? '（保底 F-9／F-10）' : ''}：新福 ${t.newPos.length ? t.newPos.map(([c, r]) => { const x = t.board[c][r]; return `R${c + 1}-${r + 1}${SN[x.s]}${AN[x.a] || ''}`; }).join(' ') : '無'}；剩 ${t.remain} 手`));
+      trace.push(`收分 ${credits(fg.win)}${fg.capped ? '（封頂 F-11）' : ''}${fg.jackpot ? ` ＋ 滿盤 JP ${credits(fg.jpWin)}（不進 FG 贏分，G-FX4-7）` : ''}；箭頭 ${fg.arrows} 支、倒福 ${fg.reverse} 次`);
     } else if (fg && FC) {
       trace.push(`表 F-1 → 保底手 = 第 ${fg.br + 1} 手；初始 ${C.fc.spins} 局，本手 SC ≥ ${C.fc.rgate} 加 ${C.fc.radd} 局（G-ML-2）→ 實際 ${fg.spins} 手（加 ${fg.spins - C.fc.spins} 局）`);
       (fg.timeline || []).forEach((t) => trace.push(`第 ${t.i + 1} 手：表 F-3 輪帶組 #${t.rs}${t.guar ? `；保底手 表 F-4 模式 ${t.pat}（換 Reels_5）` : ''}；SC ${t.ups.length} 顆${t.ups.length ? '〔' + t.ups.map((u) => `格${u.ix}${u.over ? ' 金框再中 +' + C.fc.over : '→' + FCLV[u.lv].slice(0, 2)}`).join('、') + '〕' : ''}；線獎 ${t.line}${t.re ? '；加 1 局' : ''}`));
@@ -502,7 +603,7 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
   $('#game').appendChild(app.canvas);
   const TX = await SlotArt.load(PIXI, 256, [W, H], cfg.art);
   const WILDC = cfg.board.wild || 'WW';
-  const SPECIAL = CL ? [cfg.fg.trigger.tiger, cfg.fg.trigger.dragon] : HC ? ['SC', 'BS'] : HF ? Object.values(HMAT) : FC ? ['SC'] : ['SC', 'SS'];
+  const SPECIAL = CL ? [cfg.fg.trigger.tiger, cfg.fg.trigger.dragon] : HC ? ['SC', 'BS'] : HF ? Object.values(HMAT) : FC ? ['SC'] : FU || X3 ? ['SS'] : ['SC', 'SS'];
   const FONT = '"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif';
   const txt = (s, o) => new PIXI.Text({ text: s, style: { fontFamily: FONT, fontSize: 20, fill: '#f3ece4', ...o } });
   const goldTxt = (s, size, o) => txt(s, { fontSize: size, fontWeight: '900', fill: '#ffe08a', stroke: { color: '#5a2a00', width: Math.max(3, size / 8) }, dropShadow: { color: '#000', blur: 6, distance: 2, alpha: 0.6 }, ...o });
@@ -598,7 +699,7 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
     rs.use.forEach((fl, i) => {
       const b = new PIXI.Graphics().roundRect(12 + i * 37, 96, 32, 40, 6).fill({ color: fl ? 0xb04a12 : 0x1e5a3c }).stroke({ width: 1, color: 0xffe08a, alpha: 0.6 });
       leftP.addChild(b);
-      const t = txt(`R${i + 1}\n${FC ? '帶' + fl : CL || HC || HF ? '組' + fl : fl ? '換' : '基'}`, { fontSize: 12, align: 'center', fill: '#fff', lineHeight: 15 }); t.anchor.set(0.5); t.position.set(28 + i * 37, 116); leftP.addChild(t);
+      const t = txt(`R${i + 1}\n${FC || FU || X3 ? '帶' + fl : CL || HC || HF ? '組' + fl : fl ? '換' : '基'}`, { fontSize: 12, align: 'center', fill: '#fff', lineHeight: 15 }); t.anchor.set(0.5); t.position.set(28 + i * 37, 116); leftP.addChild(t);
     });
     const lines = CL ? [
       `理論 MG ${f(E.reelsets[rs.idx].mg_rtp)}%`,
@@ -614,6 +715,24 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
       done ? C.hf.mats.map((m, i) => `${HNAME[m]}${res.nMat[i]}`).join(' ') : '建材 ＝ …',
       `≥${C.trig.min} 顆 Open House`,
       done && res.fg ? `→ ${res.fg.label}` : '',
+      ``,
+      `seed ${res.seed}`,
+    ] : X3 ? [
+      rs.desc || '',
+      `理論 MG ${f(E.reelsets[rs.idx].mg_rtp)}%`,
+      `觸發率 ${f(E.reelsets[rs.idx].trig, 3)}%`,
+      done ? `SS ${res.nSS} 顆` : 'SS ＝ …',
+      `≥ ${C.x3.feature_min} 顆步步高升`,
+      done && res.fg ? `→ ${X3Z[res.fg.group] || res.fg.group}` : '',
+      ``,
+      `seed ${res.seed}`,
+    ] : FU ? [
+      rs.desc || '',
+      `理論 MG ${f(E.reelsets[rs.idx].mg_rtp)}%`,
+      `觸發率 ${f(E.reelsets[rs.idx].trig, 3)}%`,
+      done ? `SS ${res.nSS} 顆` : 'SS ＝ …',
+      `≥ ${C.fu.minTrig} 顆進 FG`,
+      done && res.fg ? `→ ${res.fg.group}（${FUZ[res.fg.group] || ''}）` : '',
       ``,
       `seed ${res.seed}`,
     ] : FC ? [
@@ -977,6 +1096,86 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
     await tween(L, { alpha: 0 }, 300); app.stage.removeChild(L); L.destroy({ children: true });
   }
 
+  // ═════════ fx3-climb 場景（福星高照3 步步高升：(3+Extra)×5；逐局盤面來自 fg.timeline，數學流已決定）═════════
+  const X3_COL = { 10: 0xd23b3b, 11: 0x2fb36b, 12: 0xf2c14e, 9: 0xdfe6f0, 0: 0x555555 }, X3_SN = { 10: '紅福', 11: '綠福', 12: '黃福', 9: '白金', 0: '死格' };
+  async function playX3(res) {
+    const fg = res.fg, turbo = speed < 1, X = C.x3, fr = X.fr;
+    const L = new PIXI.Container(); app.stage.addChild(L); L.alpha = 0;
+    L.addChild(new PIXI.Graphics().rect(0, 0, W, H).fill({ color: 0x1a0606, alpha: 0.97 }));
+    await tween(L, { alpha: 1 }, 250);
+    const head = goldTxt(`步步高升 · ${X3Z[fg.group] || fg.group}`, 40); head.anchor.set(0.5); head.position.set(W / 2, 44); L.addChild(head);
+    const sub2 = txt(`進場紅福 ${fg.entry} 顆${fg.to6 ? ' → 砍到 ' + fg.init : ''} · 綠吸紅＋白金、黃吸全盤、白金每局打綠／黃 · 滿 15 格 Grand`, { fontSize: 14, fill: '#f0d6c8' });
+    sub2.anchor.set(0.5); sub2.position.set(W / 2, 80); L.addChild(sub2);
+    const cell = 96, gx = 130, gy = 116, tiles = [];
+    for (let y = 0; y < fr; y++) for (let x = 0; x < 5; x++) {
+      const cx = gx + x * cell + cell / 2, cy = gy + y * cell + cell / 2, g = new PIXI.Graphics();
+      const t = txt('', { fontSize: 14, fill: '#fff', fontWeight: '700', align: 'center', lineHeight: 18 }); t.anchor.set(0.5); t.position.set(cx, cy);
+      L.addChild(g); L.addChild(t); tiles.push({ g, t, cx, cy, x, y });
+    }
+    const paint = (ss, sc, fresh, hit) => tiles.forEach((T0) => {
+      const s = ss[T0.y][T0.x], on = s !== X.sym_empty, isNew = fresh && fresh[T0.y][T0.x], isHit = hit && hit.some(([y, x]) => y === T0.y && x === T0.x);
+      T0.g.clear().roundRect(T0.cx - cell / 2 + 4, T0.cy - cell / 2 + 4, cell - 8, cell - 8, 12).fill({ color: on ? X3_COL[s] || 0x444444 : 0x2a1010, alpha: on ? 0.85 : 1 })
+        .stroke({ width: isNew || isHit ? 5 : 2, color: isHit ? 0x9fe0ff : isNew ? 0xffffff : 0x5a2a2a });
+      T0.t.text = on ? `${X3_SN[s] || ''}\n${credits(sc[T0.y][T0.x])}` : '';
+    });
+    paint(fg.start.ss, fg.start.sc, null, null);
+    const info = txt('', { fontSize: 15, fill: '#f6e7da', lineHeight: 22, wordWrap: true, wordWrapWidth: 330 }); info.position.set(gx + 5 * cell + 40, gy); L.addChild(info);
+    info.text = `開場 ${fg.init} 顆\n${X3Z[fg.group] || fg.group}`;
+    await wait(turbo ? 100 : 700);
+    for (const st of fg.timeline || []) {
+      paint(st.ss, st.sc, st.fresh, st.hits);
+      const tot = st.sc.flat().reduce((a, v) => a + v, 0);
+      info.text = `第 ${st.i} 局${st.added ? '（+' + st.added + ' 局）' : ''}\n白金 ${st.fw} 顆${st.hits && st.hits.length ? '・打 ' + st.hits.length + ' 次' : ''}\n剩餘 ${st.remain} 局\n盤面總分 ${credits(tot)}${st.est >= X.max_combo ? '\n預估 ≥ 上限 → 結束' : ''}`;
+      await wait(turbo ? 80 : 650);
+    }
+    if (fg.grand) await banner(`滿 15 格！Grand ${credits(fg.jpWin)}`, '#ffd36b', 1100, 34);
+    const sumT = goldTxt(`步步高升 ${credits(fg.win)}（${f(fg.win / BET)} 倍）${fg.exceed ? '　分數上限' : ''}`, 30); sumT.anchor.set(0.5); sumT.position.set(W / 2, gy + fr * cell + 44); L.addChild(sumT);
+    const tier = SlotCore.winType(fg.win, BET);
+    if (['BIG', 'MEGA', 'SUPER', 'GOLDEN'].includes(tier)) await banner(`${tier} WIN　${f(fg.win / BET)} 倍`, null, 900);
+    await wait(turbo ? 300 : 1000);
+    await tween(L, { alpha: 0 }, 300); app.stage.removeChild(L); L.destroy({ children: true });
+  }
+
+  // ═════════ fu-collect 場景（福星高照4：5×4 收集盤；逐手盤面來自 fg.timeline，數學流已決定）═════════
+  const FU_COL = { 2: 0xd23b3b, 4: 0x2fb36b, 5: 0xf2c14e, 6: 0x2fb36b }, FU_SN = { 2: '紅福', 4: '綠福', 5: '金福', 6: '綠+1' }, FU_AR = ['', '↕', '↔', '✦'];
+  async function playFuCollect(res) {
+    const fg = res.fg, turbo = speed < 1;
+    const L = new PIXI.Container(); app.stage.addChild(L); L.alpha = 0;
+    L.addChild(new PIXI.Graphics().rect(0, 0, W, H).fill({ color: 0x1a0606, alpha: 0.97 }));
+    await tween(L, { alpha: 1 }, 250);
+    const head = goldTxt(`福字收集盤 · ${FUZ[fg.group] || fg.group}`, 40); head.anchor.set(0.5); head.position.set(W / 2, 44); L.addChild(head);
+    const sub2 = txt(`進場紅福 ${res.nSS} 顆 · 初始 ${C.fu.spins} 手（+1 Spin 最多 ${C.fu.spinMax}）· 綠吸紅、金吸全盤、箭頭噴分 · 滿盤 JP`, { fontSize: 14, fill: '#f0d6c8' });
+    sub2.anchor.set(0.5); sub2.position.set(W / 2, 80); L.addChild(sub2);
+    const cell = 96, gx = 130, gy = 116, tiles = [];
+    for (let c = 0; c < C.R; c++) for (let r = 0; r < 4; r++) {
+      const x = gx + c * cell + cell / 2, y = gy + r * cell + cell / 2, g = new PIXI.Graphics();
+      const t = txt('', { fontSize: 14, fill: '#fff', fontWeight: '700', align: 'center', lineHeight: 18 }); t.anchor.set(0.5); t.position.set(x, y);
+      L.addChild(g); L.addChild(t); tiles.push({ g, t, x, y, c, r });
+    }
+    const paint = (board, fresh) => tiles.forEach((T0) => {
+      const b = board[T0.c][T0.r], on = b.s !== 0, isNew = fresh.some(([c, r]) => c === T0.c && r === T0.r);
+      T0.g.clear().roundRect(T0.x - cell / 2 + 4, T0.y - cell / 2 + 4, cell - 8, cell - 8, 12).fill({ color: on ? FU_COL[b.s] || 0x444444 : 0x2a1010, alpha: on ? 0.85 : 1 })
+        .stroke({ width: isNew ? 5 : 2, color: isNew ? 0xffffff : 0x5a2a2a });
+      T0.t.text = on ? `${FU_SN[b.s] || ''}${FU_AR[b.a] || ''}\n${credits(b.v)}` : '';
+    });
+    const start = Array.from({ length: C.R }, (_, c) => Array.from({ length: 4 }, (_, r) => ({ s: r > 0 && res.score[c][r - 1] ? 2 : 0, v: r > 0 ? res.score[c][r - 1] : 0, a: 0 })));
+    paint(start, []);
+    const info = txt('', { fontSize: 15, fill: '#f6e7da', lineHeight: 22, wordWrap: true, wordWrapWidth: 330 }); info.position.set(gx + C.R * cell + 40, gy); L.addChild(info);
+    for (const st of fg.timeline || []) {
+      if (st.empty) { info.text = `第 ${st.i + 1} 手：保底未觸發\n剩餘 ${st.remain} 手`; await wait(turbo ? 60 : 300); continue; }
+      paint(st.board, st.newPos);
+      const tot = st.board.flat().reduce((a, x) => a + x.v, 0);
+      info.text = `第 ${st.i + 1} 手${st.guar ? '（保底）' : ''}\n新福 ${st.newPos.length} 顆\n剩餘 ${st.remain} 手\n盤面總分 ${credits(tot)}`;
+      await wait(turbo ? 80 : st.newPos.length ? 650 : 280);
+    }
+    if (fg.jackpot) await banner(`滿盤！JP ${credits(fg.jpWin)}`, '#ffd36b', 1100, 34);
+    const sumT = goldTxt(`FG 贏分 ${credits(fg.win)}（${f(fg.win / BET)} 倍）${fg.capped ? '　封頂' : ''}`, 30); sumT.anchor.set(0.5); sumT.position.set(W / 2, gy + 4 * cell + 44); L.addChild(sumT);
+    const tier = SlotCore.winType(fg.win, BET);
+    if (['BIG', 'MEGA', 'SUPER', 'GOLDEN'].includes(tier)) await banner(`${tier} WIN　${f(fg.win / BET)} 倍`, null, 900);
+    await wait(turbo ? 300 : 1000);
+    await tween(L, { alpha: 0 }, 300); app.stage.removeChild(L); L.destroy({ children: true });
+  }
+
   // ═════════ huff-house 場景（House Spin 加框 ／ Open House 四房闖關）═════════
   // 只讀 SpinResult：數學（出帽、加框、鑰匙、升級、金額）來自 fg 劇本；格位來自 present() 的演出流。
   async function playHuff(res) {
@@ -1140,9 +1339,9 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
     if (res.fg) {
       stopPulse(); dimAll(0.3);
       const sp = cellsOf(res, (s) => SPECIAL.includes(s)); sp.forEach((c) => (c.alpha = 1)); pulse(sp);
-      await banner(CL ? `虎 ${res.trig.cnt[0]} ＋ 龍 ${res.trig.cnt[1]}${res.fg.mystery ? '　隨機觸發' : ''}　→　${res.fg.group} Bonus` : HC ? (res.fg.variant === 'Free' ? `SC ${res.nSC} 顆　進入免費遊戲` : `BS ${res.nBS} 顆　大轉盤 → ${VLABEL[res.fg.variant] || res.fg.variant}`) : HF ? (res.fg.type === 'OH' ? `建材 ${res.nMat.reduce((a, b) => a + b, 0)} 顆　→　OPEN HOUSE` : `${HNAME[res.fg.type]}觸發　→　${res.fg.label}`) : FC ? `神燈 SC ${res.nSC} 顆　→　免費遊戲（${res.fg.group}）` : `SC ${res.nSC} ＋ SS ${res.nSS} ＝ ${res.nSC + res.nSS}　進入免費遊戲`, null, turbo ? 300 : 900, 34);
+      await banner(CL ? `虎 ${res.trig.cnt[0]} ＋ 龍 ${res.trig.cnt[1]}${res.fg.mystery ? '　隨機觸發' : ''}　→　${res.fg.group} Bonus` : HC ? (res.fg.variant === 'Free' ? `SC ${res.nSC} 顆　進入免費遊戲` : `BS ${res.nBS} 顆　大轉盤 → ${VLABEL[res.fg.variant] || res.fg.variant}`) : HF ? (res.fg.type === 'OH' ? `建材 ${res.nMat.reduce((a, b) => a + b, 0)} 顆　→　OPEN HOUSE` : `${HNAME[res.fg.type]}觸發　→　${res.fg.label}`) : FC ? `神燈 SC ${res.nSC} 顆　→　免費遊戲（${res.fg.group}）` : FU ? `紅福 ${res.nSS} 顆　→　福字收集盤（${FUZ[res.fg.group] || res.fg.group}）` : X3 ? `紅福 ${res.nSS} 顆　→　步步高升（${X3Z[res.fg.group] || res.fg.group}）` : `SC ${res.nSC} ＋ SS ${res.nSS} ＝ ${res.nSC + res.nSS}　進入免費遊戲`, null, turbo ? 300 : 900, 34);
       stopPulse(); dimAll(1);
-      await (CL ? playCoinLock(res) : HC ? playHouse(res) : HF ? playHuff(res) : FC ? playFrameChest(res) : playFG(res));
+      await (CL ? playCoinLock(res) : HC ? playHouse(res) : HF ? playHuff(res) : FC ? playFrameChest(res) : FU ? playFuCollect(res) : X3 ? playX3(res) : playFG(res));
       winT.text = credits(res.totalWin);
     }
     session.balance += res.totalWin; session.n++; session.bet += BET; session.win += res.totalWin;
@@ -1171,7 +1370,25 @@ Go：${esc(JSON.stringify(r.go))}"><td style="white-space:normal">${esc(r.key)}<
   window.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); spinOnce(); } });
 
   // 情境：搜尋會自然產生該結果的 seed
-  const SCN = FC ? [
+  const SCN = X3 ? [
+    ...C.G.map((g) => [`步步高升 ${X3Z[g] || g}`, (r) => r.fg && r.fg.group === g]),
+    ['滿 15 格 Grand', (r) => r.fg && r.fg.grand],
+    ['分數上限提前結束', (r) => r.fg && r.fg.exceed],
+    ['白金 ≥ 2 顆', (r) => r.fg && r.fg.fw >= 2],
+    ['進場 ≥ 8 顆沒砍', (r) => r.fg && r.fg.entry >= 8 && !r.fg.to6],
+    ['步步高升 ≥ 200 倍', (r) => r.fg && r.fg.win >= 200 * BET],
+    ['近失：SS 5 顆', (r) => !r.fg && r.nSS === 5],
+    ['MG BIG ≥10 倍', (r) => r.mgWin >= 10 * BET && !r.fg],
+  ] : FU ? [
+    ...C.G.map((g) => [`FG ${g}（${FUZ[g] || ''}）`, (r) => r.fg && r.fg.group === g]),
+    ['滿盤 JP', (r) => r.fg && r.fg.jackpot],
+    ['MaxWin 封頂', (r) => r.fg && r.fg.capped],
+    ['FG 保底觸發', (r) => r.fg && r.fg.guar > 0],
+    ['FG 箭頭 ≥ 2', (r) => r.fg && r.fg.arrows >= 2],
+    ['FG ≥ 200 倍', (r) => r.fg && r.fg.win >= 200 * BET],
+    ['近失：SS 5 顆', (r) => !r.fg && r.nSS === 5],
+    ['MG BIG ≥10 倍', (r) => r.mgWin >= 10 * BET && !r.fg],
+  ] : FC ? [
     ...C.G.map((g) => [`FG ${g}（${FCZ[g] || ''}）`, (r) => r.fg && r.fg.group === g]),
     ['FG 加局 ≥ 3', (r) => r.fg && r.fg.spins >= C.fc.spins + 3],
     ['金框再中', (r) => r.fg && r.fg.overN > 0],

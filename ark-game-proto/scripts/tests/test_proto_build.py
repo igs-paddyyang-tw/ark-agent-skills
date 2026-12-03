@@ -218,3 +218,84 @@ def test_magic_lamp_frame_chest(tmp_path):
     for p in (ML / "proto").glob("go-parity.*.json"):
         x = json.loads(p.read_text(encoding="utf-8"))
         assert x["mismatch"] == 0 and x["model"] == "frame-chest", p.name
+
+
+# ───── fu-collect（福星高照4）：同神燈寶藏，輸入是線上機率，不進 skill golden；在含 data/slot/fu-xing-gao-zhao-4 的 repo 內才跑。
+def _fu_xing() -> pathlib.Path | None:
+    for p in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents, *SCRIPTS.parents]:
+        d = p / "data" / "slot" / "fu-xing-gao-zhao-4"
+        if (d / "prob" / "prob-spec.md").exists() and (d / "quicktest" / "config" / "live.json").exists():
+            return d
+    return None
+
+
+FX = _fu_xing()
+
+
+@pytest.mark.skipif(FX is None, reason="repo 內沒有 data/slot/fu-xing-gao-zhao-4（線上機率不進 golden）")
+def test_fu_xing_gao_zhao_4_fu_collect(tmp_path):
+    args = [sys.executable, "-X", "utf8", str(SCRIPTS / "proto_build.py"), "--md", str(FX / "prob" / "prob-spec.md"), "--adapter", "fu_xing_gao_zhao_4",
+            "--go-config", str(FX / "quicktest" / "config" / "live.json"), "--strict", "--config-only", "--out", str(tmp_path)]
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+    env = json.loads(r.stdout.strip().splitlines()[-1])
+    assert env["success"] and env["data"]["go_check"]["mismatch"] == 0 and env["data"]["go_check"]["match"] >= 40, env
+    cfg = json.loads((tmp_path / "game-config.json").read_text(encoding="utf-8"))
+    assert cfg["fg"]["model"] == "fu-collect" and cfg["art"] in _art_sets() and len(cfg["gaps"]) == 7
+    assert cfg["fg"]["spins"] == 8 and cfg["fg"]["trigger"]["min"] == 6 and cfg["fg"]["inverse_w"] == 50
+    assert cfg["fg"]["arrow"]["normal"]["le"][1]["4"] == [10, 90, 45, 4], "表 F-8 依表序判讀（G-FX4-2）"
+    if shutil.which("node"):
+        js = ("const S=require(process.argv[1]),C=S.compile(require(process.argv[2]));"
+              "let s=1;for(;s<200000;s++){const x=S.spin(C,s);if(x.fg)break;}const a=S.spin(C,s,{present:true}),b=S.spin(C,s);if(a.totalWin!==b.totalWin||!a.fg)process.exit(1);"
+              "const e=S.exact(C,{bonusN:4000});console.log(JSON.stringify({mg:e.rtp_main,freq:100/e.fg_rate,sp:e.fu.spins}))")
+        q = subprocess.run(["node", "-e", js, str(SCRIPTS / "src" / "slot-core.js"), str(tmp_path / "game-config.json")], capture_output=True, text=True)
+        assert q.returncode == 0, q.stderr
+        v, T = json.loads(q.stdout), cfg["targets"]["summary"]
+        assert abs(v["mg"] - T["rtp_main"]) < 0.2 and abs(v["freq"] / 139.82 - 1) < 0.02 and abs(v["sp"] / 9.043 - 1) < 0.03, v
+    for p in (FX / "proto").glob("go-parity.*.json"):
+        x = json.loads(p.read_text(encoding="utf-8"))
+        assert x["mismatch"] == 0 and x["model"] == "fu-collect", p.name
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="需要 node")
+def test_sfmt_rand_matches_go_portkit():
+    """src/sfmt-rand.js ＝ portkit SFMT（Go；C++ SFMT.c 非 SIMD）：seed 42 第 1～3、624～626（跨一次 genAll）個 gen_rand32，Intn 取餘、seed 20261022 開頭。"""
+    js = ("const R=require(process.argv[1]);const r=R.create(42),o=[];for(let i=1;i<=626;i++){const v=r.u32();if(i<=3||i>=624)o.push(v);}"
+          "const q=R.create(42);o.push(q.int(7),q.int(20),q.int(33),q.calls);const t=R.create(20261022);o.push(t.u32(),t.u32(),t.u32());console.log(JSON.stringify(o))")
+    q = subprocess.run(["node", "-e", js, str(SCRIPTS / "src" / "sfmt-rand.js")], capture_output=True, text=True)
+    assert json.loads(q.stdout) == [1145448892, 1377304885, 2771179739, 556078798, 1302661954, 825018773, 0, 5, 20, 3,
+                                    2799132391, 386812724, 2600286070], q.stdout
+
+
+def _fu_xing_3() -> pathlib.Path | None:
+    for p in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents, *SCRIPTS.parents]:
+        d = p / "data" / "slot" / "fu-xing-gao-zhao-3"
+        if (d / "prob" / "prob-spec.md").exists() and (d / "quicktest" / "config" / "live.json").exists():
+            return d
+    return None
+
+
+FX3 = _fu_xing_3()
+
+
+@pytest.mark.skipif(FX3 is None, reason="repo 內沒有 data/slot/fu-xing-gao-zhao-3（線上機率不進 golden）")
+def test_fu_xing_gao_zhao_3_fx3_climb(tmp_path):
+    """規格書只有骨架（adapter 自帶 generic）→ 參數全取快測設定檔；整手由模型自理；L1 對快測；已存的逐局對照（含 SFMT 耗用）0 不一致。"""
+    args = [sys.executable, "-X", "utf8", str(SCRIPTS / "proto_build.py"), "--md", str(FX3 / "prob" / "prob-spec.md"), "--adapter", "fu_xing_gao_zhao_3",
+            "--go-config", str(FX3 / "quicktest" / "config" / "live.json"), "--strict", "--config-only", "--out", str(tmp_path)]
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+    env = json.loads(r.stdout.strip().splitlines()[-1])
+    assert env["success"] and env["data"]["go_check"]["mismatch"] == 0 and env["data"]["go_check"]["match"] == 0, env   # §4 空白：全部「規格書缺」
+    cfg = json.loads((tmp_path / "game-config.json").read_text(encoding="utf-8"))
+    assert cfg["fg"]["model"] == "fx3-climb" and cfg["art"] in _art_sets() and len(cfg["gaps"]) == 5
+    assert cfg["board"]["bet"] == 88 and cfg["fg"]["trigger"]["min"] == 6 and cfg["symbols"][10] == "SS"
+    if shutil.which("node"):
+        js = ("const S=require(process.argv[1]),C=S.compile(require(process.argv[2]));"
+              "let s=1;for(;s<200000;s++){const x=S.spin(C,s);if(x.fg)break;}const a=S.spin(C,s,{present:true});if(!a.fg||!a.fg.timeline.length)process.exit(1);"
+              "const e=S.exact(C,{bonusN:6000});console.log(JSON.stringify({mg:e.rtp_main,freq:100/e.fg_rate,sp:e.x3.spins}))")
+        q = subprocess.run(["node", "-e", js, str(SCRIPTS / "src" / "slot-core.js"), str(tmp_path / "game-config.json")], capture_output=True, text=True)
+        assert q.returncode == 0, q.stderr
+        v, T = json.loads(q.stdout), cfg["targets"]["summary"]
+        assert abs(v["mg"] - T["rtp_main"]) < 0.2 and abs(v["freq"] / T["fg_freq"] - 1) < 0.02 and abs(v["sp"] / T["fg_spins"] - 1) < 0.03, v
+    for p in (FX3 / "proto").glob("go-parity.*.json"):
+        x = json.loads(p.read_text(encoding="utf-8"))
+        assert x["mismatch"] == 0 and x["model"] == "fx3-climb", p.name

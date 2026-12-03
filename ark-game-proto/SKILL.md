@@ -13,8 +13,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.10.1"
-  updated: 2026-11-06
+  version: "1.11.0"
+  updated: 2026-12-03
   outputs:
     - { format: data, audience: ai }
     - { format: html, audience: human }
@@ -33,7 +33,7 @@ metadata:
 > ① proto_build 把 prob-spec.md 經玩法 adapter 編成 game-config.json（參數帶表編號來源、規格缺口 gaps、§2 驗證目標）；
 > ② 單檔 index.html：轉輪／連線／FG 或 Bonus 演出＋驗證台（L1 精算、L2 蒙地卡羅、缺口回驗、Go 對照、單局軌跡、seed 重現、情境搜尋）；
 > ③ --go-config 規格書 ⇄ Go 快測設定檔逐鍵對照；④ go_parity 以 Go math/rand 與 Go 快測引擎同 seed 逐局對照。
-> 內建玩法模型：collect-mult、coin-lock、house-collect、huff-house、frame-chest。
+> 內建玩法模型：collect-mult、coin-lock、house-collect、huff-house、frame-chest、fu-collect、fx3-climb。
 > 另附「正式演出版型」Stage（scripts/stage）：game.js（數學零修改）→ PixiJS 8 演出＋HUD，結果只經 GameService 取得
 > （Local／Http／Ws／Replay），SpinResult JSON Schema、整數金額；引擎回放試玩（⑦-lite）。
 
@@ -145,6 +145,7 @@ metadata:
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.11.0 | 2026-12-03 | 兩個新玩法模型＋兩個通用 hook（aidev 回貢）：① `fu-collect`（福星高照4：5×4 福字收集盤，綠吸紅／金吸全盤、箭頭一般／反比、保底、滿盤 JP、封頂；抽值順序照 Go 福星指路）＋adapter `fu_xing_gao_zhao_4`（§4 M-1～M-3、F-1～F-11、J-1、A-2 逐表讀法，F-8 八張無標題表依序判讀，GAPS 7）＋`goparity/fu-collect_trace.go`；② `fx3-climb`（福星高照3 步步高升：SS 面額 → 砍分閘門 → Super → 貼 GW／YW／+1 → 白金 FW → 吸分 → 分數上限預估，逐行移植 C++ 的 Go 版、int32 語意）＋adapter `fu_xing_gao_zhao_3`（規格書只有骨架 → adapter 自帶 `generic()`，參數取快測設定檔；`proto_build` 優先用 adapter.generic）＋`goparity/fx3-climb_trace.go`（引擎是 package main → 呼叫引擎 -trace 轉格式）；③ 通用 hook：`MODELS[..].hand`（整手由模型自理，給每手流程與通用 spin 不同的引擎）、`mgPost`（每手 MG 停輪後額外抽值；其他模型不受影響）；④ `src/sfmt-rand.js`：SFMT19937 逐位元移植（＝Go portkit，C++ SFMT.c 非 SIMD），`go_parity.js` 標頭 `rng=sfmt` 時改用它並逐手比 SFMT 耗用次數、標頭非數字值保留字串。app.js L1／L2／軌跡／情境／兩款 FG 場景、art.js 原創美術套 `fu_xing_gao_zhao_4`／`fu_xing_gao_zhao_3`。測試：`test_sfmt_rand_matches_go_portkit`（不依賴資料）；兩款本體測試同神燈慣例——線上機率不進 golden，在含 `data/slot/fu-xing-gao-zhao-{3,4}` 的 repo 內才跑。aidev 實測：Go 逐局對照各 200 萬手 0 不一致（含 SFMT 耗用） |
 | 1.10.0 | 2026-11-06 | 引擎回放試玩（⑦-lite）可貼符號圖：stage.yaml `symbol_images`（或 `--symbol-images`）→ `stage_build` 與 odds 同段注入 `globalThis.REPLAY_ASSETS`（素材清單掃描也看得到）→ `replay/game.js` 掛 `sym_S<顯示碼>`，盤面沒出現的碼不收、缺圖照舊色塊；只有圖沒有 odds 時單檔註解不再崩；`stage_build` VERSION 補齊（原停在 1.8.0）；測試 `test_replay_symbol_images`。試點歡樂聖誕（ho-ho-ho）13 張 |
 | 1.9.0 | 2026-11-05 | .ark 工具中立佈局雙讀（ark-agent-os ≥ 2.2）：`proto_common` 找 ark-game-prob 先 `.ark/skills` 再 `.kiro/skills`；`stage_build` 認 `.ark` 或 `.kiro` 的 aidev 根；`engine_trace_batch` 產生的 stage.yaml／README 指令依本 skill 實際所在技能目錄 |
 | 1.8.0 | 2026-10-27 | 素材版控分層（Paddy 拍板，雛形要能從 git 一次重產）：`stage_build --slug` 找不到 `assets_base`（內部參考 L3，例：D 槽競品裁圖）→ 佔位模式照常建置（runtime 本來就以佔位圖演出），清冊 `stage-build.json` 加 `assets_mode`（ref／partial／placeholder），`assets_base` 只寫 repo 相對路徑或 `external:<最後兩層>`／`placeholder`，不再寫各機器絕對路徑（避免換機器就改到進 git 的清冊）；`--require-assets` 缺圖就擋；佔位模式且 stage.yaml 有 `bundles:` 時不產 manifest／release.json（原本必要 bundle 為空會讓 wg_release 擋下整個建置——豬來 ⑦ 在沒有 D 槽的機器建不起來的真正原因），清冊記 `release_note`；測試 `test_slug_placeholder_mode_and_require_assets` |

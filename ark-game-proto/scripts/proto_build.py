@@ -51,7 +51,9 @@ def build_config(md_p: pathlib.Path, adapter: str) -> dict:
     text = md_p.read_text(encoding="utf-8")
     doc = P.M.parse_md(text)
     doc["md_path"] = str(md_p.resolve())                # adapter 可據此找規格書旁的快測報表（不依賴 CWD）
-    g = P.generic(doc)
+    mod = importlib.import_module(f"adapters.{adapter}")
+    # 規格書只有骨架（無 §1 Pay table／strip 附錄）的款：adapter 自帶 generic()（例 fu_xing_gao_zhao_3 由快測設定檔給盤面），否則用通用解析
+    g = mod.generic(doc) if hasattr(mod, "generic") else P.generic(doc)
     cfg = {"schema": "slot-proto-config/1", "game": doc["fm"].get("game"), "slug": doc["fm"].get("slug"),
            "source": {"md": md_p.name, "sha16": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16],
                       "mode": doc["fm"].get("mode"), "verdict": doc["fm"].get("verdict"), "date": str(doc["fm"].get("date"))},
@@ -59,7 +61,6 @@ def build_config(md_p: pathlib.Path, adapter: str) -> dict:
     mw, mw_src = spec_max_win(doc)
     if mw:
         cfg["board"]["max_win"], cfg["board"]["max_win_src"] = mw, mw_src
-    mod = importlib.import_module(f"adapters.{adapter}")
     ad = mod.build(doc, g)
     if "board" in ad:                                   # adapter 自帶盤面時，保留 §4 MaxWin 的讀值
         ad["board"] = {**cfg["board"], **ad["board"]} if not ad["board"].get("max_win") else ad["board"]

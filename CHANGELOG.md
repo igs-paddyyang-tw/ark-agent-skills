@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-03 (ark-game-proto 1.11.0 —— 新模型 fu-collect、fx3-climb＋整手 hook、SFMT 移植)
+
+> aidev 回貢（福星高照4／3 的 ⑥ 機率可視化驗證，aidev `f253f85d2`、`182e28770`；消費端複本基準 r54 1.10.1）。
+
+- 新玩法模型 `fu-collect`（5×4 收集盤）、`fx3-climb`（步步高升，C++ 移植引擎）＋各自 adapter 與 `goparity/<model>_trace.go`
+- 通用 hook：`MODELS[..].hand`（整手由模型自理）、`mgPost`（每手 MG 額外抽值）；既有模型不受影響，既有 golden／core_test 照過
+- `src/sfmt-rand.js`：SFMT19937 逐位元移植（＝Go portkit）；`go_parity.js` 支援 `rng=sfmt` 並比對 SFMT 耗用次數
+- 測試：新增 `test_sfmt_rand_matches_go_portkit`；兩款本體測試同神燈慣例（線上機率不進 golden，含 `data/slot/fu-xing-gao-zhao-{3,4}` 的 repo 才跑）
+- 影響：消費端 `skills_sync.py update --apply` 即可；aidev 本地複本與本版相同（不再是 LOCAL）
+
+---
+
 ## 2026-11-20 (ark-game-quicktest 2.6.0 —— 魚機快測契約 v2：多人桌可接)
 
 > aidev 回貢（技能缺口提案 OQ-1／契約 v2）：殭屍魚機是多人桌（座位、主動技能、兩段式第二段、屍王集火），v1 的固定旗標與必填 `per_fish` 接不上，只能留專案版 `qt_run.py`。

@@ -13,6 +13,8 @@
  *  - house-collect（吉屋出豬）：SC 落格框升級 → 結算抽草/木/磚屋
  *  - huff-house（Huff N' Puff Open House）：四建材各擲觸發率 → House Spin 加框 ×4 ／ ≥6 顆 Open House 四房闖關
  *    數學流只用 Float64（rng.float），與 Go internal/engine/huff 同序（C.fdraw）
+ *  - fx3-climb（福星高照3「步步高升」）：整手由模型自理（MODELS[..].hand；C++ 移植引擎的每手順序 JP 提撥 → 砍分閘門 → 停輪 → 特色 → 計分）；
+ *    抽值 rng.int(n)＝C++ RANDOM(n)，逐局對照用 src/sfmt-rand.js（trace 標頭 rng=sfmt）；規格書只有骨架時 adapter 自帶 generic()
  */
 (function (root) {
   'use strict';
@@ -203,6 +205,8 @@
   // ═════════ 單局 ═════════
   function spin(C, seed, opts) {
     opts = opts || {};
+    // 整手由模型自理（fx3-climb：C++ 移植引擎的每手順序＝JP 提撥 → 砍分閘門 → 停輪 → 特色 → 計分，與通用流程不同）
+    if (MODELS[C.model].hand) return MODELS[C.model].hand(C, seed, opts);
     const rng = opts.rng || createRng(seed);
     const fx = createRng((seed ^ 0x5bd1e995) >>> 0);
     // fdraw（huff）：Go SpinGrid 同序——轉輪組只在 >1 組時抽（Float64 pickW），停輪 floor(f × L)
@@ -238,6 +242,7 @@
     if (C.model === 'house-collect') { res.nSC = tg.cnt[0]; res.nBS = tg.cnt[1]; }
     if (C.model === 'huff-house') res.nMat = tg.cnt;
     if (C.model === 'frame-chest') res.nSC = tg.cnt[0];
+    if (M.mgPost) M.mgPost(C, rng, res);          // 每手 MG 停輪後的額外抽值（fu-collect：SS 倍數＋表演權重；Go 不論是否進 FG 都抽）
     if (tg.type >= 0 && !opts.mgOnly) res.fg = M.play(C, rng, res, !!opts.present);
     // MaxWin：MG + FG 合計封頂（fg.win 保留未封頂自然值）
     const raw = mg.win + (res.fg ? res.fg.win : 0), cap = C.maxWin ? C.maxWin * C.bet : Infinity;
@@ -828,6 +833,311 @@
     },
   };
 
+  // ───── fu-collect（福星高照4）：5×4 福字收集盤；抽值順序照 Go 福星指路 game_process.go（全域 rand.Intn）─────
+  // FG 盤面符號碼照 Go：0 空、2 紅福、3 +1Spin（不留盤）、4 綠、5 金、6 綠＋1；箭頭 0 無、1 垂直（同軸）、2 平行（同列）、3 全盤。
+  const FU_ROWS = 4, FU_N = 20;
+  const pickI = (rng, w) => pick(rng, wtable(w.map((x, i) => ({ i, w: x })))).i;
+  MODELS['fu-collect'] = {
+    compile(cfg, C) {
+      const F = cfg.fg, by = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v]));
+      const tT = (o) => { const out = {}; for (const g in o) { out[g] = {}; for (const n in o[g]) out[g][n] = wtable(o[g][n].map((w, i) => ({ i, w }))); } return out; };
+      C.fu = {
+        spins: F.spins, minTrig: F.trigger.min, spinMax: F.spin_max, spinGate: F.spin_gate, lb: cfg.board.line_bet || 1,
+        scoreT: wtable(F.score), typeT: Object.fromEntries(Object.entries(F.type_by_sc).map(([n, w]) => [n, wtable(w.map((x, i) => ({ i, w: x })))])),
+        specialT: tT(F.special), specialRes: F.special_res,
+        normalT: { le: tT(F.normal.le), gt: tT(F.normal.gt) }, maxT: { le: tT(F.normal_max.le), gt: tT(F.normal_max.gt) }, normalRes: F.normal_res,
+        arrowMax: F.arrow_max, modeT: F.arrow_mode.map((w) => wtable(w.map((x, i) => ({ i, w: x })))), arrow: F.arrow, invW: F.inverse_w, arrowRes: F.arrow_res,
+        guarSpinT: Object.fromEntries(Object.entries(F.guarantee.spin).map(([k, w]) => [k, wtable(w.map((x, i) => ({ i, w: x })))])),
+        guarKind: by(F.guarantee.kind), guarRes: F.guarantee.res,
+        jp: F.jackpot, maxWin: F.max_win,
+        featT: wtable(F.show.feature.map((w, i) => ({ i, w }))), expT: wtable(F.show.expect.map((w, i) => ({ i, w }))), revT: wtable(F.show.reverse.map((w, i) => ({ i, w }))),
+      };
+    },
+    // MG：每顆可見 SS 抽倍數（逐軸逐列）；SS ≥ 6 時抽表演（每軸顯靈藏 SC 權重，第一個藏成功的軸就停；都沒有才抽激熱預中）
+    mgPost(C, rng, res) {
+      const F = C.fu, sc = res.grid.map((col) => col.map(() => 0));
+      let n = 0;
+      for (let r = 0; r < C.R; r++) for (let y = 0; y < C.ROWS; y++) if (res.grid[r][y] === C.SS) { sc[r][y] = pick(rng, F.scoreT).v * F.lb; n++; }
+      res.score = sc; res.nSS = n; res.paste = null; res.expect = false;
+      if (n >= 6) {                                          // Go：if scatterCount >= 6（寫死 6）
+        for (let r = 0; r < C.R && !res.paste; r++) {
+          const k = pick(rng, F.featT).i, col = res.grid[r];
+          const hit = k === 1 ? (col[0] === C.SS || col[1] === C.SS) : k === 2 ? (col[1] === C.SS || col[2] === C.SS) : k === 3 ? col.includes(C.SS) : false;
+          if (hit) res.paste = { reel: r, kind: k };
+        }
+        if (!res.paste && pick(rng, F.expT).i === 1) res.expect = true;
+      }
+    },
+    play(C, rng, res, rec) {
+      const F = C.fu, R = C.R, nSS = res.nSS, lb = F.lb;
+      const cell = []; for (let c = 0; c < R; c++) { cell.push([]); for (let r = 0; r < FU_ROWS; r++) cell[c].push({ s: 0, v: 0, a: 0, n: false }); }
+      for (let c = 0; c < R; c++) for (let y = 0; y < C.ROWS; y++) if (res.score[c][y] > 0) cell[c][y + 1] = { s: 2, v: res.score[c][y], a: 0, n: true };
+      const occ = (x) => x.s !== 0 && x.s !== 3;
+      if (!F.typeT[nSS]) throw new Error(`表 F-1 沒有 ${nSS} 顆的強度權重（Go 會 panic）`);
+      const type = pick(rng, F.typeT[nSS]).i, amax = F.arrowMax[type];
+      const at = (ix) => cell[Math.floor(ix / FU_ROWS)][ix % FU_ROWS];
+      const emptyW = (pred) => { const w = new Array(FU_N).fill(0); let any = false; for (let ix = 0; ix < FU_N; ix++) if (pred(at(ix))) { w[ix] = 1; any = true; } return any ? w : null; };
+      const w0 = emptyW((x) => x.s === 0), special = w0 ? pickI(rng, w0) : -1;
+      let remain = F.spins, actually = 0, arrows = 0, acc = 0, rev = 0, jackpot = false, guarN = 0;
+      const timeline = rec ? [] : null;
+      const place = (c, r, ns) => {                         // Go：+1 處理 → 計數 → IsNew（回傳是否算本手新福）
+        const x = cell[c][r]; x.s = ns;
+        if (ns === 3 || ns === 6) {
+          if (remain < F.spinMax) { remain++; if (ns === 3) x.s = 0; }
+          else if (ns === 3) { x.s = 0; ns = 0; } else { x.s = 4; ns = 4; }
+        }
+        const isNew = ns !== 0 && ns !== 3;
+        x.n = isNew; x.v = 0; x.a = 0;
+        return isNew;
+      };
+      for (let i = 0; i < remain; i++) {
+        actually++;
+        for (const col of cell) for (const x of col) x.n = false;
+        const newPos = [];
+        let start = 0; for (const col of cell) for (const x of col) if (occ(x)) start++;
+        const gt = actually > F.spinGate ? 'gt' : 'le';
+        for (let c = 0; c < R; c++) for (let r = 0; r < FU_ROWS; r++) {
+          if (cell[c][r].s !== 0) continue;
+          let ns;
+          if (c * FU_ROWS + r === special) ns = F.specialRes[pick(rng, F.specialT[type][nSS]).i];
+          else {
+            const useMax = start >= FU_N - 1 || remain >= F.spinMax;
+            ns = F.normalRes[pick(rng, (useMax ? F.maxT : F.normalT)[gt][type][nSS]).i];
+          }
+          if (place(c, r, ns)) { newPos.push([c, r]); acc++; start++; }
+        }
+        const orig = emptyW((x) => x.s === 0);
+        const gpos = orig ? pickI(rng, orig) : -1;          // Go：保底落點每手都抽（不論是否觸發）
+        let guar = false;
+        if (remain - actually <= 1 && acc === 0) {
+          if (pick(rng, F.guarSpinT[remain - actually]).i === 0) { if (timeline) timeline.push({ i, empty: true, remain: remain - actually }); continue; }
+          const [c, r] = [Math.floor(gpos / FU_ROWS), gpos % FU_ROWS];
+          let w = F.guarKind[nSS];
+          if (start >= FU_N - 1) { w = w.slice(); if (w.length > 2) w[2] = 0; }
+          const ns = F.guarRes[pickI(rng, w)];
+          if (place(c, r, ns)) { newPos.push([c, r]); acc++; }
+          guar = true; guarN++;
+        }
+        // 箭頭（依本手新福出現順序；達上限就停）
+        for (const [c, r] of newPos) {
+          if (arrows >= amax) break;
+          const x = cell[c][r];
+          const mode = pick(rng, F.modeT[type]).i;
+          const tbl = F.arrow[mode === 0 ? 'normal' : 'inverse'][gt][type], ws = tbl && tbl[x.s];
+          if (!ws || !ws.length) continue;
+          let rowSum = 0, colSum = 0, totalSum = 0;
+          for (let cc = 0; cc < R; cc++) if (cc !== c && occ(cell[cc][r])) rowSum++;
+          for (let rr = 0; rr < FU_ROWS; rr++) if (rr !== r && occ(cell[c][rr])) colSum++;
+          for (let cc = 0; cc < R; cc++) for (let rr = 0; rr < FU_ROWS; rr++) if (!(cc === c && rr === r) && occ(cell[cc][rr])) totalSum++;
+          let w;
+          if (mode === 0) { w = ws.slice(); if (colSum === 0 && w.length > 1) w[1] = 0; if (rowSum === 0 && w.length > 2) w[2] = 0; }
+          else {
+            w = [ws[0], 0, 0, 0];
+            if (colSum > 0) { const q = Math.floor(F.invW / colSum); w[1] = q * q; }
+            if (rowSum > 0) { const q = Math.floor(F.invW / rowSum); w[2] = q * q; }
+            if (totalSum > 0) { const q = Math.floor(F.invW / totalSum); w[3] = q * q; }
+          }
+          const a = F.arrowRes[pickI(rng, w)];
+          if (a !== 0) { arrows++; if (pick(rng, F.revT).i === 1) rev++; }
+          x.a = a;
+        }
+        // 收集：新綠（含綠＋1）先、新金後；逐軸逐列；有箭頭就噴分
+        const collect = (c, r) => {
+          const x = cell[c][r]; let s = 0;
+          if (x.s === 4 || x.s === 6) { for (const col of cell) for (const y of col) if (y.s === 2) s += y.v; }
+          else if (x.s === 5) { for (let cc = 0; cc < R; cc++) for (let rr = 0; rr < FU_ROWS; rr++) if (cell[cc][rr].s !== 0 && (cc !== c || rr !== r)) s += cell[cc][rr].v; }
+          x.v += s;
+          if (x.a) {
+            const send = x.v;
+            for (let cc = 0; cc < R; cc++) for (let rr = 0; rr < FU_ROWS; rr++) {
+              if ((cc === c && rr === r) || cell[cc][rr].s === 0) continue;
+              if (x.a === 3 || (x.a === 1 && cc === c) || (x.a === 2 && rr === r)) cell[cc][rr].v += send;
+            }
+          }
+        };
+        for (let c = 0; c < R; c++) for (let r = 0; r < FU_ROWS; r++) if (cell[c][r].n && (cell[c][r].s === 4 || cell[c][r].s === 6)) collect(c, r);
+        for (let c = 0; c < R; c++) for (let r = 0; r < FU_ROWS; r++) if (cell[c][r].n && cell[c][r].s === 5) collect(c, r);
+        let full = true; for (const col of cell) for (const x of col) if (!occ(x)) full = false;
+        if (timeline) timeline.push({ i, special, guar, newPos, remain: remain - actually, board: cell.map((col) => col.map((x) => ({ s: x.s, v: x.v, a: x.a, n: x.n }))) });
+        if (full) { jackpot = true; break; }
+      }
+      let total = 0, fin = 0; for (const col of cell) for (const x of col) { total += x.v; if (x.s !== 0) fin++; }
+      const cap = F.maxWin * lb, capped = total > cap;
+      return { model: 'fu-collect', type, group: C.G[type], win: capped ? cap : total, capped, jackpot, jpWin: jackpot ? F.jp * lb : 0,
+        spins: actually, arrows, reverse: rev, guar: guarN, init: nSS, fin, special, ...(rec ? { timeline } : {}) };
+    },
+    present(C, fx, res) {
+      const tags = [];
+      for (let r = 0; r < C.R; r++) for (let y = 0; y < C.ROWS; y++) if (res.grid[r][y] === C.SS) tags.push({ r, y, sym: 'SS', v: res.score[r][y] });
+      res.tags = tags; res.tease = !!res.expect;
+    },
+    statsAdd(g, f) {
+      g.spins = (g.spins || 0) + f.spins; g.arrows = (g.arrows || 0) + f.arrows; g.jp = (g.jp || 0) + (f.jackpot ? 1 : 0); g.jpWin = (g.jpWin || 0) + f.jpWin;
+      g.cap = (g.cap || 0) + (f.capped ? 1 : 0); g.guar = (g.guar || 0) + (f.guar ? 1 : 0); g.fin = (g.fin || 0) + f.fin;
+    },
+    groupReport(x, b) {
+      return { spins: x.spins / x.n, arrows: x.arrows / x.n, jp_rate: (100 * x.jp) / x.n, jp_win: x.jpWin / x.n / b, cap_rate: (100 * x.cap) / x.n, guar: (100 * x.guar) / x.n, fin: x.fin / x.n };
+    },
+  };
+
+  // ───── fx3-climb（福星高照3「步步高升」）─────
+  // 逐行移植 data/slot/fu-xing-gao-zhao-3/quicktest/engine/main.go（C++ 福星高照3A 的 Go 移植）：Play（JP 提撥 → 砍分閘門 → 重轉迴圈 → 停輪 → 步步高升 → 計分 → Grand）
+  // 與 freeGame（SS 面額 → 砍 12／砍 6 → Super → 每局 貼 GW/YW/+1 → FW → FW 面額 → GW → YW → FW 打擊 → 分數上限預估）。
+  // 抽值一律 rng.int(n)（C++ RANDOM(n)；與 SfmtRand 搭配＝逐位元同 Go）；整數一律 int32（|0、Math.imul）。盤面 [row][reel] 同 Go，MG grid 照通用 [reel][row]。
+  // 符號碼＝C++ 碼（WW 0、M1..M5 1..5、A/K/Q 6..8、FW 9、SS 10、GW 11、YW 12、空 255）。JP 池跨手累積（C.x3.state；opts.state 可換）。
+  MODELS['fx3-climb'] = {
+    compile(cfg, C) {
+      const x = cfg.fg.x3, s = (a) => a.reduce((p, v) => p + v, 0);
+      C.x3 = {
+        ...x, ex: x.extra_bet, fr: 3 + x.extra_bet,
+        ssTotal: s(x.ss_weight), fwTotal: s(x.fw_weight),
+        hitTotal: x.fw_hit_weight.map(s), hitCeil: x.ave_fw_hit.map((v) => Math.ceil(v)),
+        thisBet: (x.play_line * x.line_bet) | 0,
+        state: { pool: 0, chBet: 0 },
+      };
+    },
+    // 一手（portkit Play）
+    hand(C, seed, opts) {
+      const X = C.x3, rng = opts.rng || createRng(seed), st = opts.state || X.state;
+      st.pool += Math.imul(st.chBet, X.jp_contrib[0]) / X.jp_contrib[1];          // 提撥用上一手的押注（第 1 手 0）
+      let respin = X.kill_respin_max;
+      const passGate = (rng.int(X.kill_gate_max) | 0) < X.kill_gate;
+      if (passGate) respin = 1;
+      let res = null, tries = 0;
+      while (respin > 0) {
+        st.chBet = X.thisBet;
+        const stops = [], grid = [];
+        for (let r = 0; r < 5; r++) stops.push(rng.int(C.reelsets[0].reels[r].length));
+        for (let r = 0; r < 5; r++) { const strip = C.reelsets[0].reels[r], L = strip.length, col = []; for (let y = 0; y < 3; y++) col.push(strip[(stops[r] + y) % L]); grid.push(col); }
+        let n = 0; for (let r = 0; r < 5; r++) for (let y = 0; y < 3; y++) if (grid[r][y] === X.sym_ss) n++;
+        const fg = n >= X.feature_min ? this.play(C, rng, { grid }, !!opts.present) : null;
+        const mg = evalWays(C, grid), mgWin = (mg.win * X.line_bet) | 0;
+        let jp = 0;
+        if (fg && fg.grand) { const f = Math.floor(st.pool); jp = (Math.imul(X.jp_base, st.chBet) + f) | 0; st.pool -= f; }
+        if (fg) fg.jpWin = jp;
+        tries++;
+        res = { seed: seed >>> 0, reelset: 0, flags: C.reelsets[0].use, stops, grid, mult: null, mgWin, ways: mg.ways, nSS: n,
+          trig: { cnt: [n], type: fg ? fg.type : -1 }, fg, bet: C.bet, respins: tries, killGate: !passGate };
+        respin--;
+        if (!(mgWin > 0 || (fg && fg.win > 0)) && !fg) break;
+      }
+      res.totalWin = (res.mgWin + (res.fg ? res.fg.win + res.fg.jpWin : 0)) | 0;
+      res.fgParity = res.fg ? res.fg.win + res.fg.jpWin : 0;                       // Go trace 的 (總 − 主) ＝ 步步高升＋JP
+      res.capped = false; res.winType = winType(res.totalWin, C.bet);
+      if (opts.present) { res.symGrid = res.grid.map((col) => col.map((v) => C.SYM[v])); this.present(C, null, res); }
+      return res;
+    },
+    // 步步高升（portkit freeGame）；res.grid = [reel][row]
+    play(C, rng, res, rec) {
+      const X = C.x3, ex = X.ex, fr = X.fr, E = X.sym_empty, SS = X.sym_ss, GW = X.sym_gw, YW = X.sym_yw, FW = X.sym_fw, MARK = 999;
+      const ss = [], sc = [], temp = [];
+      for (let y = 0; y < 4; y++) { ss.push(new Array(5).fill(E)); sc.push(new Int32Array(5)); temp.push(new Array(5).fill(E)); }
+      const pickU = (total, w) => { let x = rng.int(total); for (let i = 0; i < w.length; i++) { if (x < w[i]) return i; x -= w[i]; } return w.length; };
+      let initCnt = 0, finalScore = 0, finalCnt = 0, fwCnt = 0, ver = 0, exceed = false, gwCnt = 0, ywCnt = 0, ywLoopRan = false, tempSpin = 0;
+      for (let reel = 0; reel < 5; reel++) for (let row = 0; row < 3; row++) {
+        if (res.grid[reel][row] === SS) {
+          initCnt++; ss[row][reel] = SS;
+          const i = pickU(X.ssTotal, X.ss_weight); sc[row][reel] = i < X.ss_value.length ? X.ss_value[i] : 0;
+        } else { sc[row][reel] = 0; ss[row][reel] = E; }
+      }
+      const entry = initCnt, ssPos = ss.map((r) => r.slice()), ssVal = sc.map((r) => Array.from(r));
+      const trim = (to) => { for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) { if (initCnt === to) break; if (sc[row][reel] > 0) { ss[row][reel] = E; sc[row][reel] = 0; initCnt--; } } };
+      if (initCnt > X.ss_trim_max) trim(X.ss_trim_max);
+      const gt = X.to6_gate[initCnt - 6];
+      let to6 = false;
+      if ((rng.int(gt[1]) | 0) < gt[0]) { if (initCnt >= 6) { trim(6); to6 = true; } }
+      let spins = X.feature_spins + ex * X.extra_feature_spins, initSpin = spins;
+      const sg = X.super_gate;
+      if ((rng.int(sg[1]) | 0) < sg[0]) ver = 1;
+      let tempCnt = initCnt;
+      const full = fr * 5 - 1, fillW = X.fill_weight[initCnt - 6], fillT = X.fill_total[initCnt - 6], eg = X.eleven_gate;
+      const sumSSFW = () => { let s = 0; for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) { const v = ss[row][reel]; if (v === SS || v === FW) s = (s + sc[row][reel]) | 0; } return s; };
+      const sumOthers = (sr, sl) => { let s = 0; for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) { if (row === sr && reel === sl) continue; const v = ss[row][reel]; if (v === SS || v === GW || v === YW || v === FW) s = (s + sc[row][reel]) | 0; } return s; };
+      const start = rec ? { ss: ss.slice(0, fr).map((r) => r.slice()), sc: sc.slice(0, fr).map((r) => Array.from(r)) } : null;
+      const timeline = rec ? [] : null;
+      while (spins > 0) {
+        for (let row = 0; row < 4; row++) temp[row].fill(E);
+        let added = 0;
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) {      // GW YW GW1 +1
+          if (ss[row][reel] !== E) continue;
+          const idx = pickU(fillT, fillW);
+          if (tempCnt === full && fwCnt === 0 && spins > 1) continue;
+          else if (tempCnt === full && fwCnt === 0 && spins === 1) {
+            if (tempCnt >= X.eleven_count && rng.int(eg[1]) >= eg[0]) continue;
+            if (idx === 3) continue;
+            const s = X.fill_symbols[idx]; ss[row][reel] = s; temp[row][reel] = s;
+            if (s !== E) tempCnt++;
+            if (idx === 4 && initSpin < X.spin_cap) { initSpin++; spins++; added++; temp[row][reel] = MARK; }
+            if (idx === 1) gwCnt++;
+            if (idx === 2) ywCnt++;
+          } else {
+            if (tempCnt >= X.eleven_count && rng.int(eg[1]) >= eg[0]) continue;
+            const s = X.fill_symbols[idx]; ss[row][reel] = s; temp[row][reel] = s;
+            if (s !== E) tempCnt++;
+            if ((idx === 3 || idx === 4) && initSpin < X.spin_cap) { initSpin++; spins++; added++; if (idx === 4) temp[row][reel] = MARK; }
+            if (idx === 1 || idx === 3) gwCnt++;
+            if (idx === 2) ywCnt++;
+          }
+        }
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) {      // FW（break 只跳內圈，同 Go）
+          if (ss[row][reel] !== E || temp[row][reel] !== E) continue;
+          if (gwCnt === 0) break;
+          if (fwCnt >= X.fw_max[ver]) break;
+          const fw = X.fgfw_weight[ver][spins - 1];
+          if ((rng.int(fw[1]) | 0) < fw[0]) {
+            if (fwCnt >= 1) { const k = X.fw_kill[fwCnt - 1]; if ((rng.int(k[1]) | 0) >= k[0]) continue; }
+            ss[row][reel] = FW; temp[row][reel] = FW; tempCnt++; fwCnt++;
+          }
+        }
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) if (temp[row][reel] === FW) { const i = pickU(X.fwTotal, X.fw_weight); sc[row][reel] = i < X.fw_value.length ? X.fw_value[i] : 0; }
+        const gws = sumSSFW();
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) if (temp[row][reel] === GW) sc[row][reel] = (sc[row][reel] + gws) | 0;
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) if (temp[row][reel] === YW) { sc[row][reel] = (sc[row][reel] + sumOthers(row, reel)) | 0; ywLoopRan = true; }
+        const col = [];
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) { const v = ss[row][reel]; if (v === GW || v === YW) col.push([v, row, reel]); }
+        const hits = rec ? [] : null;
+        for (let i = 0; i < fwCnt; i++) {
+          const h = pickU(X.hitTotal[ver], X.fw_hit_weight[ver]);
+          let n = h < X.fw_hit_count.length ? X.fw_hit_count[h] : 0;
+          while (n > 0) {
+            const rd = rng.int(col.length), c = col[rd] || [0, 0, 0];             // Intn(0) → 0、col[0] 零值（同 Go）
+            if (c[0] === GW) sc[c[1]][c[2]] = (sc[c[1]][c[2]] + sumSSFW()) | 0;
+            else if (c[0] === YW) sc[c[1]][c[2]] = (sc[c[1]][c[2]] + sumOthers(c[1], c[2])) | 0;
+            if (hits) hits.push([c[1], c[2]]);
+            n--;
+          }
+        }
+        tempSpin++; spins--;
+        let score = 0;
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) score = (score + sc[row][reel]) | 0;
+        const oob = !ywLoopRan ? ss[0][0] === FW : sc[1][0] === FW;              // C++ 用錯索引（見 Go 註解）
+        let part = 0;
+        for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) if (ss[row][reel] === SS || oob) part = (part + sc[row][reel]) | 0;
+        score = (score + Math.imul(Math.imul(Math.imul(spins, fwCnt), X.hitCeil[ver]), part)) | 0;   // 預估＝剩餘局數 × FW 數 × ceil(平均打數) × 部分和（int32 回繞同逐次累加）
+        if (timeline) timeline.push({ i: tempSpin, remain: spins, added, fw: fwCnt, hits, est: score,
+          ss: ss.slice(0, fr).map((r) => r.slice()), sc: sc.slice(0, fr).map((r) => Array.from(r)), fresh: temp.slice(0, fr).map((r) => r.map((v) => v !== E)) });
+        if (score >= X.max_combo) { spins = 0; finalScore = (finalScore + score) | 0; finalCnt = tempCnt; exceed = true; }
+      }
+      if (!exceed) for (let row = 0; row < fr; row++) for (let reel = 0; reel < 5; reel++) if (sc[row][reel] > 0) { finalScore = (finalScore + sc[row][reel]) | 0; finalCnt++; }
+      const grand = finalCnt >= 15;
+      return { model: 'fx3-climb', type: ver, group: C.G[ver], win: (finalScore * X.line_bet) | 0, grand, jackpot: grand, jpWin: 0, exceed, to6,
+        spins: tempSpin, entry, init: initCnt, fin: finalCnt, fw: fwCnt, gw: gwCnt, yw: ywCnt, capped: false,
+        ...(rec ? { ssPos, ssVal, start, timeline } : {}) };
+    },
+    present(C, fx, res) {
+      const tags = [], fg = res.fg;
+      for (let r = 0; r < C.R; r++) for (let y = 0; y < C.ROWS; y++) if (res.grid[r][y] === C.x3.sym_ss) tags.push({ r, y, sym: 'SS', v: fg && fg.ssVal ? fg.ssVal[y][r] : null });
+      res.tags = tags; res.tease = false;
+    },
+    statsAdd(g, f) {
+      g.spins = (g.spins || 0) + f.spins; g.jp = (g.jp || 0) + (f.grand ? 1 : 0); g.jpWin = (g.jpWin || 0) + (f.jpWin || 0);
+      g.exceed = (g.exceed || 0) + (f.exceed ? 1 : 0); g.fw = (g.fw || 0) + f.fw; g.fin = (g.fin || 0) + f.fin; g.to6 = (g.to6 || 0) + (f.to6 ? 1 : 0);
+    },
+    groupReport(x, b) {
+      return { spins: x.spins / x.n, jp_rate: (100 * x.jp) / x.n, jp_win: x.jpWin / x.n / b, exceed_rate: (100 * x.exceed) / x.n, fw: x.fw / x.n, fin: x.fin / x.n, to6: (100 * x.to6) / x.n };
+    },
+  };
+
   // ═════════ 情境搜尋：「強制」= 找出真的會出這個結果的 seed（不改結果）═════════
   function findSeed(C, pred, start, limit) {
     let s = (start >>> 0) || 1;
@@ -1041,6 +1351,72 @@
     return out;
   }
   const EXACT_FG = {
+
+    // fx3-climb：MG 與觸發率逐停點解析（SS 顆數卷積）；步步高升依「觸發盤」條件分布抽整場（單一輪帶組，拒絕抽樣到 SS ≥ 門檻）。
+    // JP：Grand 底獎 = 觸發率 × 滿 15 格率 × jp_base × 本手押注；累積池長期全數付出 ＝ 提撥率 × 本手押注（C++ 每手提撥，滿格時取整付出）。
+    // 砍分閘門（kill_gate < kill_gate_max）時解析不成立 → 標註 kill_active（live 正式不砍，R-G1）。
+    'fx3-climb'(C, joint, base, opts) {
+      const N = opts.bonusN || 20000, b = C.bet, X = C.x3, M = MODELS['fx3-climb'], rng = createRng(0x3f3c);
+      const rs = C.reelsets[0], acc = C.G.map(() => ({ n: 0, s: 0, s2: 0, sp: 0, jp: 0 }));
+      const all = { n: 0, s: 0, s2: 0, sp: 0, jp: 0, ex: 0, fw: 0, fin: 0, to6: 0 };
+      for (let k = 0; k < N; k++) {
+        let grid, sc;
+        do {
+          grid = []; sc = 0;
+          for (let r = 0; r < C.R; r++) { const st = rs.reels[r], L = st.length, s0 = rng.int(L), col = []; for (let y = 0; y < C.ROWS; y++) { const v = st[(s0 + y) % L]; col.push(v); if (v === X.sym_ss) sc++; } grid.push(col); }
+        } while (sc < X.feature_min);
+        const f = M.play(C, rng, { grid }, false);
+        for (const a of [acc[f.type], all]) { a.n++; a.s += f.win; a.s2 += f.win * f.win; a.sp += f.spins; a.jp += f.grand ? 1 : 0; }
+        all.ex += f.exceed ? 1 : 0; all.fw += f.fw; all.fin += f.fin; all.to6 += f.to6 ? 1 : 0;
+      }
+      const ci = (a) => { const m = a.s / a.n, sd = Math.sqrt(Math.max(a.s2 / a.n - m * m, 0)); return (1.96 * sd) / Math.sqrt(a.n) / b; };
+      const rate = base.fg_rate, trigW = rate / 100, grp = {};
+      C.G.forEach((g, t) => {
+        const a = acc[t];
+        grp[g] = a.n ? { n: a.n, share: (100 * a.n) / N, rate: (rate * a.n) / N, avg_win: a.s / a.n / b, avg_ci: ci(a), spins: a.sp / a.n, jp_rate: (100 * a.jp) / a.n, rtp: (100 * trigW * a.s) / N / b } : { n: 0, share: 0, rate: 0 };
+      });
+      const entry = {};
+      for (const key in joint) { const a = +key.split(',')[0]; if (a >= X.feature_min) entry[a] = (entry[a] || 0) + (100 * joint[key]) / trigW; }
+      const grandRate = all.jp / N, m = all.s / N;
+      const jpBase = (100 * trigW * grandRate * X.jp_base * X.thisBet) / b, jpPool = (100 * X.jp_contrib[0] * X.thisBet) / X.jp_contrib[1] / b;
+      return { fg_avg: m / b, fg_avg_ci: ci(all), rtp_free: (100 * trigW * m) / b, rtp_bonus: jpBase + jpPool, groups: grp, entry, bonusN: N,
+        x3: { spins: all.sp / N, grand_rate: 100 * grandRate, exceed_rate: (100 * all.ex) / N, fw: all.fw / N, fin: all.fin / N, to6: (100 * all.to6) / N,
+          jp_base: jpBase, jp_pool: jpPool, kill_active: X.kill_gate < X.kill_gate_max } };
+    },
+
+    // fu-collect：MG 與觸發率逐停點解析；FG 依「觸發盤」條件分布（權重 × 組觸發率選輪帶組 → 組內拒絕抽樣到 SS ≥ 門檻 → 抽倍數）抽整場（固定 seed、附 95% CI）。
+    // JP 不進 FG 贏分（照 Go），另列 jp_rtp；rtp_free 不含 JP。
+    'fu-collect'(C, joint, base, opts) {
+      const N = opts.bonusN || 20000, b = C.bet, F = C.fu, M = MODELS['fu-collect'];
+      const rsW = base.reelsets.map((r) => r.w * r.trig), rng = createRng(0x4f5c);
+      const acc = C.G.map(() => ({ n: 0, s: 0, s2: 0, sp: 0, jp: 0, jw: 0 }));
+      const all = { n: 0, s: 0, s2: 0, sp: 0, jp: 0, jw: 0, ar: 0, cap: 0 };
+      for (let k = 0; k < N; k++) {
+        const rs = C.reelsets[pickF(rng, rsW)];
+        let grid, sc;
+        do {
+          grid = []; sc = 0;
+          for (let r = 0; r < C.R; r++) { const st = rs.reels[r], L = st.length, s0 = rng.int(L); const col = []; for (let y = 0; y < C.ROWS; y++) { const v = st[(s0 + y) % L]; col.push(v); if (v === C.SS) sc++; } grid.push(col); }
+        } while (sc < F.minTrig);
+        const res = { grid, trig: { cnt: [sc] } };
+        M.mgPost(C, rng, res);
+        const f = M.play(C, rng, res, false);
+        for (const a of [acc[f.type], all]) { a.n++; a.s += f.win; a.s2 += f.win * f.win; a.sp += f.spins; a.jp += f.jackpot ? 1 : 0; a.jw += f.jpWin; }
+        all.ar += f.arrows; all.cap += f.capped ? 1 : 0;
+      }
+      const ci = (a) => { const m = a.s / a.n, sd = Math.sqrt(Math.max(a.s2 / a.n - m * m, 0)); return (1.96 * sd) / Math.sqrt(a.n) / b; };
+      const rate = base.fg_rate, trigW = rate / 100, grp = {};
+      C.G.forEach((g, t) => {
+        const a = acc[t];
+        grp[g] = a.n ? { n: a.n, share: (100 * a.n) / N, rate: (rate * a.n) / N, avg_win: a.s / a.n / b, avg_ci: ci(a), spins: a.sp / a.n, jp_rate: (100 * a.jp) / a.n,
+          rtp: (100 * trigW * a.s) / N / b } : { n: 0, share: 0, rate: 0 };
+      });
+      const entry = {};
+      for (const key in joint) { const a = +key.split(',')[0]; if (a >= F.minTrig) entry[a] = (entry[a] || 0) + (100 * joint[key]) / trigW; }
+      const m = all.s / N;
+      return { fg_avg: m / b, fg_avg_ci: ci(all), rtp_free: (100 * trigW * m) / b, rtp_bonus: (100 * trigW * all.jw) / N / b, groups: grp, entry, bonusN: N,
+        fu: { spins: all.sp / N, arrows: all.ar / N, jp_rate: (100 * all.jp) / N, cap_rate: (100 * all.cap) / N } };
+    },
 
     // frame-chest：MG 與觸發率逐停點解析；FG 與進場盤面（SC 位置）相關、框升級路徑相依 → 依「觸發盤」條件分布抽整場 FG（固定 seed、附 95% CI）。
     // 條件分布：先以 權重 × 該組觸發率 抽 MG 轉輪組，再在該組內拒絕抽樣停輪直到 SC ≥ 門檻（= 真實觸發盤的分布）。
