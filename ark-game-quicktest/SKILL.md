@@ -15,8 +15,8 @@ metadata:
   category: process
   form: executor
   domain: game
-  version: "2.6.0"
-  updated: 2026-11-14
+  version: "2.6.1"
+  updated: 2026-12-03
   outputs:
     - { format: data, audience: ai }
     - { format: md, audience: ai }
@@ -58,6 +58,7 @@ metadata:
 | `scripts/qt_lint.py` | QT-NULL / QT-PROV / QT-SYM / QT-REEL / QT-RANGE；v1.2 加 **QT-ENGINE**（結構超出範本 3×3 線型 5 線收費 5 → error，`engine.customized: true` 降警告）/ **QT-CAP**（sym_id ≥ 32、主遊戲組合 > 11、FG 型 > 4 → error）/ QT-SYMID（警告）→ `lint-report.json`；error exit 3 | 任何人手填 odds.json 後必跑 |
 | `scripts/qt_run.py` | lint → 複製範本到 `engine/` → patch main.go（含 v1.2 的 odds 載入路徑跟版本、固定 seed `--seed`）/ game_process.go 常數 → `go run .` → qt_report | 跑快測 |
 | `scripts/qt_report.py` | `report_<ver>.txt` → `rtp-report.json` → md-report（三向 verdict）；v1.2 加 `template_caveats`（偵測範本已知偏差 F-1/F-2/F-5/F-6/F-7，md「範本已知偏差」節）；`--publish docs/reports/data` | 已有報告檔、只要驗證 |
+| `scripts/qt_verify.py`（2.6.1）| **自有快測引擎（還原件）**：`quicktest.yaml` 宣告 `qt_route: existing-report` 時不跑範本，只驗已正規化的 `qt-report/rtp-report.json`（QV-ROUTE／QV-SCHEMA／QV-GATE 以 qt_report 同一套三向重算／QV-SAMPLE／QV-STALE）；rejected exit 3、inconclusive exit 0 | 還原件 ④、後台樣板 viz 站 |
 | `references/quicktest-contract.md` | quicktest.yaml（目標）/ odds.json 語意 / rtp-report.json / 三向規則 | 建目標檔、改 lint 時 |
 | `scripts/tests/` | golden：範本 `report_1.0.0.txt` 解析與三向、範本 odds 通過 lint、null/provenance 阻斷、決議填值；`test_qt_fish_run.py` 用假 fishsim（`fixtures/fish/fake_fishsim.py`）測魚機 gate／findings／區間／路徑 | 改腳本後 |
 | `references/quicktest-targets.template.yaml` | quicktest.yaml 範本：單版 target_rtp／rtp_tolerance／feel，多版 `versions[]`（qt_report `--version-id`） | 新遊戲要建目標檔時複製改 |
