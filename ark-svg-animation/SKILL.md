@@ -2,13 +2,14 @@
 name: ark-svg-animation
 description: |
   原創遊戲向量美術產生器（executor，零相依 ESM，瀏覽器與 node 共用）：① 生物逐格動畫 —— 依「體型＋物種名」產生游動、被捕動畫
-  （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
+  （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
   主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）。同參數逐位元組相同；verify_svg.mjs 守門
   （確定性、安全、體積、循環接縫、flat 規則），pixi_check.mjs 用真的 PixiJS 比對形狀。
-  用途：遊戲素材缺圖補位、骨架（Spine）魚的替代、新遊戲的原創 UI／符號美術、素材管線未產出時的執行期補位。
+  用途：素材缺圖補位、Spine 魚替代、新遊戲原創 UI／符號美術、執行期補位。
   使用此 skill 當提及：SVG 動畫、向量動畫、SVG 魚、缺圖補位、素材補位、程式產生美術、生物動畫、魚種動畫、游動動畫、被捕動畫、
   原創向量圖、SVG 產生器、Spine 魚替代、骨架魚替代、spritesheet 補位、gamekit、slot 美術、slot 符號、魚機 UI、
-  BIG WIN 橫幅、描邊字、向量字形、符號底板、JP 牌、PixiJS Graphics SVG、flat SVG、遊戲背景、關鍵字產背景、參考圖取色、色票。
+  BIG WIN 橫幅、描邊字、向量字形、符號底板、JP 牌、PixiJS Graphics SVG、flat SVG、遊戲背景、關鍵字產背景、參考圖取色、色票、
+  SVG 殭屍、人形角色、倒地動畫。
   不適用於：像素點陣風格（→ ark-pixel-animation）、slot 驗證台的靜態佔位圖（→ ark-game-proto）、
   正式 Client 骨架與素材打包（→ ark-web-game）、一般網頁 UI 動效（→ ark-frontend-design）。
 metadata:
@@ -18,8 +19,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.0.0"
-  updated: 2026-11-17
+  version: "1.1.0"
+  updated: 2026-11-24
   outputs:
     - { format: data, audience: ai }
     - { format: png, audience: human }
@@ -32,7 +33,7 @@ metadata:
 > gamekit 升級計畫：kiro-cli `docs/plans/ark-svg-animation-gamekit-plan.md`（M5～M8 全部 ✅；1.0.0 起 active，造型改變照 semver 升 minor）。
 > 使用方怎麼接：`references/consumer-contract.md`；體型與參數：`references/archetypes.md`；新增物種：`references/species-registry.md`；**gamekit：`references/gamekit.md`**；**背景：`references/scene.md`**。
 
-## 體型
+## 體型（14 種）
 
 | 體型 | 代表物種 | 動畫 |
 |---|---|---|
@@ -49,8 +50,10 @@ metadata:
 | `snail` 海螺 | 海螺魚 | 腹足波動、觸角 |
 | `serpent` 分節長體 | 狂暴火龍（Spine 部件魚的替代） | 節鏈行進波 |
 | `token` 角色徽章 | 野牛、金猴爺、孫悟空、貓魚 | 浮動＋耳／角擺 |
+| `humanoid` 側面人形（1.1.0） | 殭屍魚機 25 種殭屍＋屍王三段（`ZOMBIE_201`～`ZOMBIE_237`、`ZOMBIE_KING`／`_RAGE`／`_FURY`） | **walk** 4 格（拖步、手前伸、起伏）＋**dead** 2 格（往後仰、倒地）；型態 walk／`crawl` 爬行／`boss` 屍王 |
 
 新增物種：在 `scripts/species.mjs` 加一行（`archetype`、`size`、可選 `params`／`palette`／`variants`／`accessory`），跑 `verify_svg.mjs --strict`。
+humanoid 只登錄 `params.ref`（伺服器 type），**外觀不寫進技能**：呼叫時帶 `looks`（使用方外觀表經 `looks.mjs` 轉接），設計取捨見 `references/archetypes.md`「humanoid」。
 
 ## 規範
 
@@ -58,8 +61,9 @@ metadata:
 2. **確定性**：同參數＋同版號 → 逐位元組相同；動畫只用相位函式（t＝i/n），不用 `Math.random`／時間／字型
 3. **安全**：輸出只有圖元（`path`／`polygon`／`ellipse`／`circle`／`polyline`／`g`）與 `<defs>` 內的漸層、裁切；沒有 script、事件屬性、外部參照、文字
 4. **id 不衝突**：漸層／裁切 id＝物種種子＋外觀雜湊（變體、尺寸、朝向、配色、參數）＋狀態格號；同頁內嵌多張圖時同 id 必為同定義（`verify_svg` 驗）
-5. **profile**：`texture`（預設，轉貼圖用）／`flat`（PixiJS `Graphics.svg()` 直接解析：無漸層、裁切、transform、`<g>`，polygon 改 path，上色只寫 style）
+5. **profile**：`texture`（預設，轉貼圖用）／`flat`（PixiJS `Graphics.svg()` 直接解析：無漸層、裁切、transform、`<g>`，polygon 改 path，上色只寫 style）；**humanoid 不提供 flat**（丟錯），一律載入時轉貼圖
 6. 改 rig 或核心後跑 `verify_svg.mjs`（rc≠0 不提交）；造型改變就升版號（`meta.version`），使用方據此重建快取
+7. **只增不改**：新體型不得改既有物種與 gamekit 輸出（`tests/fixtures/snapshot-1.0.0.json` 快照逐位元組守門）
 
 ## 用法
 
@@ -74,6 +78,10 @@ asset('cannon', { level: 3, profile: 'flat' });                                 
 creature({ name: 'NEMO', length: 104, profile: 'flat' });
 const { frames, meta } = creature({ name: 'SHARK', length: 160 });       // frames.swim（4 格）／frames.catch（3 格）
 creature({ name: 'BOMB_CRAB', length: 104, facing: 'right', variants: ['gold'] });
+// 1.1.0 humanoid：外觀來自使用方的外觀表（瀏覽器：像素版 <script> 已掛 window.ZombieGen；node：loadPixelTable(檔案)）
+import { looksFromPixelTable, loadPixelTable } from './looks.mjs';
+const looks = looksFromPixelTable(window.ZombieGen);
+const z = creature({ name: 'ZOMBIE_234', looks });   // z.frames.walk（4 格）／z.frames.dead（2 格）；z.meta.anchor＝腳底、meta.look＝'table'
 ```
 
 ```bash
@@ -84,7 +92,8 @@ node $S/svg_anim.mjs gen --out out/svg [--names A,B|all] [--length 100]  # 逐�
 node $S/svg_anim.mjs preview --out preview.html [--names all] [--base 90] # 單檔預覽（點一下看被捕）
 node $S/sheet.mjs --out out/sheets [--names all] [--length 100] [--scale 2]  # PixiJS spritesheet（每種 PNG＋JSON＋index.json）
 node $S/sheet.mjs --check out/sheets [--pixi node_modules/pixi.js/dist/pixi.min.js]   # 尺寸／空白格／真的 PixiJS 讀得進
-node $S/verify_svg.mjs [--expect names.txt] [--strict] [--json]      # 守門（生物＋gamekit）；0 個物種＝失敗
+node $S/verify_svg.mjs [--expect names.txt] [--strict] [--json] [--looks zombiegen.js]   # 守門（生物＋人形＋gamekit）；0 個物種＝失敗
+node $S/svg_anim.mjs frames ZOMBIE_250 --state dead --looks data/web-game/fish-multi-pixel/art/zombiegen.js   # 人形單種
 node $S/gamekit.mjs --config kit.json --out art/ [--only a,b] [--list] [--profile flat]   # 產生器：<別名>.svg＋動畫格＋kit-manifest.json
 node $S/gamekit.mjs list                                               # gamekit 的 kind 與 theme
 node $S/palette.mjs --image ref.jpg [--json]                           # 參考圖 → 色票（只取色，給 scene 的 palette）
@@ -103,6 +112,7 @@ node --test $S/tests/*.test.mjs
 | `variants` | `twister`（旋風外圈）、`gold`（金色）、`boss`（淡外圈）、`glow`（光暈：亮色淡出到透明） |
 
 `meta`：`version`、`archetype`、`viewBox`、`anchor`（身體中心 0～1）、`bodyBox`、`hitRadius`（參考值）、`fallback`（未登錄、以預設體型代替）
+humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`table`／`default`）、`box`（像素格）、`unit`（5）、`maxBytes`（4096／屍王 8192）、`states`；`anchor`＝腳底（地面線）水平置中；`length`／`facing` 不適用（尺寸＝外觀表的像素格 × 5、一律朝右）
 
 ## 守門 `verify_svg.mjs`
 
@@ -110,8 +120,11 @@ node --test $S/tests/*.test.mjs
 |---|---|
 | 確定性 | 同參數產兩次 sha256 相同 |
 | 安全／結構 | 無 script、事件屬性、href、url(…)、style、text；`<svg>`／`<g>` 成對；開頭帶 viewBox |
-| 體積 | 單格 ≤ 4 KB |
-| 循環接縫 | ① 等速：每一步（含最後一格 → t＝1）≤ 步長中位數 × 1.5 ② 週期：t＝1 與第一格的排序後數字集合相同（容許對稱零件換位） |
+| 體積 | 單格 ≤ 4 KB（humanoid 依 `meta.maxBytes`：一般 4 KB、屍王 8 KB） |
+| dead 狀態（1.1.0） | 恰 2 格、兩格不同、不等於任何 walk 格、每格有整體倒地變換、viewBox 與 walk 相同 |
+| flat 拒絕（1.1.0） | 不提供 flat 的體型必須丟錯，不可默默輸出缺花紋的圖 |
+| 外觀表（1.1.0，`--looks`） | 登錄的 ref 在外觀表找不到＝警告（`--strict` 算失敗）；沒給表＝中性預設外觀（只列資訊） |
+| 循環接縫（含 humanoid walk） | ① 等速：每一步（含最後一格 → t＝1）≤ 步長中位數 × 1.5 ② 週期：t＝1 與第一格的排序後數字集合相同（容許對稱零件換位） |
 | 涵蓋 | `--expect` 清單中未登錄的列警告（`--strict` 算失敗）；0 個物種算失敗 |
 | flat 規則 | 無漸層／裁切／transform／`<g>`／polygon／polyline／rgba／fill 屬性；每個圖元自帶 style、描邊有 stroke-width |
 | gamekit | 每個 kind 樣本 × 4 theme × 兩種 profile：確定性、禁 `<text>`、分類預算（符號 6 KB、UI／字 8 KB、演出 12 KB、背景 16 KB；flat 2 倍）、換 theme 必變色；動畫 kind 驗接縫 |
@@ -122,6 +135,7 @@ node --test $S/tests/*.test.mjs
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.1.0 | 2026-11-24 | 🧟 `humanoid` 側面人形（walk／`crawl`／`boss` 三型態）＋ **dead** 狀態（2 格：往後仰、倒地）、`figure.mjs` 組格；殭屍魚機 25 種＋屍王三段登錄（只登 `ref`，外觀由使用方外觀表帶入，`looks.mjs` 轉接像素色盤表）；`draw.mjs` 加 `slimSvg`（屬性提到根、座標取整、筆寬量化）、path `A` 指令；修預覽 4 處（屍王倒地只留 2 件殘骸、連環電鑽第二支鑽移到下方、爬行屍倒地改前傾＋仰躺、小孩條紋改 3 條寬紋）；一般殭屍 ≤ 4 KB（最大 3.96 KB）、屍王 ≤ 8 KB（最大 6.55 KB）；humanoid 不提供 flat（走載入時轉貼圖）；verify 加 dead／flat 拒絕／`--looks`；舊物種與 gamekit 快照逐位元組不變；測試 77 項 |
 | 1.0.0 | 2026-11-17 | 🎉 轉 active 進列車（aidev 複驗通過）：撲克字同色系底板自動改金字＋`color` 錯誤訊息、金幣噴發改四周放射且全程在框內、彩池跑馬燈改上下兩列（級別字放大、`labelSize`、預設 600×170）；測試 62 項 |
 | 0.11.0 | 2026-11-17 | `scene`：關鍵字（中英）→ 原創遊戲背景（10 種氛圍、7 種地標、地形／植物／粒子共 25 種元素，`meta.recipe` 回報解析結果與不認得的詞）；`palette.mjs` 參考圖取色（k-means，只取色、圖用完即刪）＋`palette` 覆寫；測試 58 項 |
 | 0.10.0 | 2026-11-17 | aidev 回饋缺的 10 項：`fg_intro`🎞️、`multiplier`、`fg_counter`、`info_bar`、`dialog`、`loading_bar`、`coin_burst`🎞️（一次性）、`jp_marquee`🎞️、`tide_banner`🎞️、`boss_warning`🎞️；數字一律可空槽；接縫檢查忽略色碼；共 30 種 kind；測試 53 項 |

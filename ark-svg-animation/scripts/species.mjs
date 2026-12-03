@@ -4,6 +4,8 @@
 // size：相對大小建議（給 preview 與沒有自己級距的使用方；fish-bot 用自己的 TIERS）。
 // palette：有辨識特徵的物種才指定（main／dark／light 皆 #rrggbb）；沒指定＝名字種子配色。
 const P = (main, dark, light) => ({ main, dark, light });
+// humanoid（1.1.0）：只登錄「名字 → 體型＋ref」；外觀（膚色、衣著、配件、體格、尺寸）由使用方的外觀表帶入（looks.mjs），技能不抄表。
+const Z = (ref, extra = {}) => ({ archetype: 'humanoid', params: { ref, ...extra } });
 
 export default {
   // ── fusiform 紡錘魚 ──
@@ -45,4 +47,33 @@ export default {
   HOYEAH_FISH: { archetype: 'token', size: 1.2, params: { kind: 'monkey' }, variants: ['gold', 'glow'] },   // 金猴爺
   SUN_WUKONG: { archetype: 'token', size: 1.3, params: { kind: 'wukong' }, palette: P('#c8742e', '#5a2e0e', '#ffd28a') , variants: ['glow'] },
   CAT_FISH: { archetype: 'token', size: 1.1, params: { kind: 'cat' }, palette: P('#8c8c99', '#3a3a44', '#e6e6ee') },
+  // ── humanoid 側面人形：殭屍魚機 25 種＋屍王三段（ref＝伺服器 type；外觀表 aidev zombiegen.js 的 ZOMBIES／BOSS）──
+  ZOMBIE_201: Z(201),   // 行屍
+  ZOMBIE_202: Z(202),   // 爬行屍（外觀表 pose: crawl → 爬行型態）
+  ZOMBIE_203: Z(203),   // 小孩殭屍
+  ZOMBIE_204: Z(204),   // 上班族殭屍
+  ZOMBIE_205: Z(205),   // 學生殭屍
+  ZOMBIE_206: Z(206),   // 清潔工殭屍
+  ZOMBIE_207: Z(207),   // 老人殭屍
+  ZOMBIE_208: Z(208),   // 跑者殭屍
+  ZOMBIE_211: Z(211),   // 胖子殭屍
+  ZOMBIE_212: Z(212),   // 護士殭屍
+  ZOMBIE_213: Z(213),   // 警察殭屍
+  ZOMBIE_214: Z(214),   // 工人殭屍
+  ZOMBIE_215: Z(215),   // 消防員殭屍
+  ZOMBIE_216: Z(216),   // 軍人殭屍
+  ZOMBIE_221: Z(221),   // 巨漢
+  ZOMBIE_222: Z(222),   // 裝甲屍
+  ZOMBIE_223: Z(223),   // 屠夫
+  ZOMBIE_224: Z(224),   // 變異體
+  ZOMBIE_231: Z(231),   // 自爆殭屍
+  ZOMBIE_232: Z(232),   // 電擊殭屍
+  ZOMBIE_233: Z(233),   // 電鑽殭屍
+  ZOMBIE_234: Z(234),   // 連環電鑽殭屍
+  ZOMBIE_235: Z(235),   // 閃光彈殭屍
+  ZOMBIE_236: Z(236),   // 屍群隊長
+  ZOMBIE_237: Z(237),   // 輪盤殭屍
+  ZOMBIE_KING: Z(250, { form: 'boss', stage: 'normal' }),   // 屍王・一般
+  ZOMBIE_KING_RAGE: Z(250, { form: 'boss', stage: 'rage' }),   // 屍王・狂暴（變紅、暴筋、黃眼）
+  ZOMBIE_KING_FURY: Z(250, { form: 'boss', stage: 'fury' }),   // 屍王・瀕死狂怒（＋全身冒火、白熱眼）
 };

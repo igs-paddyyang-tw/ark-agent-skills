@@ -99,8 +99,8 @@ test('verify：樣本全過；0 個物種不算通過', () => {
 
 
 // ── M2：13 種體型、登錄表、gen／preview ─────────────────────────────────────
-test('13 種體型都有 rig 且都被登錄表用到', () => {
-  assert.equal(Object.keys(RIGS).length, 13);
+test('14 種體型（1.1.0 加 humanoid）都有 rig 且都被登錄表用到', () => {
+  assert.equal(Object.keys(RIGS).length, 14);
   const used = new Set(Object.values(SPECIES).map((r) => r.archetype));
   for (const a of Object.keys(RIGS)) assert.ok(used.has(a), `體型 ${a} 沒有任何物種使用`);
   for (const [n, r] of Object.entries(SPECIES)) assert.ok(RIGS[r.archetype], `${n} 的體型 ${r.archetype} 不存在`);

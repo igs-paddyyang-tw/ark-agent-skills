@@ -109,7 +109,8 @@ export function checkSheet(dir, name) {
     if (ink < 10) out.push(`${name}：${k} 是空白格 → 繪製失敗（SVG 錯誤或 Chromium 沒畫出來）`);
   }
   for (const [a, list] of Object.entries(j.animations)) for (const k of list) if (!j.frames[k]) out.push(`${name}：animations.${a} 指向不存在的 ${k}`);
-  if (!j.animations.swim?.length || !j.animations.catch?.length) out.push(`${name}：缺 swim 或 catch 動畫`);
+  const pair = j.animations.walk ? ['walk', 'dead'] : ['swim', 'catch'];   // 1.1.0 humanoid：walk／dead
+  if (!j.animations[pair[0]]?.length || !j.animations[pair[1]]?.length) out.push(`${name}：缺 ${pair.join(' 或 ')} 動畫`);
   return out;
 }
 

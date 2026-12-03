@@ -22,12 +22,14 @@ import * as turtle from './rigs/turtle.mjs';
 import * as snail from './rigs/snail.mjs';
 import * as serpent from './rigs/serpent.mjs';
 import * as token from './rigs/token.mjs';
+import * as humanoid from './rigs/humanoid.mjs';
+import { figure, figurePhase } from './figure.mjs';
 import SPECIES from './species.mjs';
 import { fnv1a, num, mix, draw, mul, translate, rotate, scale, I } from './draw.mjs';
 export { fnv1a, num, mix };
 
-export const VERSION = '1.0.0';
-export const RIGS = { fusiform, shark, crab, ray, flat, puffer, lobster, cephalopod, jelly, turtle, snail, serpent, token };
+export const VERSION = '1.1.0';
+export const RIGS = { fusiform, shark, crab, ray, flat, puffer, lobster, cephalopod, jelly, turtle, snail, serpent, token, humanoid };
 export { SPECIES };
 export const DEFAULT_FRAMES = { swim: 4, catch: 3 };
 
@@ -162,6 +164,7 @@ function frame(r, t, ext, ck, tag = 'x') {
  */
 export function creature(spec, registry = SPECIES) {
   const r = resolve(spec, registry);
+  if (r.rig.side) return figure({ ...r, version: VERSION }, spec);   // 1.1.0 側面人形：frames.walk／frames.dead（figure.mjs）
   const ext = r.rig.extent(r.p);
   const swim = Array.from({ length: r.frames.swim }, (_, i) => frame(r, i / r.frames.swim, ext, undefined, `s${i}`));
   const caught = Array.from({ length: r.frames.catch }, (_, i) => frame(r, (i / Math.max(1, r.frames.catch)) * 0.5, ext, catchKey(i, r.frames.catch), `c${i}`));
@@ -183,6 +186,7 @@ export function creature(spec, registry = SPECIES) {
 /** 任意相位 t 的單格（swim 狀態）—— verify 用 t＝1 檢查循環接縫與週期性 */
 export function renderPhase(spec, t, registry = SPECIES) {
   const r = resolve(spec, registry);
+  if (r.rig.side) return figurePhase({ ...r, version: VERSION }, spec, t);
   return frame(r, t, r.rig.extent(r.p), undefined, 'p');
 }
 
@@ -190,7 +194,7 @@ export function renderPhase(spec, t, registry = SPECIES) {
 const isMain = typeof process !== 'undefined' && process.argv?.[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 const USAGE = `用法：
   node svg_anim.mjs list                                              # 登錄的物種
-  node svg_anim.mjs frames <NAME> [--length 100] [--state swim|catch] [--facing up|right] [--variant gold,twister,boss] [--json]
+  node svg_anim.mjs frames <NAME> [--length 100] [--state swim|catch|walk|dead] [--facing up|right] [--variant gold,twister,boss] [--looks 外觀表.js] [--json]
   node svg_anim.mjs gen --out <DIR> [--names A,B|all] [--length 100] [--facing up|right]   # 逐格 .svg＋manifest.json
   node svg_anim.mjs preview --out <FILE.html> [--names A,B|all] [--base 90]                # 單檔預覽（依 size 縮放、可暫停／看被捕）`;
 
@@ -204,13 +208,13 @@ function previewHtml(list, base) {
     const { frames, meta } = creature({ name, length: Math.round(base * size) });
     return { name, meta, frames };
   });
-  const cells = data.map((d, i) => `<figure data-i="${i}"><div class="stage">${d.frames.swim[0]}</div><figcaption>${d.name}<br><small>${d.meta.archetype}${d.meta.variants.length ? ' · ' + d.meta.variants.join(',') : ''}${d.meta.fallback ? ' · ⚠️未登錄' : ''}</small></figcaption></figure>`).join('');
+  const cells = data.map((d, i) => `<figure data-i="${i}"><div class="stage">${(d.frames.swim ?? d.frames.walk)[0]}</div><figcaption>${d.name}<br><small>${d.meta.archetype}${d.meta.variants.length ? ' · ' + d.meta.variants.join(',') : ''}${d.meta.fallback ? ' · ⚠️未登錄' : ''}</small></figcaption></figure>`).join('');
   return `<!doctype html><html lang="zh-TW"><meta charset="utf-8"><title>ark-svg-animation ${VERSION} 預覽</title>
 <style>body{margin:12px;background:#0e3a5c;color:#e8f4ff;font:13px system-ui,sans-serif}header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 main{display:flex;flex-wrap:wrap;gap:10px}figure{margin:0;padding:6px;background:#0b2f4a;border-radius:8px;text-align:center;min-width:120px;cursor:pointer}
 .stage{display:flex;align-items:center;justify-content:center;min-height:150px}figcaption small{opacity:.7}button{font:inherit}</style>
 <header><b>ark-svg-animation ${VERSION}</b><span>${data.length} 種 · 點一下看被捕</span><button id="pp">暫停</button></header><main>${cells}</main>
-<script>const D=${JSON.stringify(data.map((d) => d.frames))};let f=0,run=true,catchI=new Map();
+<script>const D=${JSON.stringify(data.map((d) => ({ swim: d.frames.swim ?? d.frames.walk, catch: d.frames.catch ?? d.frames.dead })))};let f=0,run=true,catchI=new Map();
 document.getElementById('pp').onclick=e=>{run=!run;e.target.textContent=run?'暫停':'播放'};
 document.querySelectorAll('figure').forEach(el=>el.onclick=()=>catchI.set(+el.dataset.i,0));
 setInterval(()=>{if(!run)return;f++;document.querySelectorAll('figure').forEach(el=>{const i=+el.dataset.i,c=catchI.get(i);
@@ -222,16 +226,18 @@ if (isMain) {
   const [cmd, ...rest] = process.argv.slice(2);
   const opt = (k, d) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : d; };
   const fs = await import('node:fs'), path = await import('node:path');
+  // 1.1.0 humanoid 的外觀表（像素版產生器 .js，例：aidev zombiegen.js）；沒給＝中性預設外觀
+  const looks = opt('looks') ? (await import('./looks.mjs')).looksFromPixelTable(await (await import('./looks.mjs')).loadPixelTable(opt('looks'))) : undefined;
   if (cmd === 'list') {
     for (const [n, r] of Object.entries(SPECIES)) console.log(`${n.padEnd(20)} ${r.archetype.padEnd(11)} size ${r.size ?? 1}${r.variants ? '  ' + r.variants.join(',') : ''}`);
   } else if (cmd === 'frames' && rest[0] && !rest[0].startsWith('--')) {
-    const out = creature({ name: rest[0], length: Number(opt('length', 100)), facing: opt('facing', 'up'), variants: (opt('variant', '') || '').split(',').filter(Boolean) });
+    const out = creature({ name: rest[0], length: Number(opt('length', 100)), facing: opt('facing', 'up'), variants: (opt('variant', '') || '').split(',').filter(Boolean), looks });
     if (rest.includes('--json')) console.log(JSON.stringify(out, null, 2));
-    else { for (const x of out.frames[opt('state', 'swim')]) console.log(x); console.error(JSON.stringify(out.meta)); }
+    else { for (const x of out.frames[opt('state', Object.keys(out.frames)[0])] ?? []) console.log(x); console.error(JSON.stringify(out.meta)); }
   } else if (cmd === 'gen' && opt('out')) {
     const dir = opt('out'), manifest = { version: VERSION, length: Number(opt('length', 100)), species: {} };
     for (const name of pick(opt('names'))) {
-      const { frames, meta } = creature({ name, length: manifest.length, facing: opt('facing', 'up') });
+      const { frames, meta } = creature({ name, length: manifest.length, facing: opt('facing', 'up'), looks });
       const sub = path.join(dir, meta.name); fs.mkdirSync(sub, { recursive: true });
       const files = {};
       for (const [state, list] of Object.entries(frames)) files[state] = list.map((svg, i) => { const f = `${state}_${i}.svg`; fs.writeFileSync(path.join(sub, f), svg); return `${meta.name}/${f}`; });
