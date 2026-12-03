@@ -5,6 +5,7 @@
 //   node verify_svg.mjs --expect names.txt      # 每行一個物種名（例：fish-bot 41 種）；未登錄（fallback）列為警告
 //   node verify_svg.mjs --expect names.txt --strict   # 未登錄也算失敗
 //   node verify_svg.mjs --json
+//   node verify_svg.mjs --looks <像素外觀表.js>   # 1.1.0 humanoid：外觀表（例：aidev zombiegen.js）；給了表，登錄的 ref 在表裡找不到＝警告（--strict 算失敗）
 //   （gamekit：每個 kind 樣本 × 4 theme × texture／flat；生物另驗 flat profile。PixiJS 實機比對另跑 pixi_check.mjs）
 // exit：0 全過／1 有違規（或掃到 0 個物種）／2 參數錯
 //
@@ -126,41 +127,72 @@ export function checkIdsUnique(svgs) {
   return bad.size ? [`${bad.size} 個 id 定義衝突（同 id、不同內容；例：${[...bad].slice(0, 3).join('、')}）→ id 前綴要含種子＋外觀雜湊（變體、尺寸、配色、參數）＋格號`] : [];
 }
 
+/**
+ * dead 狀態（1.1.0 humanoid）：恰 2 格（往後仰、倒地）；兩格互不相同、也不等於任何一格 walk（倒地要看得出來）；
+ * viewBox 與 walk 相同（錨點不跳）；每格都有整體倒地變換（matrix）—— 沒有＝只是停格，不是倒地。
+ */
+export function checkDead(dead, walk = []) {
+  const out = [];
+  if (!Array.isArray(dead) || dead.length !== 2) return [`dead 要恰好 2 格（往後仰、倒地），實際 ${dead?.length ?? 0} 格`];
+  if (dead[0] === dead[1]) out.push('dead 兩格相同 → 第 2 格要倒地（旋轉／翻面），不是停格');
+  dead.forEach((s, i) => {
+    if (walk.includes(s)) out.push(`dead[${i}] 與某一格 walk 相同 → 倒地要有姿勢變化`);
+    if (!/<g transform="matrix\(/.test(s)) out.push(`dead[${i}] 沒有整體倒地變換 → figure.mjs deadPoses 要給 deg／flipY`);
+  });
+  const vb = (s) => /viewBox="([^"]+)"/.exec(s)?.[1];
+  if (walk.length && dead.some((s) => vb(s) !== vb(walk[0]))) out.push('dead 與 walk 的 viewBox 不同 → 錨點會跳');
+  return out;
+}
+
 /** 一隻生物的全部檢查 */
 export function checkCreature(spec, { gen = creature, phase = renderPhase, registry } = {}) {
   const problems = [], warnings = [];
   let out;
   try { out = gen(spec, registry); } catch (e) { return { problems: [`產生失敗：${e.message}`], warnings }; }
   problems.push(...checkDeterminism((s) => gen(s, registry), spec));
+  const max = out.meta?.maxBytes ?? MAX_FRAME_BYTES;
   for (const [state, frames] of Object.entries(out.frames)) {
     if (!frames.length) problems.push(`${state} 沒有任何格`);
-    frames.forEach((svg, i) => [...checkSecurity(svg), ...checkWellFormed(svg), ...checkSize(svg)].forEach((m) => problems.push(`${state}[${i}] ${m}`)));
+    frames.forEach((svg, i) => [...checkSecurity(svg), ...checkWellFormed(svg), ...checkSize(svg, max)].forEach((m) => problems.push(`${state}[${i}] ${m}`)));
     const vb = new Set(frames.map((s) => /viewBox="([^"]+)"/.exec(s)?.[1]));
     if (vb.size > 1) problems.push(`${state} 各格 viewBox 不同 → 錨點會跳；rig.extent 要涵蓋全部相位`);
   }
-  problems.push(...checkSeam(out.frames.swim ?? [], phase(spec, 1, registry)).map((m) => `swim ${m}`));
-  if (out.meta?.fallback) warnings.push(`未登錄或體型名稱不存在：以 ${out.meta.archetype} 代替 → 在 scripts/species.mjs 補登錄，或把 archetype 改成 ${Object.keys(RIGS).join('／')} 其一`);
+  const loop = out.frames.walk ? 'walk' : 'swim';
+  problems.push(...checkSeam(out.frames[loop] ?? [], phase(spec, 1, registry)).map((m) => `${loop} ${m}`));
+  if (out.frames.walk || out.frames.dead) problems.push(...checkDead(out.frames.dead, out.frames.walk));
+  if (out.meta?.fallback && out.meta?.look !== 'default') warnings.push(`未登錄或體型名稱不存在：以 ${out.meta.archetype} 代替 → 在 scripts/species.mjs 補登錄，或把 archetype 改成 ${Object.keys(RIGS).join('／')} 其一`);
+  if (out.meta?.look === 'default' && spec.looks) warnings.push(`外觀表裡沒有 ref ${out.meta.ref} → 用中性預設外觀；在外觀表補這一型，或修正 species.mjs 的 ref`);
   return { problems, warnings };
 }
 
-import { SPECIES } from './svg_anim.mjs';
+import { SPECIES, classify } from './svg_anim.mjs';
+import { looksFromPixelTable, loadPixelTable } from './looks.mjs';
 /** 預設樣本＝登錄表全部物種＋前綴／旋風各一（名稱解析也一起驗） */
 export const SAMPLE = [...Object.keys(SPECIES), 'TWIST_NEMO', 'SINGLE_GURNARD', 'LINE_PUFFER_FISH'];
 
-export function verify(names, { strict = false, gen = creature, phase = renderPhase, registry, variants = [[], ['gold'], ['boss'], ['twister']] } = {}) {
+export function verify(names, { strict = false, gen = creature, phase = renderPhase, registry, variants = [[], ['gold'], ['boss'], ['twister']], looks } = {}) {
   const rows = [], all = [];
+  const L = looks ? { looks } : {};
   for (const name of names) for (const vs of variants) {
-    const r = checkCreature({ name, length: 104, variants: vs }, { gen, phase, registry });
+    const r = checkCreature({ name, length: 104, variants: vs, ...L }, { gen, phase, registry });
     rows.push({ name, variants: vs, ...r });
-    try { const f = gen({ name, length: 104, variants: vs }, registry).frames; all.push(...f.swim, ...f.catch); } catch { /* 產生失敗已在 checkCreature 報 */ }
+    try { const f = gen({ name, length: 104, variants: vs, ...L }, registry).frames; all.push(...Object.values(f).flat()); } catch { /* 產生失敗已在 checkCreature 報 */ }
   }
   const problems = rows.flatMap((r) => r.problems.map((p) => `${r.name}${r.variants.length ? `[${r.variants}]` : ''}：${p}`));
   const warnings = [...new Set(rows.flatMap((r) => r.warnings.map((w) => `${r.name}：${w}`)))];
   problems.push(...checkIdsUnique(all).map((m) => `同頁內嵌：${m}`));
   // 生物 flat profile：每種一次（無變體＋boss 各一，boss 有 g 透明度與外圈）
-  let flatN = 0;
+  let flatN = 0, figures = 0;
   for (const name of names) for (const vs of [[], ['boss']]) {
-    const spec = { name, length: 104, variants: vs, profile: 'flat' };
+    const spec = { name, length: 104, variants: vs, profile: 'flat', ...L };
+    // 不提供 flat 的體型（humanoid）：必須明確拒絕（丟錯），不可默默輸出缺花紋的圖
+    if (RIGS[classify(name, registry ?? SPECIES).archetype]?.flat === false) {
+      if (vs.length) continue;
+      figures++;
+      let threw = false; try { gen(spec, registry); } catch { threw = true; }
+      if (!threw) problems.push(`${name}[flat]：此體型不提供 flat，應丟錯而不是輸出`);
+      continue;
+    }
     let out; try { out = gen(spec, registry); } catch (e) { problems.push(`${name}[flat]：產生失敗 ${e.message}`); continue; }
     problems.push(...checkDeterminism((x) => gen(x, registry), spec).map((m) => `${name}[flat]：${m}`));
     for (const [state, frames] of Object.entries(out.frames)) frames.forEach((svg, i) => {
@@ -170,7 +202,7 @@ export function verify(names, { strict = false, gen = creature, phase = renderPh
   }
   if (strict) problems.push(...warnings);
   if (!names.length) problems.push('掃到 0 個物種 —— 範圍是空的，不是通過');
-  return { checked: names.length, frames: rows.length, flatFrames: flatN, rigs: Object.keys(RIGS), problems, warnings, ok: problems.length === 0 };
+  return { checked: names.length, frames: rows.length, flatFrames: flatN, figures, rigs: Object.keys(RIGS), problems, warnings, ok: problems.length === 0 };
 }
 
 /**
@@ -236,6 +268,7 @@ export function flatSamples() {
   });
   const seen = new Set();
   for (const name of SAMPLE) {
+    if (RIGS[classify(name).archetype]?.flat === false) continue;      // humanoid 不提供 flat（走貼圖）
     const out = creature({ name, length: 104, profile: 'flat', variants: ['boss'] });
     if (seen.has(out.meta.archetype)) continue;
     seen.add(out.meta.archetype);
@@ -253,14 +286,19 @@ if (isMain) {
     try { names = readFileSync(at('--expect'), 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#')); }
     catch (e) { console.error(`❌ 讀不到 --expect：${e.message}`); process.exit(2); }
   }
-  const rep = verify(names, { strict: args.includes('--strict') });
+  let looks;
+  if (at('--looks')) {
+    try { looks = looksFromPixelTable(await loadPixelTable(at('--looks'))); }
+    catch (e) { console.error(`❌ 讀不到 --looks：${e.message}`); process.exit(2); }
+  }
+  const rep = verify(names, { strict: args.includes('--strict'), looks });
   const kitRep = verifyKit(), covRep = verifyCoverage();
   rep.kit = { checked: kitRep.checked, kinds: kitRep.kinds, coverage: covRep.summary };
   rep.problems.push(...kitRep.problems.map((p) => `gamekit ${p}`), ...covRep.problems.map((p) => `覆蓋率 ${p}`));
   rep.ok = rep.problems.length === 0;
   if (args.includes('--json')) console.log(JSON.stringify(rep, null, 2));
   else {
-    console.log(`ark-svg-animation verify：${rep.checked} 種 × ${rep.frames / Math.max(1, rep.checked)} 變體＋flat ${rep.flatFrames} 格｜體型 ${rep.rigs.join('、')}｜gamekit ${rep.kit.checked} 張（${rep.kit.kinds.length} 種 kind）｜覆蓋率 ${rep.kit.coverage.join('、')}`);
+    console.log(`ark-svg-animation verify：${rep.checked} 種 × ${rep.frames / Math.max(1, rep.checked)} 變體＋flat ${rep.flatFrames} 格（人形 ${rep.figures} 種：walk 接縫＋dead 2 格、外觀表 ${looks ? Object.keys(looks).length + ' 型' : '未給（中性預設）'}）｜體型 ${rep.rigs.join('、')}｜gamekit ${rep.kit.checked} 張（${rep.kit.kinds.length} 種 kind）｜覆蓋率 ${rep.kit.coverage.join('、')}`);
     for (const p of rep.problems) console.log('❌', p);
     for (const w of rep.warnings) console.log('⚠️', w);
     if (rep.ok) console.log('✅ 通過');

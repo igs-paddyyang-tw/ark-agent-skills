@@ -12,7 +12,8 @@ import { findChrome } from '../sheet.mjs';
 
 test('重構不改輸出：texture 的 creature() 逐格與 0.4.0 逐位元組相同（快照）', () => {
   const c = createHash('sha256');
-  for (const n of [...Object.keys(SPECIES), 'TWIST_NEMO', 'SINGLE_GURNARD']) for (const v of [[], ['gold'], ['boss'], ['twister']]) for (const f of ['up', 'right']) {
+  // 1.1.0 起登錄表多了 humanoid（另有快照 tests/fixtures/snapshot-1.0.0.json 與 humanoid.test.mjs），這裡只算 1.0.0 既有的物種
+  for (const n of [...Object.keys(SPECIES).filter((k) => SPECIES[k].archetype !== 'humanoid'), 'TWIST_NEMO', 'SINGLE_GURNARD']) for (const v of [[], ['gold'], ['boss'], ['twister']]) for (const f of ['up', 'right']) {
     const s = { name: n, length: 104, variants: v, facing: f };
     c.update(JSON.stringify(creature(s).frames)); c.update(renderPhase(s, 1));
   }

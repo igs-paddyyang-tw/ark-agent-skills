@@ -24,6 +24,26 @@ const { frames, meta } = creature({ name, length, facing, variants, palette, par
 
 `registry` 省略＝內建 `SPECIES`；傳 `{}` 只用關鍵字規則；傳自己的表可覆寫或新增物種（同欄位格式，見 `species-registry.md`）。
 
+### humanoid（1.1.0）
+
+```js
+import { looksFromPixelTable } from './looks.mjs';
+const looks = looksFromPixelTable(window.ZombieGen);                 // 像素版外觀表（單一來源）
+const { frames, meta } = creature({ name: 'ZOMBIE_250', looks });  // 或 ZOMBIE_KING_RAGE／_FURY
+```
+
+| 回傳 | 說明 |
+|---|---|
+| `frames.walk` | 4 格循環（`frames: { walk: n }` 可改格數） |
+| `frames.dead` | 2 格：0 往後仰、1 倒地（播一次停在最後一格） |
+| `meta.viewBox`／`meta.box`／`meta.unit` | viewBox＝像素格 × 5；對齊像素版尺寸時用 `box` |
+| `meta.anchor` | `[0.5, 0.955]`＝腳底（地面線）—— 直接給 sprite.anchor，腳底對齊路面 |
+| `meta.form`／`meta.stage` | walk／crawl／boss；屍王段 |
+| `meta.look` | `table`＝外觀從表來；`default`＝表裡沒有這個 ref（中性預設外觀，該補表） |
+| `meta.maxBytes` | 該型的單格體積上限（一般 4096、屍王 8192） |
+
+只有 texture：遊戲載入時依實際顯示大小轉一次貼圖並快取（鍵含 `meta.version`），貼圖縮放用線性（不要 nearest）；`profile: 'flat'` 會丟錯。
+
 ## 執行期（瀏覽器）補位
 
 ```ts

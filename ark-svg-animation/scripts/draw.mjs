@@ -124,9 +124,11 @@ function flatStyle(o, ctx, m) {
 
 /** path 指令（正規化座標）：['M',x,y] ['L',x,y] ['Q',x1,y1,x,y] ['C',x1,y1,x2,y2,x,y] ['Z'] */
 function pathD(d, L) {
-  return d.map(([c, ...v]) => c + v.map((n) => num(n * L)).join(',')).join(' ');
+  // 'A'（1.1.0，humanoid 合併圓點用）：rx ry x y 乘 L，旋轉角與兩個旗標原樣
+  return d.map(([c, ...v]) => c + (c === 'A' ? [v[0] * L, v[1] * L].map(num).concat([num(v[2]), v[3] ? 1 : 0, v[4] ? 1 : 0, num(v[5] * L), num(v[6] * L)]) : v.map((n) => num(n * L))).join(',')).join(' ');
 }
 function pathDm(d, L, m) {
+  if (d.some(([c]) => c === 'A')) throw new Error('flat：path 不支援 A 指令（只有 texture 的 humanoid 用）');
   return d.map(([c, ...v]) => {
     const pts = [];
     for (let i = 0; i < v.length; i += 2) pts.push(ap(m, v[i] * L, v[i + 1] * L).map(num).join(','));
@@ -291,3 +293,42 @@ export function draw(parts, ctx) {
 }
 
 export { GLYPHS };
+
+// ── 瘦身（1.1.0，humanoid 起用；既有物種與 gamekit 不經過這裡 → 輸出逐位元組不變）────────
+/**
+ * 只動「屬性放哪」與數字寫法、不改外觀：
+ *   ① 最常見的描邊色 stroke、圓頭圓角、fill="none"、最常見的 stroke-width 提到根 <svg> 繼承；
+ *      其餘沒有描邊的圖元補 stroke="none"（<defs> 內的裁切形狀只看幾何，不補）
+ *   ② 座標 ≥ 10 取整數（誤差 ≤ 0.5 單位；humanoid 1 像素格＝5 單位，顯示時 < 1 px），小值保留 1 位
+ *   ③ 省略前導 0（0.5 → .5）、path 指令前的空白
+ * @param {string} defs  已包好的 <defs>…</defs>（可空字串）
+ * @param {string} content 圖元字串
+ * @param {string} stroke  要提到根的描邊色
+ * @returns {{ attrs: string, body: string }} attrs＝要加在根 <svg> 的屬性字串
+ */
+export function slimSvg(defs, content, stroke) {
+  stroke = stroke.replace(/^#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3$/i, '#$1$2$3');
+  const drop = (x) => x.replace(/ stroke-linecap="round"/g, '').replace(/ stroke-linejoin="round"/g, '').replace(/ fill="none"/g, '');
+  let s = drop(content).replace(/<(ellipse|circle|polygon|polyline|path)\b([^>]*)\/>/g, (m, tag, at) => {
+    if (at.includes(` stroke="${stroke}"`)) return `<${tag}${at.replace(` stroke="${stroke}"`, '')}/>`;
+    if (at.includes(' stroke="')) return m;
+    return `<${tag}${at} stroke="none"/>`;
+  });
+  const rn = (v) => v.replace(/-?\d+\.\d+/g, (n) => (Math.abs(+n) >= 10 ? String(Math.round(+n)) : n));
+  const geo = (x) => x.replace(/ (d|points|cx|cy|rx|ry|r)="([^"]*)"/g, (m, k, v) => ` ${k}="${rn(v)}"`).replace(/ d="([^"]*)"/g, (m, v) => ` d="${v.replace(/ ([MLQCAZ])/g, '$1')}"`);
+  s = geo(s);
+  // 筆寬量化：< 6 取 0.5 的倍數、≥ 6 取整數（差 ≤ 0.25 單位，顯示時 < 0.2 px）→ 同值變多、提到根的那一個省得更多
+  s = s.replace(/ stroke-width="([\d.]+)"/g, (m, v) => ` stroke-width="${+v < 6 ? Math.max(0.5, Math.round(+v * 2) / 2) : Math.round(+v)}"`);
+  // 第一個 stop 的 offset 預設就是 0；#aabbcc → #abc（同色）
+  const short = (x) => x.replace(/<stop offset="0" /g, '<stop ').replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, '#$1$2$3');
+  s = short(s);
+  defs = short(geo(defs));
+  const cnt = new Map();
+  for (const m of s.matchAll(/ stroke-width="([^"]+)"/g)) cnt.set(m[1], (cnt.get(m[1]) ?? 0) + 1);
+  const top = [...cnt].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? '1';
+  s = s.split(` stroke-width="${top}"`).join('');
+  // 連續 3 個以上沒有描邊的圖元 → 包進 <g stroke="none">（省掉每個的 stroke="none"）
+  s = s.replace(/(?:<(?:ellipse|circle|path)\b[^>]* stroke="none"\/>){3,}/g, (run) => `<g stroke="none">${run.replace(/ stroke="none"/g, '')}</g>`);
+  const lz = (x) => x.replace(/(^|[\s,"=(A-Z-])0\.(\d)/g, '$1.$2');
+  return { attrs: ` fill="none" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${lz(top)}"`, body: lz(drop(defs)) + lz(s) };
+}
