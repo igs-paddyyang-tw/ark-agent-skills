@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r59",
-  "commit": "c93c73f",
-  "generated_at": "2026-12-03T16:14:41+08:00",
+  "release": "skills-2026.12-r60",
+  "commit": "539e254",
+  "generated_at": "2026-12-03T16:23:33+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -279,9 +279,9 @@
       "updated": "2026-12-03"
     },
     "ark-game-quicktest": {
-      "version": "2.6.0",
-      "tree_hash": "sha256:f8eb401ad1ef08fdec55e41db96cbc86ac9cb4017fd4a9d633b2c12a95971e7f",
-      "contract_hash": "sha256:546d0e86d0f4e5ff2dc64aaa45c64cee3a6c39598360bb9f1c391994f3ea5e10",
+      "version": "2.6.1",
+      "tree_hash": "sha256:66109e0539845917b35ea71f1703f5e4cec25ad48cc7300573b0ad2ab2c875a6",
+      "contract_hash": "sha256:b46c3deb0441c823b96e4afd08d230270053101450c7c2c7876b1befaf760b62",
       "status": "active",
       "category": "process",
       "depends_on": [
@@ -299,7 +299,7 @@
         }
       ],
       "replaces": [],
-      "updated": "2026-11-14"
+      "updated": "2026-12-03"
     },
     "ark-game-spec": {
       "version": "2.10.0",
@@ -595,14 +595,14 @@
       "updated": "2026-11-05"
     },
     "ark-svg-animation": {
-      "version": "1.0.0",
-      "tree_hash": "sha256:008a04d121f74722b3a0b9f700699e4fc7481d35c72d921a34515b0b955c6b70",
-      "contract_hash": "sha256:47b022e4a2af3e1ac7afdcdfd97a65912defedefc17772f892b977f5e7b0c973",
+      "version": "1.1.0",
+      "tree_hash": "sha256:8ce320c2b803ee294821dc05faadc7b3fa3018ca61b499066fe40b75778a4ffb",
+      "contract_hash": "sha256:821b716cb201bf32a397ff5bfeab31d6572b06bed04071e7ba1b62fd37adb38e",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-11-17"
+      "updated": "2026-11-24"
     },
     "ark-telegram-sender": {
       "version": "2.2.0",
