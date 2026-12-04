@@ -14,7 +14,7 @@ metadata:
   category: document
   form: executor
   domain: game
-  version: "1.8.1"
+  version: "1.9.0"
   updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }
@@ -68,7 +68,7 @@ metadata:
 | `scripts/ps_mdblocks.py` | 兩種產生模式共用的契約表格 writer：快測摘要、符號命中、輪帶組 RTP、贏分分布、FG 詳細、§4 辨識區塊（輪帶組 / 權重 / 雙欄 / 是否 / 矩陣 / 序列 / 單值）、輪帶 Strip 附錄；每個數字經 dv() 登記派生值 | 改 md 輸出格式 |
 | `scripts/ps_mdmeta.py` | md 模式：手寫 `prob-spec.md` → `prob-spec.meta.json`（mode: md、sections、pending、frontmatter sources 的 sha）| `ps_run --md` 自動呼叫 |
 | `scripts/ps_lint.py` | PS-SECTIONS / PS-NUM（md 模式降 warning；```strip 帶面不算數字）/ PS-PROV / PS-STALE / **PS-HTML-EMPTY**（去標籤純文字命中六段標題 < 4 判空殼 error、< 6 warn）/ PS-HUMAN / PS-INJECT → `lint-report.json`；error exit 3 | 任何人手改 md 後必跑 |
-| `scripts/ps_diff.py` | `prob-data.json` ⇄ 設定檔 JSON 逐鍵對照（map：`references/config-map.fasttest.yaml`）→ `config-diff.md/.json`；不一致 exit 3（`--warn-only` 降 0）| 跑快測前、或規格 / 設定檔任一改了 |
+| `scripts/ps_diff.py` | `prob-data.json` ⇄ 設定檔 JSON 逐鍵對照（map：`references/config-map.fasttest.yaml`）→ `config-diff.md/.json`；不一致 exit 3（`--warn-only` 降 0）。1.9.0 起選擇器 `sheet[<分頁>].<A1>:<B9>[@C,E]` 直接讀 ⓪ ref 層轉錄的分頁 CSV（map 頂層 `sheets:` 或 `--sheets`），自由排版的設定頁（MG_Setting 之類）也能逐格比對，不必再人工裁定；轉換多 `T`／`num`／`reverse`／`slice:a:b` | 跑快測前、或規格 / 設定檔任一改了 |
 | `scripts/ps_layout.py` | 一款遊戲的產出佈局守門：讀 `--game` 遊戲目錄（`output/games/<slug>` 或已畢業的 `data/slot/<slug>`）的 `{analysis,spec,prob,quicktest,server,docs}/` 實檔比 sha / 數字 → `layout-report.json`（`--write-md` 重寫 LAYOUT.md）；規則 L-DIRS / L-STRAY / L-PROB / L-STAMP / L-SPEC / L-QT / L-DIFF / L-SIZE（擋 exe、>500KB、多設定檔）/ L-SERVER（handoff sha 對帳）/ L-REVIEW（契約 v3.3 拍板包 review/ 另計 5 MB、禁二進位影片、清冊過期）/ L-REF（契約 v3.6 參考資源層 ref/，1.5.0）/ L-ART（契約 v3.8 可出貨素材 art/，1.7.0）/ L-RTP；`--mode restore\|design`；error exit 3 | 畢業前（進 `data/` 前）|
 | `scripts/ps_probtable.py` | qt 模式來源 → 公版 `prob-spec.xlsx`（COUNTIF 活公式、`_meta` 戳記）| 要給機率同仁 Excel 版（xlsx 模式本身就是公版表，免跑）|
 | `scripts/ps_common.py` | envelope / sha16 / yaml / atomic_write / `resolve_out`（G-2 落點）/ `slug_of` | 被所有腳本 import |
@@ -153,3 +153,4 @@ data/prob/<slug>/
 - **View 只讀 prob-spec.md**（1.4 md-first）：數字、表格、文字都從 Content 軌的契約表格來；三種模式同一套 html；qt 模式不再經 prob-data adapter（1.3 的 ps_qtdata 已移除，單位錯置的根因）；不要為了好看在 HTML 手填任何東西。
 - **mermaid 用 CDN**：單檔 html 唯二外連是 Google Fonts 與 mermaid；離線看得到原始碼。
 - **ps_diff 的 map 是遊戲專屬**：表編號與設定檔鍵名跟著遊戲走；FastTest 參數外部化版以 `config-map.fasttest.yaml` 為起點。
+- **ps_extract 讀不到的自由排版頁，先用 `sheet[]` 逐格對，再考慮裁定**：裁定（ruling／pin）只留給真正的已知差異或由說明文字推導、沒有表格數值的設定（例：拳王 balance_class）；能指到儲存格的就不要用人工「已裁定」帶過。

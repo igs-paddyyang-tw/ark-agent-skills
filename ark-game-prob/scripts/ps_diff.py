@@ -10,7 +10,11 @@
   scalars[<表>]                     單值                      series[<表>].<列標籤>
   matrix[<表>].<小標前綴>            組別×欄矩陣 → 每組 values  paytable.<符號>  → [x3,x4,x5]
   strips.<key>.<組>.lens            輪帶長度
-transform：star_to_neg（*2 → -2）、pct（×100）、int、first、drop_last、drop_lead2、lens（子陣列長度）、drop_zero_tail（去尾端 0）、ways_to_lines。
+  sheet[<分頁>].<A1>:<B9>[@C,E,G]   直接讀分頁儲存格（1.9.0，SG-005b）：自由排版的設定頁（MG_Setting 之類）ps_extract 讀不到時用。
+                                    分頁來源＝⓪ ref 層轉錄的 CSV（`--sheets <目錄>` 或 map 頂層 `sheets:`，相對 map 檔）；
+                                    回傳逐列 2D；只有一列或一欄時攤平成 1D；@ 只取列出的欄。
+transform：star_to_neg（*2 → -2）、pct（×100）、int、first、drop_last、drop_lead2、lens（子陣列長度）、drop_zero_tail（去尾端 0）、ways_to_lines、
+  T（轉置）、num（字串取第一個數字：「5+」→5、「combo3」→3）、reverse（反序）、slice:<起>:<迄>（取子陣列，config_transform 常用）。
 裁定（1.5.2）：規則可帶 ruling: {id: R-8, winner: config|xlsx, by: <人>, date: <日>, pin: {xlsx: <sha16>, config: <sha16>}}；
   兩邊值的 sha16（norm 後 JSON）與 pin 相同時狀態 = ruled（已知差異、已裁定，不算 mismatch、不擋）；值一變 pin 失效 → 回到 mismatch。
   pin 由 --print-pins 印出（只印、不寫 map）。
@@ -40,11 +44,57 @@ def by_block(items, block):
     return None
 
 
+def _col(s: str) -> int:
+    n = 0
+    for ch in s.upper():
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def _cell(v: str):
+    s = str(v).strip()
+    if re.fullmatch(r"-?\d+", s):
+        return int(s)
+    try:
+        f = float(s)
+        return int(f) if f.is_integer() else f
+    except ValueError:
+        return s
+
+
+def sheet_range(sheets_dir, name: str, rng: str):
+    """讀 ⓪ ref 層轉錄的分頁 CSV：A1:B9[@C,E] → 逐列 2D；單列／單欄攤平成 1D（1.9.0）"""
+    import csv
+    if not sheets_dir:
+        raise ValueError("sheet 選擇器要 --sheets 或 map 的 sheets:（⓪ ref 層轉錄 CSV 目錄）")
+    f = pathlib.Path(sheets_dir) / f"{name}.csv"
+    if not f.exists():
+        return None
+    rows = list(csv.reader(f.open(encoding="utf-8-sig")))
+    rng, _, pick = rng.partition("@")
+    m = re.fullmatch(r"([A-Za-z]+)(\d+):([A-Za-z]+)(\d+)", rng.strip())
+    if not m:
+        raise ValueError(f"bad range {rng}")
+    c0, r0, c1, r1 = _col(m.group(1)), int(m.group(2)) - 1, _col(m.group(3)), int(m.group(4)) - 1
+    cols = [_col(c) for c in pick.split(",")] if pick else list(range(c0, c1 + 1))
+    out = [[_cell(rows[r][c]) if r < len(rows) and c < len(rows[r]) else "" for c in cols] for r in range(r0, r1 + 1)]
+    if len(out) == 1:
+        return out[0]
+    if len(cols) == 1:
+        return [r[0] for r in out]
+    return out
+
+
+SHEETS = {"dir": None}
+
+
 def select(K: dict, data: dict, sel: str):
     m = re.match(r"^(\w+)(?:\[([^\]]+)\])?(?:\.(.+))?$", sel.strip())
     if not m:
         raise ValueError(f"bad selector {sel}")
     kind, key, rest = m.group(1), m.group(2), m.group(3)
+    if kind == "sheet":
+        return sheet_range(SHEETS["dir"], key, rest)
     if kind == "board":
         return (K.get("board") or {}).get(rest)
     if kind == "paytable":
@@ -156,6 +206,25 @@ def transform(v, name: str | None):
             v = [len(x) for x in v] if isinstance(v, list) else v
         elif t == "ways_to_lines":
             v = 243 if str(v).lower().replace(" ", "") == "allways" else v
+        elif t == "T":
+            v = [list(r) for r in zip(*v)] if isinstance(v, list) and v and isinstance(v[0], list) else v
+        elif t == "num":
+            v = _num_all(v)
+        elif t == "reverse":
+            v = list(reversed(v)) if isinstance(v, list) else v
+        elif t.startswith("slice:"):
+            a, _, b = t[6:].partition(":")
+            v = v[int(a) if a else None:int(b) if b else None] if isinstance(v, list) else v
+    return v
+
+
+def _num_all(v):
+    if isinstance(v, list):
+        return [_num_all(x) for x in v]
+    if isinstance(v, str):
+        m = re.search(r"-?\d+(?:\.\d+)?", v)
+        if m:
+            return _cell(m.group(0))
     return v
 
 
@@ -187,6 +256,7 @@ def main() -> None:
     ap.add_argument("--out", help="輸出目錄（預設 prob-data.json 所在目錄）")
     ap.add_argument("--warn-only", action="store_true")
     ap.add_argument("--print-pins", action="store_true", help="印出每條不一致規則的 ruling.pin（供人裁定後寫回 map）")
+    ap.add_argument("--sheets", help="sheet[] 選擇器讀的分頁 CSV 目錄（⓪ ref 層轉錄，如 <遊戲>/ref/prob-table/main）；預設用 map 的 sheets:")
     a = ap.parse_args()
     dp, cp, mp = pathlib.Path(a.data), pathlib.Path(a.config), pathlib.Path(a.map)
     for p in (dp, cp, mp):
@@ -194,7 +264,12 @@ def main() -> None:
             C.fail("BAD_INPUT", f"找不到 {p}")
     data = json.loads(dp.read_text(encoding="utf-8"))
     cfg = json.loads(cp.read_text(encoding="utf-8"))
-    rules = C.yaml_load(mp).get("rules") or []
+    M = C.yaml_load(mp) or {}
+    rules = M.get("rules") or []
+    if a.sheets:
+        SHEETS["dir"] = pathlib.Path(a.sheets)
+    elif M.get("sheets"):
+        SHEETS["dir"] = (mp.parent / M["sheets"]).resolve()
     K = data.get("known") or {}
     rows, n_ok = [], 0
     for r in rules:

@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-04 (ark-game-prob 1.9.0 —— ps_diff 可直接讀分頁儲存格 `sheet[]`)
+
+> aidev 回貢（SG-005b）：拳王 MG_Setting／FG_Setting 是自由排版，ps_extract 讀不到，規格 ⇄ 設定檔只能人工「已裁定」7 條。
+
+- ark-game-prob 1.9.0：`ps_diff` 新選擇器 `sheet[<分頁>].<A1>:<B9>[@C,E,G]` —— 讀 ⓪ ref 層轉錄的分頁 CSV（map 頂層 `sheets:`，相對 map 檔；或 `--sheets <目錄>`），回傳逐列 2D，單列／單欄攤平成 1D，`@` 只取列出的欄；新轉換 `T`（轉置）、`num`（字串取第一個數字：「5+」→5、「combo3」→3）、`reverse`、`slice:a:b`（config_transform 常用）。分頁 CSV 不在 → missing-xlsx。既有選擇器與裁定行為不變
+- 實例：拳王 22 條規則全部逐格一致（取代 SG-010 的 7 條人工裁定）；測試 `test_ps_diff_sheet.py`（含反證：設定檔改一格要擋）
+- 影響：只多功能，既有 map 不用改；消費端 `skills_sync.py update --apply`
+
+---
+
 ## 2026-12-04 (ark-game-prob 1.8.1 —— ps_mdmeta 也認 `ref:<id>`)
 
 > aidev 回貢：GameStudio 機率站重跑 `ps_run --md` 時，ps_mdmeta 找不到 `ref:<id>` 的原檔會**默默把來源從 meta 拿掉**（PS-STALE／PS-NUM 跟著失去依據，而且不報錯）。
