@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r65",
-  "commit": "02bdcbd",
-  "generated_at": "2026-12-04T18:00:17+08:00",
+  "release": "skills-2026.12-r66",
+  "commit": "05dab53",
+  "generated_at": "2026-12-04T20:03:51+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -467,14 +467,14 @@
       "updated": "2026-10-29"
     },
     "ark-pixel-animation": {
-      "version": "1.2.0",
-      "tree_hash": "sha256:3db41d5a7801ba510a9d11233446a8a1ede916f2656bdd596762f601232a782b",
+      "version": "1.3.0",
+      "tree_hash": "sha256:35b8bf83350f539493dec926b3dbf893db86fbfbdd9e8750c325d67ef9baa67b",
       "contract_hash": "sha256:57ece48da3373999c9dca11f36228ebfae379c7776901e3ada388c392ec097ca",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-11-19"
+      "updated": "2026-12-04"
     },
     "ark-pptx-tool": {
       "version": "1.0.1",
@@ -595,8 +595,8 @@
       "updated": "2026-11-05"
     },
     "ark-svg-animation": {
-      "version": "1.3.0",
-      "tree_hash": "sha256:ebaffb058d3c23b246c152680bdcfa79a3b4bc9351a4df541d5e1f9dfbed845a",
+      "version": "1.4.0",
+      "tree_hash": "sha256:08343848e9750746556ce80755631a066f7e560e471a0c409a414673805e9b2d",
       "contract_hash": "sha256:d5a28857390d247f3101543dc631f48c5a56ee52a8cf16701aab862a0e1b7cc6",
       "status": "active",
       "category": "view",
