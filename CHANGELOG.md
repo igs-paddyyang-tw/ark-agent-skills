@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-04 (ark-game-prob 1.8.1 —— ps_mdmeta 也認 `ref:<id>`)
+
+> aidev 回貢：GameStudio 機率站重跑 `ps_run --md` 時，ps_mdmeta 找不到 `ref:<id>` 的原檔會**默默把來源從 meta 拿掉**（PS-STALE／PS-NUM 跟著失去依據，而且不報錯）。
+
+- ark-game-prob 1.8.1：ref 解析（`REF_PREFIX`、`ref_roots`、`ref_entry`、`locate_ref`）移到 `ps_common` 共用；`ps_mdmeta` 的 frontmatter `sources:` 寫 `ref:<id>` 時——本機有原檔就算 sha，沒有就沿用清冊 sha256 前 16 碼；清冊查無 id 才不記。`ps_lint` 行為不變
+- 測試：`tests/test_ps_lint_ref.py` +1（mdmeta 留住 ref 來源）；**反證**：拿掉 ps_mdmeta 的 ref 分支 → 該項失敗
+- 影響：只影響寫 `ref:` 的規格書；消費端 `skills_sync.py update --apply`
+
+---
+
 ## 2026-12-04 (ark-game-prob 1.8.0 —— 機率規格書來源可寫 `ref:<id>`)
 
 > aidev 回貢（GameStudio 製程閉環 G8：106 款還原件的來源寫死在另一台機器的 `/home/claude/...`，換機器 ps_lint 一律 PS-STALE「來源不存在」，PS-NUM 跟著失去允許集）。

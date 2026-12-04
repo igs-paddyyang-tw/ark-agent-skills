@@ -61,3 +61,14 @@ def test_ref_unknown_id_or_no_manifest_is_error(tmp_path):
     bare = tmp_path / "bare" / "prob"
     bare.mkdir(parents=True)
     assert L.locate_ref(bare, "ref:msq-1", s16)[1].startswith("!")
+
+
+def test_mdmeta_keeps_ref_source_with_manifest_sha(tmp_path, monkeypatch):
+    """ps_mdmeta（ps_run --md）重產 meta：本機沒原檔也要留住 ref 來源，sha 取清冊（1.8.1；之前會默默丟掉）"""
+    import ps_mdmeta as MM
+    monkeypatch.delenv("ARK_REF_ROOTS", raising=False)
+    d, s16 = _game(tmp_path / "g", b"xls-bytes")
+    md = d / "prob-spec.md"
+    md.write_text("---\nkind: prob-spec\nmode: xlsx\nsources:\n  xlsx: ref:msq-1\n  bad: ref:nope\n---\n# 機率規格書\n", encoding="utf-8")
+    src = MM.build_meta(md)["sources"]
+    assert src == {"xlsx": {"path": "ref:msq-1", "sha256_16": s16}}

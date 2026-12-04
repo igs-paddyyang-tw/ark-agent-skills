@@ -35,6 +35,14 @@ def build_meta(md_p: pathlib.Path, game: str | None = None, slug: str | None = N
     sources: dict = {}
     fm_src = fm.get("sources") if isinstance(fm.get("sources"), dict) else {}
     for k, rel in fm_src.items():
+        if str(rel).startswith(C.REF_PREFIX):  # 1.8.1：ref:<id> —— 本機有原檔就算 sha，沒有就沿用清冊 sha（不能默默丟掉來源）
+            p, _ = C.locate_ref(md_p.parent, str(rel), None)
+            _, ent, err = C.ref_entry(md_p.parent, str(rel))
+            if p is not None:
+                sources[k] = {"path": str(rel), "sha256_16": C.sha16(p)}
+            elif not err and ent.get("sha256"):
+                sources[k] = {"path": str(rel), "sha256_16": str(ent["sha256"])[:16]}
+            continue
         for base in [md_p.parent, pathlib.Path.cwd(), *md_p.resolve().parents]:
             p = base / str(rel)
             if p.exists() and p.is_file():

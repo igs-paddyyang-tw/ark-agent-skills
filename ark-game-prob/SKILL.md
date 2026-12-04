@@ -14,7 +14,7 @@ metadata:
   category: document
   form: executor
   domain: game
-  version: "1.8.0"
+  version: "1.8.1"
   updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }

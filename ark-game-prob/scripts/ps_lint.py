@@ -45,42 +45,7 @@ def numbers_in(text: str) -> set[str]:
     return {norm(m.group(0)) for m in NUM_RE.finditer(text)}
 
 
-REF_PREFIX = "ref:"
-
-
-def ref_roots(man: dict) -> list[pathlib.Path]:
-    """原檔所在的根目錄：環境變數 ARK_REF_ROOTS（os.pathsep 分隔，優先）＋ 清冊 source_roots。"""
-    roots = [pathlib.Path(x).expanduser() for x in os.environ.get("ARK_REF_ROOTS", "").split(os.pathsep) if x.strip()]
-    sr = man.get("source_roots")
-    if isinstance(sr, dict):
-        roots += [pathlib.Path(str(v)).expanduser() for v in sr.values()]
-    return roots
-
-
-def locate_ref(d: pathlib.Path, ref: str, stamp: str | None) -> tuple[pathlib.Path | None, str]:
-    """解 ref:<id>：查 <遊戲>/ref/manifest.json 的 sources[id]，在根目錄找原檔。
-    回傳 (路徑, "")；找不到時 (None, 訊息)，訊息以 ! 開頭＝error（清冊沒有／sha 對不上），否則＝warning（本機沒有原檔，以清冊 sha 為準）。"""
-    sid = ref[len(REF_PREFIX):].strip()
-    man_p = next((b / "ref" / "manifest.json" for b in (d, d.parent) if (b / "ref" / "manifest.json").is_file()), None)
-    if man_p is None:
-        return None, f"!{ref}：找不到 ref/manifest.json"
-    try:
-        man = json.loads(man_p.read_text(encoding="utf-8"))
-    except Exception as e:  # noqa: BLE001
-        return None, f"!{ref}：ref/manifest.json 無法解析（{e}）"
-    ent = next((x for x in man.get("sources") or [] if x.get("id") == sid), None)
-    if ent is None:
-        return None, f"!{ref}：ref/manifest.json 沒有這個 id"
-    msha = str(ent.get("sha256") or "")
-    if stamp and msha and not msha.startswith(stamp):
-        return None, f"!{ref}：清冊 sha256 與 meta 戳記不符（來源已換版，請重產 prob-spec）"
-    for r in ref_roots(man):
-        sp = r / str(ent.get("path") or "")
-        if ent.get("path") and sp.is_file():
-            return sp, ""
-    if not msha:
-        return None, f"!{ref}：本機找不到原檔，清冊也沒有 sha256 可對"
-    return None, f"{ref}：本機找不到原檔（設 ARK_REF_ROOTS 或清冊 source_roots），以 ref 清冊 sha 為準"
+REF_PREFIX, ref_roots, locate_ref = C.REF_PREFIX, C.ref_roots, C.locate_ref  # 1.8.1 移到 ps_common（ps_mdmeta 共用）
 
 
 BINARY_SUFFIXES = {".xlsx", ".xlsm", ".xls", ".zip", ".bin", ".png", ".jpg", ".exe"}
