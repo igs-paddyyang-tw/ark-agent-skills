@@ -25,7 +25,7 @@ const { svg, meta } = asset('label', { text: 'MEGA WIN', size: 72, fill: 'gold',
 | `plate` | `shape`：`arch`／`circle`／`shield`／`diamond`；`color`：`'primary'｜'accent'｜{ main, dark, light }`；`rim`；`size`（256） | symbol（6 KB） |
 | `royal` | `letter`：A／K／Q／J／10／9（字色固定、描邊與寶石跟 theme）；`color`（色碼字串）覆寫；`plate`＋`plateColor`（放進底板；字色與底板同色系時自動改金字，1.0.0）；`size` | symbol |
 | `badge` | `type`：wild／scatter／free／bonus（0.7.0 起；原 `kind` 與 kit 設定撞名）；`text` 覆寫字；`shape`／`color` 覆寫底板 | symbol |
-| `icon` | `name`：crown／gem／chest／coin／key／bell／trophy／star／seven／goldbar／clover／heart；`metal`（chest 材質：gold 金箱／silver 銀箱／bronze 木箱，0.8.0 起改箱體）；`plate`（放進底板） | symbol |
+| `icon` | `name`：crown／gem／chest／coin／key／bell／trophy／star／seven／goldbar／clover／heart；1.2.0 起加工具圖示 lens／doc／dice／chart／gamepad（後台選單用）；`metal`（chest 材質：gold 金箱／silver 銀箱／bronze 木箱，0.8.0 起改箱體）；`plate`（放進底板） | symbol |
 | `frame` | `level` 1～3（銅／銀／金；2 級角釘、3 級寶石）；`metal` 覆寫 | symbol |
 | `reel_bg` | `cols`、`rows`（1～8）、`cell`（120）、`gap`（6） | ui（8 KB） |
 | `reel_frame` | 同上＋`border`（28）、`metal`；四條邊分開畫（Pixi 不支援挖洞路徑） | ui |

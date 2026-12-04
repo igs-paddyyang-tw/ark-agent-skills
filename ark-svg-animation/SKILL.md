@@ -2,7 +2,7 @@
 name: ark-svg-animation
 description: |
   原創遊戲向量美術產生器（executor，零相依 ESM，瀏覽器與 node 共用）：① 生物逐格動畫 —— 依「體型＋物種名」產生游動、被捕動畫
-  （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
+  （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件（1.2.0 加 5 種工具圖示：放大鏡／文件／骰子／圖表／手把）、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
   主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）。同參數逐位元組相同；verify_svg.mjs 守門
   （確定性、安全、體積、循環接縫、flat 規則），pixi_check.mjs 用真的 PixiJS 比對形狀。
   用途：素材缺圖補位、Spine 魚替代、新遊戲原創 UI／符號美術、執行期補位。
@@ -19,7 +19,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.1.0"
+  version: "1.2.0"
   updated: 2026-11-24
   outputs:
     - { format: data, audience: ai }
@@ -135,6 +135,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.2.0 | 2026-12-04 | `icon` 加 5 種工具圖示 `lens`／`doc`／`dice`／`chart`／`gamepad`（後台選單站別圖示，aidev GameStudio／Game360 回貢）；`ICON_ADDED` 標版號、1.0.0 快照排除新圖示（舊 12 種逐位元組不變）；新圖示另鎖 `snapshot-1.2.0-icons.json`；測試 +4 |
 | 1.1.0 | 2026-11-24 | 🧟 `humanoid` 側面人形（walk／`crawl`／`boss` 三型態）＋ **dead** 狀態（2 格：往後仰、倒地）、`figure.mjs` 組格；殭屍魚機 25 種＋屍王三段登錄（只登 `ref`，外觀由使用方外觀表帶入，`looks.mjs` 轉接像素色盤表）；`draw.mjs` 加 `slimSvg`（屬性提到根、座標取整、筆寬量化）、path `A` 指令；修預覽 4 處（屍王倒地只留 2 件殘骸、連環電鑽第二支鑽移到下方、爬行屍倒地改前傾＋仰躺、小孩條紋改 3 條寬紋）；一般殭屍 ≤ 4 KB（最大 3.96 KB）、屍王 ≤ 8 KB（最大 6.55 KB）；humanoid 不提供 flat（走載入時轉貼圖）；verify 加 dead／flat 拒絕／`--looks`；舊物種與 gamekit 快照逐位元組不變；測試 77 項 |
 | 1.0.0 | 2026-11-17 | 🎉 轉 active 進列車（aidev 複驗通過）：撲克字同色系底板自動改金字＋`color` 錯誤訊息、金幣噴發改四周放射且全程在框內、彩池跑馬燈改上下兩列（級別字放大、`labelSize`、預設 600×170）；測試 62 項 |
 | 0.11.0 | 2026-11-17 | `scene`：關鍵字（中英）→ 原創遊戲背景（10 種氛圍、7 種地標、地形／植物／粒子共 25 種元素，`meta.recipe` 回報解析結果與不認得的詞）；`palette.mjs` 參考圖取色（k-means，只取色、圖用完即刪）＋`palette` 覆寫；測試 58 項 |

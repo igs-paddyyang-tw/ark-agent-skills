@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-04 (ark-svg-animation 1.2.0 —— gamekit 5 種工具圖示)
+
+> aidev 回貢（GameStudio／Game360 後台選單站別圖示；11-20 的 1.2.0 patch 遺失，依使用方需求重做）。
+
+- `icon` 新增 `lens`（放大鏡）、`doc`（文件）、`dice`（骰子）、`chart`（長條圖）、`gamepad`（手把），同樣支援 theme、`profile: 'flat'`、`plate`
+- `kit/slot.mjs` 新增 `ICON_ADDED`（圖示 → 加入版號）；`snapshot_lib` 計 1.0.0 快照時排除新圖示 → 舊 12 種圖示與其他 kind 逐位元組不變
+- 測試：新增 `gamekit_m11.test.mjs`（登錄、verifyKit、互不相同、新圖示快照 `snapshot-1.2.0-icons.json`），全套 78 passed；`verify_svg.mjs` 通過
+- 影響：消費端 `skills_sync.py update --apply`；只新增圖示，既有輸出不變
+
+---
+
 ## 2026-12-03 (ark-game-proto 1.11.0 —— 新模型 fu-collect、fx3-climb＋整手 hook、SFMT 移植)
 
 > aidev 回貢（福星高照4／3 的 ⑥ 機率可視化驗證，aidev `f253f85d2`、`182e28770`；消費端複本基準 r54 1.10.1）。

@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { creature } from '../svg_anim.mjs';
 import { asset, SAMPLES, THEMES } from '../gamekit.mjs';
+import { ICON_ADDED } from '../kit/slot.mjs';
 
 const VARIANTS = [[], ['gold'], ['boss'], ['twister'], ['glow']];
 const sha = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
@@ -17,7 +18,8 @@ export function creatureHash(name) {
 
 export function kitHash(kind) {
   const all = [];
-  (SAMPLES[kind] ?? []).forEach((spec) => {
+  // 1.2.0 起新增的圖示不進 1.0.0 快照（只增不改：舊的樣本仍要逐位元組相同）
+  (SAMPLES[kind] ?? []).filter((spec) => !(kind === 'icon' && ICON_ADDED[spec.name])).forEach((spec) => {
     for (const theme of Object.keys(THEMES)) for (const profile of ['texture', 'flat']) {
       const out = asset(kind, { ...spec, theme, profile });
       all.push(out.frames ?? out.svg);

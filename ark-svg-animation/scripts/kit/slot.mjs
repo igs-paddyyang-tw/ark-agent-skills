@@ -165,8 +165,58 @@ const ICONS = {
     highlight(84, 80, 26, 14, 0.45),
     sparkle(178, 76, 14, WHITE, 0.85),
   ],
+  // ── 1.2.0：工具類圖示（後台／製程站別：分析、規格、機率、可視化、試玩）。只增不改：舊圖示逐位元組不變 ──
+  lens: (th) => [
+    { k: 'path', d: [['M', 156, 156], ['L', 216, 216]], fill: 'none', stroke: th.ink, sw: 40 },
+    { k: 'path', d: [['M', 156, 156], ['L', 216, 216]], fill: 'none', stroke: th.metal.bronze[1][1], sw: 26 },
+    { k: 'circle', cx: 108, cy: 108, r: 64, fill: tri(th.primary), op: 0.55 },
+    { k: 'circle', cx: 108, cy: 108, r: 70, fill: 'none', stroke: th.ink, sw: 30 },
+    { k: 'circle', cx: 108, cy: 108, r: 70, fill: 'none', stroke: th.metal.gold[1][1], sw: 18 },
+    highlight(86, 82, 26, 12, 0.6),
+    sparkle(140, 76, 12, WHITE, 0.9),
+  ],
+  doc: (th) => [
+    { k: 'polygon', pts: [[60, 30], [160, 30], [200, 70], [200, 226], [60, 226]], fill: tri(shade('#f4efe2')), stroke: th.ink, sw: 6, join: 'round' },
+    { k: 'polygon', pts: [[160, 30], [160, 70], [200, 70]], fill: shade('#d8cfb8').main, stroke: th.ink, sw: 4, join: 'round' },
+    ...[[90, 96, 90], [90, 124, 90], [90, 152, 64], [90, 180, 76]].map(([x, y, w]) => ({ k: 'path', d: rr(x - 8, y, w, 12, 6), fill: th.primary.main })),
+    { k: 'circle', cx: 170, cy: 196, r: 20, fill: metal(th, 'gold'), stroke: th.ink, sw: 4 },
+    { k: 'polygon', pts: starPts(170, 197, 11, 0.45), fill: th.metal.gold[2][1] },
+  ],
+  dice: (th) => {
+    const pip = (cx, cy, fill) => ({ k: 'circle', cx, cy, r: 16, fill, stroke: th.ink, sw: 2 });
+    return [
+      { k: 'path', d: rr(44, 44, 168, 168, 32), fill: tri(shade('#f2f2f2')), stroke: th.ink, sw: 7 },
+      pip(88, 88, th.ink), pip(168, 88, th.ink), pip(88, 168, th.ink), pip(168, 168, th.ink),
+      pip(128, 128, tri(shade('#e8303f'))),
+      highlight(92, 62, 40, 10, 0.5),
+    ];
+  },
+  chart: (th) => [
+    { k: 'path', d: rr(34, 34, 188, 188, 20), fill: tri(shade('#f4efe2')), stroke: th.ink, sw: 6 },
+    { k: 'path', d: [['M', 60, 60], ['L', 60, 198], ['L', 202, 198]], fill: 'none', stroke: th.ink, sw: 6, join: 'round' },
+    { k: 'path', d: rr(74, 146, 30, 52, 4), fill: metal(th, 'gold'), stroke: th.ink, sw: 4 },
+    { k: 'path', d: rr(116, 116, 30, 82, 4), fill: tri(th.primary), stroke: th.ink, sw: 4 },
+    { k: 'path', d: rr(158, 84, 30, 114, 4), fill: tri(th.accent), stroke: th.ink, sw: 4 },
+    { k: 'polyline', pts: [[74, 130], [128, 96], [176, 64]], stroke: th.ink, sw: 12, join: 'round' },
+    { k: 'polyline', pts: [[74, 130], [128, 96], [176, 64]], stroke: shade('#e8303f').main, sw: 6, join: 'round' },
+    { k: 'polygon', pts: [[196, 50], [166, 54], [184, 78]], fill: shade('#e8303f').main, stroke: th.ink, sw: 3, join: 'round' },
+  ],
+  gamepad: (th) => [
+    { k: 'circle', cx: 74, cy: 166, r: 40, fill: tri(shade(th.primary.dark)), stroke: th.ink, sw: 6 },
+    { k: 'circle', cx: 182, cy: 166, r: 40, fill: tri(shade(th.primary.dark)), stroke: th.ink, sw: 6 },
+    { k: 'path', d: rr(26, 82, 204, 104, 52), fill: tri(th.primary), stroke: th.ink, sw: 6 },
+    { k: 'path', d: rr(58, 124, 48, 18, 4), fill: th.ink },
+    { k: 'path', d: rr(73, 109, 18, 48, 4), fill: th.ink },
+    { k: 'circle', cx: 176, cy: 112, r: 11, fill: tri(th.accent), stroke: th.ink, sw: 3 },
+    { k: 'circle', cx: 198, cy: 134, r: 11, fill: tri(shade('#e8303f')), stroke: th.ink, sw: 3 },
+    { k: 'circle', cx: 176, cy: 156, r: 11, fill: tri(shade('#2fae57')), stroke: th.ink, sw: 3 },
+    { k: 'circle', cx: 154, cy: 134, r: 11, fill: metal(th, 'gold'), stroke: th.ink, sw: 3 },
+    highlight(96, 98, 40, 10, 0.4),
+  ],
 };
 export const ICON_NAMES = Object.keys(ICONS);
+// 圖示加入的版本（快照測試只算 1.0.0 既有的圖示，新圖示另有逐位元組快照）
+export const ICON_ADDED = { lens: '1.2.0', doc: '1.2.0', dice: '1.2.0', chart: '1.2.0', gamepad: '1.2.0' };
 
 const icon = {
   category: 'symbol',
