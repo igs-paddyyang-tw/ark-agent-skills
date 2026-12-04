@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r60",
-  "commit": "539e254",
-  "generated_at": "2026-12-03T16:23:33+08:00",
+  "release": "skills-2026.12-r61",
+  "commit": "6fe6c85",
+  "generated_at": "2026-12-04T11:42:53+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -595,9 +595,9 @@
       "updated": "2026-11-05"
     },
     "ark-svg-animation": {
-      "version": "1.1.0",
-      "tree_hash": "sha256:8ce320c2b803ee294821dc05faadc7b3fa3018ca61b499066fe40b75778a4ffb",
-      "contract_hash": "sha256:821b716cb201bf32a397ff5bfeab31d6572b06bed04071e7ba1b62fd37adb38e",
+      "version": "1.2.0",
+      "tree_hash": "sha256:87cdcd0307e671349cd13557195f7d22e1e16a88a27c78e765d416fd0dfd2660",
+      "contract_hash": "sha256:d3d36e7a870bf337f4ec9b11871b3a81f1bf7e08e38defb6fa19c4c523cce698",
       "status": "active",
       "category": "view",
       "depends_on": [],
