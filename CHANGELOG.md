@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-04 (ark-svg-animation 1.3.0 圖檔軌 trace ＋ ark-pixel-animation 1.2.0 圖檔軌)
+
+> aidev 回貢（11-20 PADDY 平台 0.3.0 交付包 `upstream-patches/0001`、`0002`，當時未推上游；12-04 從交付包補回）。svg 原標 1.1.0，因 1.1.0（humanoid）、1.2.0（工具圖示）已用掉而順延 1.3.0。
+
+- ark-svg-animation 1.3.0：`scripts/trace.mjs`（零相依核心 `traceStoryboard`；CLI `--image`／`--check`／`--sheet`）把使用者自有的連續圖轉成向量逐格動畫；`references/trace.md`；`sheet.mjs` 匯出 `render`；規範 1 改為「產生器不讀圖，trace 是唯一讀圖入口」；生物與 gamekit 輸出逐位元組不變（`VERSION` 不動，trace 另有 `TRACE_VERSION`）。測試 84 過 3 跳過、verify_svg 通過
+- ark-pixel-animation 1.2.0：`scripts/storyboard_to_pixel.py`、`scripts/sheet_export.py`（Pillow＋numpy；場景去背選用 opencv）把連續圖轉成像素動畫素材；既有動畫模式與 sprite sheet 模式不變。新增 `test_storyboard.py` 5 項（要 numpy；沒裝會跳過）
+- 影響：消費端 `skills_sync.py update --apply`；只新增入口，既有輸出不變
+
+---
+
 ## 2026-12-04 (ark-svg-animation 1.2.0 —— gamekit 5 種工具圖示)
 
 > aidev 回貢（GameStudio／Game360 後台選單站別圖示；11-20 的 1.2.0 patch 遺失，依使用方需求重做）。

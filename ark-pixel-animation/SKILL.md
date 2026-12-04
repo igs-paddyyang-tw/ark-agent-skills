@@ -4,8 +4,9 @@ description: |
   產出復古遊戲像素動畫 executor（單檔 HTML，Canvas 2D 或 PixiJS）：低解析邏輯畫布、固定色盤、整數倍放大、8–12 FPS 點陣節奏，
   角色待機／集氣／施法／收招等循環動作；先分鏡、再 2 秒測試版、以 verify_pixel.py 逐秒取樣驗收（色盤外顏色、決定性、靜止、平滑放大、FPS）。
   1.1 起另有 sprite sheet 模式：名字 → 原創 Q 版角色 112×96 sheet（3 方向 × 7 格，pixel-agents 相容）＋ manifest，verify_sheet.py 驗收。
+  1.2 起另有圖檔軌：使用者自有的角色連續圖（分鏡圖、sprite sheet 圖檔）→ 自動切格、去背或保留場景、統一色盤 → sprite sheet（PixiJS JSON）＋逐像素相同的向量動畫 SVG＋單檔預覽。
   使用此 skill 當提及：像素動畫、pixel art 動畫、點陣動畫、8-bit／16-bit 風、復古遊戲角色動作、sprite 循環動畫、像素角色、點陣角色待機動畫、
-  sprite sheet、角色圖集、Q 版像素角色、辦公室角色、agent 頭像像素圖。
+  sprite sheet、角色圖集、Q 版像素角色、辦公室角色、agent 頭像像素圖、分鏡圖轉像素動畫、連續圖轉 sprite sheet、圖檔像素化。
   不適用於：一般網頁 UI 動效與前端介面（→ ark-frontend-design）、slot 機率雛型與演出（→ ark-game-proto）、
   正式遊戲 Client 與素材打包（→ ark-web-game）、數據圖表與儀錶板（→ ark-html-dashboard）。
 metadata:
@@ -15,8 +16,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.1.0"
-  updated: 2026-11-05
+  version: "1.2.0"
+  updated: 2026-11-19
   outputs:
     - { format: html, audience: human }
     - { format: png, audience: human }
@@ -38,6 +39,8 @@ metadata:
 | `assets/template-sheet.html` | sprite sheet 預覽頁（動作預覽＋sheet 圖；`chibi.js` 由匯出腳本注入） |
 | `scripts/export_sheet.py` | 名字 → `char_<slug>.png`（112×96 RGBA）＋ `<slug>.json`（`ark.pixel_character.v1`） |
 | `scripts/verify_sheet.py` | sprite sheet 驗收（8 項，只需 Pillow） |
+| `scripts/storyboard_to_pixel.py` | **圖檔軌**（1.2）：連續圖 → 像素動畫全套產物（Pillow＋numpy，不開瀏覽器；場景去背另需 opencv） |
+| `scripts/sheet_export.py` | 圖檔軌的輸出器（sprite sheet、向量 SVG、預覽頁、接觸表） |
 | `references/motion-guide.md` | 動作設計守則、分鏡表格式 |
 | `references/prompt-template.md` | 給使用者的提詞範本 |
 
@@ -50,7 +53,7 @@ metadata:
 4. **點陣節奏**：FPS 8–12（預設 10）。`f = floor(t*FPS)`，所有動作數值都由 `f` 或量化後的 `tq = f/FPS` 推出，位移用 `Math.floor`／`step()` 對齊像素格。
 5. **決定性**：同一個 `t` 永遠畫出同一張圖。不用 `Math.random()`、`Date.now()`，改用 `hash(n)`。
 6. **單一入口 `renderAt(t)`**：每次全畫面重畫，不依賴上一格狀態；並暴露 `window.__pixel` 驗收介面。
-7. **原創角色**：只做使用者自訂或原創角色；不重現既有遊戲、動畫、品牌的角色或 sprite。若需求指向知名角色，說明一次後改做風格相近的原創角色。
+7. **原創角色**：只做使用者自訂或原創角色（圖檔軌只處理使用者自己擁有的圖）；不重現既有遊戲、動畫、品牌的角色或 sprite。若需求指向知名角色，說明一次後改做風格相近的原創角色。
 
 ## 流程
 
@@ -123,6 +126,44 @@ python3 scripts/export_sheet.py --preview sheet.html                            
 
 `verify_sheet.py` 檢查：① 尺寸 112×96 ② alpha 只有 0／255 ③ 不跨格 ④ 每格非空且腳底在第 31 列 ⑤ 顏色都在 manifest 色盤 ⑥ 走路首尾腳部位移 ≤ 2px ⑦ 打字、閱讀兩格各有變化 ⑧ 輸出 6 倍 contact sheet。
 **一定要用 Read 打開 contact sheet 親自看**再交付。網頁要即時畫同一個角色時，直接載入 `assets/chibi.js` 呼叫 `ArkChibi.buildSheet()`，不要另寫一份畫法。
+
+## 圖檔軌（1.2）
+
+用途：使用者已經有一張角色連續圖（分鏡圖、sprite sheet 圖檔），要變成像素動畫素材。**有圖就走這條，不要改用程式重畫。**
+
+```bash
+python3 scripts/storyboard_to_pixel.py input.png --out out            # 格數自動偵測；約 1–2 秒
+python3 scripts/verify_pixel.py out/preview.html --out out/shots --step 0.125   # 需要瀏覽器層級驗收時
+```
+
+不要為了格數、色數、尺寸停下來問：用預設值先產出，看結果再調。使用者說了格數就帶 `--cols --rows`。
+
+| 參數 | 預設 | 何時改 |
+|---|---|---|
+| `--cols --rows` | 自動偵測（純色底看留白、場景底看分隔線） | 偵測錯，或使用者已指定 |
+| `--matte` | `auto` | `key`＝去掉與邊緣相連的背景色（純色／透明底，邊緣最乾淨）；`grabcut`＝場景背景分割（需 opencv，細長部位可能被切掉）；`none`＝不去背，整格連背景像素化 |
+| `--height` | 去背 48／場景 96 | 去背時是角色高度，場景是整格高度 |
+| `--colors` | 去背 16／場景 24 | 小特徵顏色不見就加大（上限 48）；`--palette` 可指定 hex 清單 |
+| `--erase x,y,w,h` | 無 | 抹掉每格固定位置的標記（格號），格寬高的比例 |
+| `--align` | 去背 `feet`／場景 `cell` | `feet`＝各格以腳底中心對齊；跳躍、位移動作用 `cell` |
+| `--order` | 原順序 | 重排或重複影格，例 `1,2,3,4,3,2` |
+| `--fps`／`--name`／`--inset`／`--tol` | 8／`loop`／0.03／36 | 幀率／動畫鍵名／切格線／背景色容許差 |
+
+產物：`frames/*.png`（alpha 只有 0／255）、`spritesheet.png`＋`spritesheet.json`（TexturePacker hash 格式，`animations.<name>`，`meta.scaleMode: nearest`）、
+`anim.svg`／`storyboard.svg`（純向量，每個像素一段 path，與影格逐像素相同）、`preview.html`（符合 `window.__pixel` 契約）、`_contact_sheet.png`、`report.json`。
+
+驗收：讀 `report.json`（`ok`、`grid`、`matte`、`warnings`）→ **用 Read 打開 `_contact_sheet.png` 親自看**（格數、殘留格線或文字、五官顏色、剪影）。
+來源圖有場景背景時，`grabcut` 與 `none` 兩種都跑，讓使用者挑。
+
+| 現象 | 對策 |
+|---|---|
+| 格數偵測錯 | `--cols --rows` |
+| 殘留格線／格號 | 加大 `--inset`／用 `--erase` |
+| 背景沒去乾淨 | `key`：加大 `--tol`；場景背景改 `grabcut` 或 `none` |
+| 分割切掉角色的一部分 | 改 `none`，或請使用者提供純色底的圖 |
+| 接縫警告 | 最後一格接不回第一格：`--order` 做來回播放 |
+
+**照實告訴使用者**：sheet、SVG、預覽三者逐像素相同；但像素化結果與原圖不同，這是刻意的風格轉換。要「原圖完全不變」就不適用。
 
 ## `window.__pixel` 契約
 

@@ -61,7 +61,7 @@ export function sheetJson(name, lay, meta, scale) {
   };
 }
 
-function render(chrome, lay, scale, png) {
+export function render(chrome, lay, scale, png) {
   const tmp = mkdtempSync(path.join(tmpdir(), 'svga-sheet-'));
   const html = path.join(tmp, 'sheet.html');
   const body = lay.cells.map((c) => `<div style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px">${c.svg}</div>`).join('');

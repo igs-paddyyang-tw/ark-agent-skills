@@ -3,11 +3,12 @@ name: ark-svg-animation
 description: |
   原創遊戲向量美術產生器（executor，零相依 ESM，瀏覽器與 node 共用）：① 生物逐格動畫 —— 依「體型＋物種名」產生游動、被捕動畫
   （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件（1.2.0 加 5 種工具圖示：放大鏡／文件／骰子／圖表／手把）、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
-  主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）。同參數逐位元組相同；verify_svg.mjs 守門
+  主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）；
+  ③ trace（1.3.0）—— 使用者自有的連續圖 → 向量逐格動畫。同參數逐位元組相同；verify_svg.mjs 守門
   （確定性、安全、體積、循環接縫、flat 規則），pixi_check.mjs 用真的 PixiJS 比對形狀。
   用途：素材缺圖補位、Spine 魚替代、新遊戲原創 UI／符號美術、執行期補位。
   使用此 skill 當提及：SVG 動畫、向量動畫、SVG 魚、缺圖補位、素材補位、程式產生美術、生物動畫、魚種動畫、游動動畫、被捕動畫、
-  原創向量圖、SVG 產生器、Spine 魚替代、骨架魚替代、spritesheet 補位、gamekit、slot 美術、slot 符號、魚機 UI、
+  原創向量圖、SVG 產生器、連續圖轉 SVG、Spine 魚替代、骨架魚替代、spritesheet 補位、gamekit、slot 美術、slot 符號、魚機 UI、
   BIG WIN 橫幅、描邊字、向量字形、符號底板、JP 牌、PixiJS Graphics SVG、flat SVG、遊戲背景、關鍵字產背景、參考圖取色、色票、
   SVG 殭屍、人形角色、倒地動畫。
   不適用於：像素點陣風格（→ ark-pixel-animation）、slot 驗證台的靜態佔位圖（→ ark-game-proto）、
@@ -19,8 +20,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.2.0"
-  updated: 2026-11-24
+  version: "1.3.0"
+  updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }
     - { format: png, audience: human }
@@ -31,6 +32,7 @@ metadata:
 
 > 規格／設計／計畫：kiro-cli `docs/specs/ark-svg-animation-spec.md`、`docs/designs/ark-svg-animation-design.md`、`docs/plans/ark-svg-animation-plan.md`。
 > gamekit 升級計畫：kiro-cli `docs/plans/ark-svg-animation-gamekit-plan.md`（M5～M8 全部 ✅；1.0.0 起 active，造型改變照 semver 升 minor）。
+> **手上有連續圖要轉向量動畫：`references/trace.md`**（圖檔軌，1.3.0）。
 > 使用方怎麼接：`references/consumer-contract.md`；體型與參數：`references/archetypes.md`；新增物種：`references/species-registry.md`；**gamekit：`references/gamekit.md`**；**背景：`references/scene.md`**。
 
 ## 體型（14 種）
@@ -57,7 +59,7 @@ humanoid 只登錄 `params.ref`（伺服器 type），**外觀不寫進技能**�
 
 ## 規範
 
-1. **只產原創向量圖**：不讀任何外部圖片、不臨摹公司素材（傳 `image`／`href`／`src` 參數直接拒絕）
+1. **產生器只產原創向量圖**：`creature`／`asset` 不讀任何外部圖片、不臨摹公司素材（傳 `image`／`href`／`src` 參數直接拒絕）。唯一讀圖描形的入口是圖檔軌 `trace.mjs`：只處理使用者自己擁有的圖，輸出 `meta.source: 'trace'`，不進物種登錄表；來源是既有遊戲、動畫、品牌的角色時不處理
 2. **確定性**：同參數＋同版號 → 逐位元組相同；動畫只用相位函式（t＝i/n），不用 `Math.random`／時間／字型
 3. **安全**：輸出只有圖元（`path`／`polygon`／`ellipse`／`circle`／`polyline`／`g`）與 `<defs>` 內的漸層、裁切；沒有 script、事件屬性、外部參照、文字
 4. **id 不衝突**：漸層／裁切 id＝物種種子＋外觀雜湊（變體、尺寸、朝向、配色、參數）＋狀態格號；同頁內嵌多張圖時同 id 必為同定義（`verify_svg` 驗）
@@ -96,6 +98,8 @@ node $S/verify_svg.mjs [--expect names.txt] [--strict] [--json] [--looks zombieg
 node $S/svg_anim.mjs frames ZOMBIE_250 --state dead --looks data/web-game/fish-multi-pixel/art/zombiegen.js   # 人形單種
 node $S/gamekit.mjs --config kit.json --out art/ [--only a,b] [--list] [--profile flat]   # 產生器：<別名>.svg＋動畫格＋kit-manifest.json
 node $S/gamekit.mjs list                                               # gamekit 的 kind 與 theme
+node $S/trace.mjs --image storyboard.png --out out/ --name cat [--sheet]   # 圖檔軌：連續圖 → 逐格 SVG＋anim.svg＋spritesheet（見 references/trace.md）
+node $S/trace.mjs --check out/                                         # 圖檔軌守門：安全、結構、viewBox 一致、非空白、體積
 node $S/palette.mjs --image ref.jpg [--json]                           # 參考圖 → 色票（只取色，給 scene 的 palette）
 node $S/gamekit.mjs preview --out kit.html [--profile texture|flat]    # 全部 kind × 4 theme
 ARK_SVGA_PIXI=node_modules/pixi.js/dist/pixi.min.js node $S/pixi_check.mjs   # flat 輸出：PixiJS 與瀏覽器形狀比對
@@ -135,6 +139,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.3.0 | 2026-12-04 | 圖檔軌 `trace.mjs`（零相依核心 `traceStoryboard`，瀏覽器與 node 共用）：連續圖 → 向量逐格動畫。格數自動偵測（純色底看留白、場景底看分隔線）、`key` 去背或保留場景、挑色保留小面積醒目色、每色描自己的區域並向後畫的顏色墊 2 px（不露縫）、`--erase` 抹格號、`--order` 重排、`--sheet` 出 PixiJS spritesheet、`--check` 守門；規範 1 改為「產生器不讀圖，trace 是唯一讀圖入口」；`sheet.mjs` 匯出 `render`；生物與 gamekit 輸出逐位元組不變（11-19 原為 1.1.0 patch，遺失後 12-04 依交付包補回、順延 1.3.0；`VERSION` 仍為 1.0.0，trace 另有 `TRACE_VERSION`）；測試 68 項 |
 | 1.2.0 | 2026-12-04 | `icon` 加 5 種工具圖示 `lens`／`doc`／`dice`／`chart`／`gamepad`（後台選單站別圖示，aidev GameStudio／Game360 回貢）；`ICON_ADDED` 標版號、1.0.0 快照排除新圖示（舊 12 種逐位元組不變）；新圖示另鎖 `snapshot-1.2.0-icons.json`；測試 +4 |
 | 1.1.0 | 2026-11-24 | 🧟 `humanoid` 側面人形（walk／`crawl`／`boss` 三型態）＋ **dead** 狀態（2 格：往後仰、倒地）、`figure.mjs` 組格；殭屍魚機 25 種＋屍王三段登錄（只登 `ref`，外觀由使用方外觀表帶入，`looks.mjs` 轉接像素色盤表）；`draw.mjs` 加 `slimSvg`（屬性提到根、座標取整、筆寬量化）、path `A` 指令；修預覽 4 處（屍王倒地只留 2 件殘骸、連環電鑽第二支鑽移到下方、爬行屍倒地改前傾＋仰躺、小孩條紋改 3 條寬紋）；一般殭屍 ≤ 4 KB（最大 3.96 KB）、屍王 ≤ 8 KB（最大 6.55 KB）；humanoid 不提供 flat（走載入時轉貼圖）；verify 加 dead／flat 拒絕／`--looks`；舊物種與 gamekit 快照逐位元組不變；測試 77 項 |
 | 1.0.0 | 2026-11-17 | 🎉 轉 active 進列車（aidev 複驗通過）：撲克字同色系底板自動改金字＋`color` 錯誤訊息、金幣噴發改四周放射且全程在框內、彩池跑馬燈改上下兩列（級別字放大、`labelSize`、預設 600×170）；測試 62 項 |
