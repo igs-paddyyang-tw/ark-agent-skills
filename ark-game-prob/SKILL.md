@@ -14,8 +14,8 @@ metadata:
   category: document
   form: executor
   domain: game
-  version: "1.7.2"
-  updated: 2026-10-29
+  version: "1.8.0"
+  updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }
     - { format: md, audience: both }
@@ -115,6 +115,7 @@ data/prob/<slug>/
 ├── prob-data.json        xlsx 模式中繼層（參數區塊 / 辨識結果 known / 快測報表 report / 輪帶 strips / 原始 log）
 ├── prob-spec.md          Content 軌：frontmatter（kind: prob-spec, mode, verdict, pending_params, sources）+ 六段 + 邊界聲明
 ├── prob-spec.meta.json   sources{path, sha256_16} / derived[{value, from}]（PS-NUM 允許集）/ md_sha256_16
+                         sources.path 寫法（1.8）：repo 內相對路徑，或 `ref:<id>`（指 <遊戲>/ref/manifest.json 的來源；原檔根目錄用 ARK_REF_ROOTS 指定）——不寫死別台機器的絕對路徑
 ├── prob-spec.html        View 軌（頁首 <!-- content-src: prob-spec.md sha256:… -->）
 ├── prob-spec.xlsx        （qt 模式選配）公版表，隱藏分頁 _meta 戳記
 ├── config-diff.md/.json  （有 --config 時）規格 ⇄ 設定檔對照
@@ -129,6 +130,7 @@ data/prob/<slug>/
 | PS-NUM | 人工區外每個數字 ∈ 來源檔（JSON 走結構化值；xlsx 等二進位只驗 sha）∪ meta.derived；sha / id 類不算數字 | error |
 | PS-PROV | §4 有值必有來源；標待決議卻帶來源 | error / warn |
 | PS-STALE | 來源 sha 變了未重產；html 戳記 ≠ md sha；xlsx `_meta` 戳記不符 | error |
+| PS-REF | 來源寫 `ref:<id>`（⓪ ref 層清冊）但本機沒有原檔（`ARK_REF_ROOTS` 或清冊 `source_roots` 都找不到）——清冊 sha 與戳記相符才放行；查無 id／sha 不符歸 PS-STALE | warn |
 | PS-HUMAN | 人工區含數字（不受保護，請標來源）| warn |
 | PS-INJECT | 指令覆寫句型 / 零寬字元 | error |
 | ps_diff | map 任一規則 mismatch | exit 3（`--warn-only` 僅報告）|

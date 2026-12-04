@@ -6,6 +6,7 @@
   PS-NUM       全文每個數字（人工區除外）必須能回溯：來源檔全文（meta.sources）∪ 派生值（meta.derived，含公式來源）
   PS-PROV      §4 參數表每個非「待決議」的值都要有來源（provenance）；來源為 — / UNKNOWN → error
   PS-STALE     meta.sources 的 sha 與現況不一致 → error（來源更新後未重產）；html / xlsx(_meta) 戳記 ≠ md sha → error
+  PS-REF       來源寫 ref:<id>（⓪ ref 層清冊）但本機沒有原檔 → warning（清冊 sha 與戳記相符才放行；不符或查無 id → PS-STALE error）
   PS-HTML-EMPTY html 疑似空殼：去標籤純文字命中六段標題 < 4 → error；< 6 → warn（過戳記 ≠ 內容完整）
   PS-HUMAN     人工區含數字 → warn（未受 PS-NUM 保護，請自行標來源）
   PS-INJECT    指令覆寫句型 / 零寬字元 → error
@@ -42,6 +43,44 @@ HEX_RE = re.compile(r"(?<![0-9a-zA-Z])[0-9a-f]{12,64}(?![0-9a-zA-Z])")
 def numbers_in(text: str) -> set[str]:
     text = HEX_RE.sub(" ", text)  # sha / id 不是數字
     return {norm(m.group(0)) for m in NUM_RE.finditer(text)}
+
+
+REF_PREFIX = "ref:"
+
+
+def ref_roots(man: dict) -> list[pathlib.Path]:
+    """原檔所在的根目錄：環境變數 ARK_REF_ROOTS（os.pathsep 分隔，優先）＋ 清冊 source_roots。"""
+    roots = [pathlib.Path(x).expanduser() for x in os.environ.get("ARK_REF_ROOTS", "").split(os.pathsep) if x.strip()]
+    sr = man.get("source_roots")
+    if isinstance(sr, dict):
+        roots += [pathlib.Path(str(v)).expanduser() for v in sr.values()]
+    return roots
+
+
+def locate_ref(d: pathlib.Path, ref: str, stamp: str | None) -> tuple[pathlib.Path | None, str]:
+    """解 ref:<id>：查 <遊戲>/ref/manifest.json 的 sources[id]，在根目錄找原檔。
+    回傳 (路徑, "")；找不到時 (None, 訊息)，訊息以 ! 開頭＝error（清冊沒有／sha 對不上），否則＝warning（本機沒有原檔，以清冊 sha 為準）。"""
+    sid = ref[len(REF_PREFIX):].strip()
+    man_p = next((b / "ref" / "manifest.json" for b in (d, d.parent) if (b / "ref" / "manifest.json").is_file()), None)
+    if man_p is None:
+        return None, f"!{ref}：找不到 ref/manifest.json"
+    try:
+        man = json.loads(man_p.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return None, f"!{ref}：ref/manifest.json 無法解析（{e}）"
+    ent = next((x for x in man.get("sources") or [] if x.get("id") == sid), None)
+    if ent is None:
+        return None, f"!{ref}：ref/manifest.json 沒有這個 id"
+    msha = str(ent.get("sha256") or "")
+    if stamp and msha and not msha.startswith(stamp):
+        return None, f"!{ref}：清冊 sha256 與 meta 戳記不符（來源已換版，請重產 prob-spec）"
+    for r in ref_roots(man):
+        sp = r / str(ent.get("path") or "")
+        if ent.get("path") and sp.is_file():
+            return sp, ""
+    if not msha:
+        return None, f"!{ref}：本機找不到原檔，清冊也沒有 sha256 可對"
+    return None, f"{ref}：本機找不到原檔（設 ARK_REF_ROOTS 或清冊 source_roots），以 ref 清冊 sha 為準"
 
 
 BINARY_SUFFIXES = {".xlsx", ".xlsm", ".xls", ".zip", ".bin", ".png", ".jpg", ".exe"}
@@ -117,7 +156,13 @@ def lint(d: pathlib.Path) -> dict:
         return q
 
     for k, s in (meta.get("sources") or {}).items():
-        p = locate(s["path"])
+        if str(s.get("path") or "").startswith(REF_PREFIX):  # 1.8：ref:<id> → ⓪ ref 層清冊（不寫死別台機器的路徑）
+            p, why = locate_ref(d, s["path"], s.get("sha256_16"))
+            if p is None:
+                add("PS-STALE" if why.startswith("!") else "PS-REF", k, why.lstrip("!"), "error" if why.startswith("!") else "warning")
+                continue
+        else:
+            p = locate(s["path"])
         if not p.exists():
             add("PS-STALE", k, f"來源不存在：{p}")
             continue

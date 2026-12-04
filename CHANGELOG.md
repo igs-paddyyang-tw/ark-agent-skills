@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-04 (ark-game-prob 1.8.0 —— 機率規格書來源可寫 `ref:<id>`)
+
+> aidev 回貢（GameStudio 製程閉環 G8：106 款還原件的來源寫死在另一台機器的 `/home/claude/...`，換機器 ps_lint 一律 PS-STALE「來源不存在」，PS-NUM 跟著失去允許集）。
+
+- ark-game-prob 1.8.0：`ps_lint` 的 `meta.sources[].path` 多認 `ref:<id>` —— 查 `<遊戲>/ref/manifest.json` 的 `sources[id]`，在 `ARK_REF_ROOTS`（os.pathsep 分隔，優先）或清冊 `source_roots` 找原檔，找到照舊驗 sha；本機沒有原檔時新規則 **PS-REF warning**（清冊 sha256 與戳記相符才放行），查無 id／清冊 sha 與戳記不符仍是 PS-STALE error。相對路徑照舊（cwd 與 prob 目錄的上層）
+- 測試：新增 `tests/test_ps_lint_ref.py` 5 項；**反證**：拿掉清冊 sha 比對 → sha 不符那項失敗
+- 影響：只放寬「原檔在別台」的情境，既有絕對路徑／相對路徑判定不變；消費端 `skills_sync.py update --apply`
+
+---
+
 ## 2026-12-04 (ark-svg-animation 1.3.0 圖檔軌 trace ＋ ark-pixel-animation 1.2.0 圖檔軌)
 
 > aidev 回貢（11-20 PADDY 平台 0.3.0 交付包 `upstream-patches/0001`、`0002`，當時未推上游；12-04 從交付包補回）。svg 原標 1.1.0，因 1.1.0（humanoid）、1.2.0（工具圖示）已用掉而順延 1.3.0。
