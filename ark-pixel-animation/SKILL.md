@@ -5,8 +5,10 @@ description: |
   角色待機／集氣／施法／收招等循環動作；先分鏡、再 2 秒測試版、以 verify_pixel.py 逐秒取樣驗收（色盤外顏色、決定性、靜止、平滑放大、FPS）。
   1.1 起另有 sprite sheet 模式：名字 → 原創 Q 版角色 112×96 sheet（3 方向 × 7 格，pixel-agents 相容）＋ manifest，verify_sheet.py 驗收。
   1.2 起另有圖檔軌：使用者自有的角色連續圖（分鏡圖、sprite sheet 圖檔）→ 自動切格、去背或保留場景、統一色盤 → sprite sheet（PixiJS JSON）＋逐像素相同的向量動畫 SVG＋單檔預覽。
+  1.3 起附 slot 像素美術規範（references/slot-art-guide.md）：手機不糊（裝置像素比渲染）、符號分級（高分框牌／低分縮小／WILD、SCATTER 最醒目）、HUD 像素字、驗收清單。
   使用此 skill 當提及：像素動畫、pixel art 動畫、點陣動畫、8-bit／16-bit 風、復古遊戲角色動作、sprite 循環動畫、像素角色、點陣角色待機動畫、
-  sprite sheet、角色圖集、Q 版像素角色、辦公室角色、agent 頭像像素圖、分鏡圖轉像素動畫、連續圖轉 sprite sheet、圖檔像素化。
+  sprite sheet、角色圖集、Q 版像素角色、辦公室角色、agent 頭像像素圖、分鏡圖轉像素動畫、連續圖轉 sprite sheet、圖檔像素化、
+  slot 像素美術規範、像素 slot 符號、符號分級、畫面糊、像素 HUD、像素字。
   不適用於：一般網頁 UI 動效與前端介面（→ ark-frontend-design）、slot 機率雛型與演出（→ ark-game-proto）、
   正式遊戲 Client 與素材打包（→ ark-web-game）、數據圖表與儀錶板（→ ark-html-dashboard）。
 metadata:
@@ -16,8 +18,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.2.0"
-  updated: 2026-11-19
+  version: "1.3.0"
+  updated: 2026-12-04
   outputs:
     - { format: html, audience: human }
     - { format: png, audience: human }
@@ -43,6 +45,7 @@ metadata:
 | `scripts/sheet_export.py` | 圖檔軌的輸出器（sprite sheet、向量 SVG、預覽頁、接觸表） |
 | `references/motion-guide.md` | 動作設計守則、分鏡表格式 |
 | `references/prompt-template.md` | 給使用者的提詞範本 |
+| `references/slot-art-guide.md` | **老虎機像素美術規範**（1.3）：清晰度、符號分級、HUD、驗收清單 |
 
 ## 鐵律（每支動畫都必須遵守）
 
@@ -164,6 +167,13 @@ python3 scripts/verify_pixel.py out/preview.html --out out/shots --step 0.125   
 | 接縫警告 | 最後一格接不回第一格：`--order` 做來回播放 |
 
 **照實告訴使用者**：sheet、SVG、預覽三者逐像素相同；但像素化結果與原圖不同，這是刻意的風格轉換。要「原圖完全不變」就不適用。
+
+## 用在老虎機（1.3）
+
+做像素風老虎機的符號、HUD 或盤面時，先讀 `references/slot-art-guide.md`。三條最常踩的：
+1. **畫面糊先查渲染**：畫布要照裝置像素比渲染（PixiJS `resolution`＋`autoDensity`），只設最近鄰不夠
+2. **一眼分高低分**：高分加分級框牌（金 → 銀 → 銅）、低分 A～9 不加底牌且縮小、WILD／SCATTER 最亮且形狀最不同
+3. **在實際格子大小驗**：剪影圖＋遊戲內 2、3 倍解析度截圖，用 Read 親自看
 
 ## `window.__pixel` 契約
 

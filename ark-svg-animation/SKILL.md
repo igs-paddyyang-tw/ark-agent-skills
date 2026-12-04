@@ -4,13 +4,13 @@ description: |
   原創遊戲向量美術產生器（executor，零相依 ESM，瀏覽器與 node 共用）：① 生物逐格動畫 —— 依「體型＋物種名」產生游動、被捕動畫
   （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件（1.2.0 加 5 種工具圖示：放大鏡／文件／骰子／圖表／手把）、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
   主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）；
-  ③ trace（1.3.0）—— 使用者自有的連續圖 → 向量逐格動畫。同參數逐位元組相同；verify_svg.mjs 守門
+  ③ trace（1.3.0）—— 使用者自有的連續圖 → 向量逐格動畫；④ slot 美術規範（1.4.0，references/slot-art-guide.md）—— 符號分級對應 gamekit、手機不糊、HUD、驗收清單。同參數逐位元組相同；verify_svg.mjs 守門
   （確定性、安全、體積、循環接縫、flat 規則），pixi_check.mjs 用真的 PixiJS 比對形狀。
   用途：素材缺圖補位、Spine 魚替代、新遊戲原創 UI／符號美術、執行期補位。
   使用此 skill 當提及：SVG 動畫、向量動畫、SVG 魚、缺圖補位、素材補位、程式產生美術、生物動畫、魚種動畫、游動動畫、被捕動畫、
   原創向量圖、SVG 產生器、連續圖轉 SVG、Spine 魚替代、骨架魚替代、spritesheet 補位、gamekit、slot 美術、slot 符號、魚機 UI、
   BIG WIN 橫幅、描邊字、向量字形、符號底板、JP 牌、PixiJS Graphics SVG、flat SVG、遊戲背景、關鍵字產背景、參考圖取色、色票、
-  SVG 殭屍、人形角色、倒地動畫。
+  SVG 殭屍、人形角色、倒地動畫、slot 美術規範、符號分級、高分低分符號、畫面糊。
   不適用於：像素點陣風格（→ ark-pixel-animation）、slot 驗證台的靜態佔位圖（→ ark-game-proto）、
   正式 Client 骨架與素材打包（→ ark-web-game）、一般網頁 UI 動效（→ ark-frontend-design）。
 metadata:
@@ -20,7 +20,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.3.0"
+  version: "1.4.0"
   updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }
@@ -33,6 +33,7 @@ metadata:
 > 規格／設計／計畫：kiro-cli `docs/specs/ark-svg-animation-spec.md`、`docs/designs/ark-svg-animation-design.md`、`docs/plans/ark-svg-animation-plan.md`。
 > gamekit 升級計畫：kiro-cli `docs/plans/ark-svg-animation-gamekit-plan.md`（M5～M8 全部 ✅；1.0.0 起 active，造型改變照 semver 升 minor）。
 > **手上有連續圖要轉向量動畫：`references/trace.md`**（圖檔軌，1.3.0）。
+> **做老虎機盤面與 HUD：`references/slot-art-guide.md`**（美術規範，1.4.0：符號分級 → `frame`／`royal`／`badge`、手機不糊、驗收清單）。
 > 使用方怎麼接：`references/consumer-contract.md`；體型與參數：`references/archetypes.md`；新增物種：`references/species-registry.md`；**gamekit：`references/gamekit.md`**；**背景：`references/scene.md`**。
 
 ## 體型（14 種）
@@ -139,6 +140,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.4.0 | 2026-12-04 | 新 `references/slot-art-guide.md` 老虎機向量美術規範：符號分級（高分 `frame` 金／銀／銅框、低分 `royal` 不加底板、WILD／SCATTER `badge` 形狀區隔）、PixiJS 手機不糊（`resolution`＋`autoDensity`、轉貼圖用顯示尺寸 × resolution）、HUD 版面、驗收清單（2／3 倍解析度截圖、剪影圖）；來源 slot-bot 宙斯試做＋業界文章；程式與輸出不變 |
 | 1.3.0 | 2026-12-04 | 圖檔軌 `trace.mjs`（零相依核心 `traceStoryboard`，瀏覽器與 node 共用）：連續圖 → 向量逐格動畫。格數自動偵測（純色底看留白、場景底看分隔線）、`key` 去背或保留場景、挑色保留小面積醒目色、每色描自己的區域並向後畫的顏色墊 2 px（不露縫）、`--erase` 抹格號、`--order` 重排、`--sheet` 出 PixiJS spritesheet、`--check` 守門；規範 1 改為「產生器不讀圖，trace 是唯一讀圖入口」；`sheet.mjs` 匯出 `render`；生物與 gamekit 輸出逐位元組不變（11-19 原為 1.1.0 patch，遺失後 12-04 依交付包補回、順延 1.3.0；`VERSION` 仍為 1.0.0，trace 另有 `TRACE_VERSION`）；測試 68 項 |
 | 1.2.0 | 2026-12-04 | `icon` 加 5 種工具圖示 `lens`／`doc`／`dice`／`chart`／`gamepad`（後台選單站別圖示，aidev GameStudio／Game360 回貢）；`ICON_ADDED` 標版號、1.0.0 快照排除新圖示（舊 12 種逐位元組不變）；新圖示另鎖 `snapshot-1.2.0-icons.json`；測試 +4 |
 | 1.1.0 | 2026-11-24 | 🧟 `humanoid` 側面人形（walk／`crawl`／`boss` 三型態）＋ **dead** 狀態（2 格：往後仰、倒地）、`figure.mjs` 組格；殭屍魚機 25 種＋屍王三段登錄（只登 `ref`，外觀由使用方外觀表帶入，`looks.mjs` 轉接像素色盤表）；`draw.mjs` 加 `slimSvg`（屬性提到根、座標取整、筆寬量化）、path `A` 指令；修預覽 4 處（屍王倒地只留 2 件殘骸、連環電鑽第二支鑽移到下方、爬行屍倒地改前傾＋仰躺、小孩條紋改 3 條寬紋）；一般殭屍 ≤ 4 KB（最大 3.96 KB）、屍王 ≤ 8 KB（最大 6.55 KB）；humanoid 不提供 flat（走載入時轉貼圖）；verify 加 dead／flat 拒絕／`--looks`；舊物種與 gamekit 快照逐位元組不變；測試 77 項 |

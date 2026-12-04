@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-04 (ark-pixel-animation 1.3.0、ark-svg-animation 1.4.0 —— 老虎機美術規範)
+
+> slot-bot 回貢（Paddy TG 12-04「更新 svg 和 pixel skill 開發老虎機美術規範」）：宙斯試做 HUD v2（參考魚機 HUD v3）與符號 v2，方向經 Paddy 確認；
+> 業界做法以網路整理（業界文章與工作室經驗，**沒有正式標準**）。只加文件，兩個 skill 的程式與輸出逐位元組不變。
+
+- 兩邊各新 `references/slot-art-guide.md`：
+  - 清晰度：畫面糊先查渲染 —— 畫布要照裝置像素比渲染（PixiJS `resolution`＋`autoDensity`），只設最近鄰不夠
+  - 符號分級：高分分級框牌（金 → 銀 → 銅）、低分 A～9 不加底牌且縮小、深底配亮字、WILD／SCATTER 最亮且形狀最不同；svg 版對應 gamekit `frame`／`royal`／`badge`
+  - HUD：DOM 疊層＋SVG 像素字／向量字形、版面（餘額／SPIN／押注 −＋／AUTO／快速／WIN）
+  - 驗收清單：2／3 倍解析度截圖、剪影圖、一覽圖、實際格子大小
+- SKILL.md：description 補規範一句與觸發詞（老虎機美術規範、符號分級、畫面糊…）；pixel 加「用在老虎機」小節；svg 版本表加 1.4.0
+- 實例：slot-bot `pixi-client/games/classic-line`（`hudV2`、宙斯 `zs_` 符號）、結案報告 `docs/reports/review/2026-12-04-w1-rest15-closeout-and-ui-v2.md`
+
 ## 2026-12-04 (ark-game-prob 1.9.0 —— ps_diff 可直接讀分頁儲存格 `sheet[]`)
 
 > aidev 回貢（SG-005b）：拳王 MG_Setting／FG_Setting 是自由排版，ps_extract 讀不到，規格 ⇄ 設定檔只能人工「已裁定」7 條。
