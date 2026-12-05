@@ -213,10 +213,64 @@ const ICONS = {
     { k: 'circle', cx: 154, cy: 134, r: 11, fill: metal(th, 'gold'), stroke: th.ink, sw: 3 },
     highlight(96, 98, 40, 10, 0.4),
   ],
+  // ── 1.5.0：年節題材圖示（捕魚拉霸「福星」類高分符號；aidev 回貢）。只增不改：舊圖示逐位元組不變 ──
+  yuanbao: (th) => [
+    { k: 'ellipse', cx: 128, cy: 196, rx: 96, ry: 14, fill: th.ink, op: 0.25 },
+    { k: 'path', d: [['M', 30, 112], ['C', 40, 176, 80, 196, 128, 196], ['C', 176, 196, 216, 176, 226, 112], ['C', 196, 136, 168, 142, 128, 142], ['C', 88, 142, 60, 136, 30, 112], ['Z']], fill: gold(th), stroke: th.ink, sw: 6, join: 'round' },
+    { k: 'ellipse', cx: 128, cy: 116, rx: 54, ry: 44, fill: { rg: th.metal.gold, cx: 0.4, cy: 0.35, r: 0.7 }, stroke: th.ink, sw: 6 },
+    { k: 'path', d: [['M', 30, 112], ['C', 60, 96, 74, 120, 86, 136]], fill: 'none', stroke: th.ink, sw: 5 },
+    { k: 'path', d: [['M', 226, 112], ['C', 196, 96, 182, 120, 170, 136]], fill: 'none', stroke: th.ink, sw: 5 },
+    highlight(108, 88, 18, 22, 0.55),
+    sparkle(196, 64, 14, WHITE, 0.9),
+  ],
+  lantern: (th) => {
+    const red = shade('#e3262f');
+    return [
+      { k: 'path', d: [['M', 128, 14], ['L', 128, 44]], fill: 'none', stroke: th.ink, sw: 6 },
+      { k: 'path', d: rr(92, 40, 72, 22, 6), fill: gold(th), stroke: th.ink, sw: 5 },
+      { k: 'ellipse', cx: 128, cy: 128, rx: 92, ry: 72, fill: tri(red), stroke: th.ink, sw: 7 },
+      ...[-56, -20, 20, 56].map((dx) => ({ k: 'path', d: [['M', 128 + dx * 0.5, 58], ['Q', 128 + dx * 1.6, 128, 128 + dx * 0.5, 198]], fill: 'none', stroke: red.dark, sw: 4 })),
+      { k: 'path', d: rr(92, 194, 72, 22, 6), fill: gold(th), stroke: th.ink, sw: 5 },
+      ...[108, 128, 148].map((x) => ({ k: 'path', d: [['M', x, 216], ['L', x, 244]], fill: 'none', stroke: th.metal.gold[1][1], sw: 6 })),
+      highlight(84, 92, 22, 34, 0.4),
+    ];
+  },
+  firecracker: (th) => {
+    const red = shade('#e3262f');
+    const stick = (x, y, rot) => ({ k: 'g', rot, ox: x, oy: y, children: [
+      { k: 'path', d: rr(x - 22, y - 62, 44, 124, 10), fill: tri(red), stroke: th.ink, sw: 6 },
+      { k: 'path', d: rr(x - 22, y - 62, 44, 16, 6), fill: gold(th), stroke: th.ink, sw: 4 },
+      { k: 'path', d: rr(x - 22, y + 46, 44, 16, 6), fill: gold(th), stroke: th.ink, sw: 4 },
+      { k: 'path', d: [['M', x, y - 62], ['Q', x + 12, y - 84, x + 2, y - 98]], fill: 'none', stroke: th.ink, sw: 5 },
+    ] });
+    return [
+      stick(92, 150, -14), stick(164, 150, 14), stick(128, 136, 0),
+      { k: 'polygon', pts: starPts(130, 34, 22, 0.42), fill: tri(th.accent), stroke: th.ink, sw: 3 },
+      sparkle(176, 40, 12, WHITE, 0.9),
+    ];
+  },
+  cash: (th) => [
+    { k: 'circle', cx: 128, cy: 128, r: 100, fill: metal(th, 'bronze'), stroke: th.ink, sw: 7 },
+    { k: 'circle', cx: 128, cy: 128, r: 80, fill: 'none', stroke: th.metal.bronze[2][1], sw: 5 },
+    { k: 'path', d: rr(102, 102, 52, 52, 4), fill: th.ink, op: 0.85 },
+    { k: 'path', d: rr(102, 102, 52, 52, 4), fill: 'none', stroke: th.metal.bronze[0][1], sw: 4 },
+    ...[[128, 66], [128, 190], [66, 128], [190, 128]].map(([cx, cy]) => ({ k: 'circle', cx, cy, r: 9, fill: th.metal.bronze[0][1], stroke: th.ink, sw: 2 })),
+    highlight(84, 72, 30, 12, 0.45),
+  ],
+  orange: (th) => {
+    const o = shade('#ff9a1f'), g = shade('#2fae57');
+    return [
+      { k: 'circle', cx: 128, cy: 140, r: 90, fill: { rg: [[0, o.light, 1], [0.6, o.main, 1], [1, o.dark, 1]], cx: 0.38, cy: 0.35, r: 0.75 }, stroke: th.ink, sw: 7 },
+      { k: 'path', d: [['M', 128, 52], ['C', 160, 20, 206, 30, 214, 52], ['C', 182, 70, 150, 66, 128, 52], ['Z']], fill: tri(g), stroke: th.ink, sw: 5, join: 'round' },
+      { k: 'path', d: [['M', 128, 56], ['L', 126, 40]], fill: 'none', stroke: th.ink, sw: 7 },
+      ...[[100, 120], [150, 150], [118, 178], [160, 112]].map(([cx, cy]) => ({ k: 'circle', cx, cy, r: 3.5, fill: o.dark, op: 0.6 })),
+      highlight(90, 98, 26, 18, 0.5),
+    ];
+  },
 };
 export const ICON_NAMES = Object.keys(ICONS);
 // 圖示加入的版本（快照測試只算 1.0.0 既有的圖示，新圖示另有逐位元組快照）
-export const ICON_ADDED = { lens: '1.2.0', doc: '1.2.0', dice: '1.2.0', chart: '1.2.0', gamepad: '1.2.0' };
+export const ICON_ADDED = { lens: '1.2.0', doc: '1.2.0', dice: '1.2.0', chart: '1.2.0', gamepad: '1.2.0', yuanbao: '1.5.0', lantern: '1.5.0', firecracker: '1.5.0', cash: '1.5.0', orange: '1.5.0' };
 
 const icon = {
   category: 'symbol',

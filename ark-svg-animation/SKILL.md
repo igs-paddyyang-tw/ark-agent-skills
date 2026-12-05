@@ -20,7 +20,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.4.0"
+  version: "1.5.0"
   updated: 2026-12-04
   outputs:
     - { format: data, audience: ai }
@@ -140,6 +140,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.5.0 | 2026-12-06 | `icon` 加 5 種年節題材圖示 `yuanbao`（元寶）／`lantern`（燈籠）／`firecracker`（爆竹）／`cash`（銅錢）／`orange`（橘子）（aidev 捕魚福星高分符號回貢，原本以金條／寶箱／鈴代替）；`ICON_ADDED` 標 1.5.0、舊 17 種逐位元組不變；新圖示鎖 `snapshot-1.5.0-icons.json`；測試 +4（88 項） |
 | 1.4.0 | 2026-12-04 | 新 `references/slot-art-guide.md` 老虎機向量美術規範：符號分級（高分 `frame` 金／銀／銅框、低分 `royal` 不加底板、WILD／SCATTER `badge` 形狀區隔）、PixiJS 手機不糊（`resolution`＋`autoDensity`、轉貼圖用顯示尺寸 × resolution）、HUD 版面、驗收清單（2／3 倍解析度截圖、剪影圖）；來源 slot-bot 宙斯試做＋業界文章；程式與輸出不變 |
 | 1.3.0 | 2026-12-04 | 圖檔軌 `trace.mjs`（零相依核心 `traceStoryboard`，瀏覽器與 node 共用）：連續圖 → 向量逐格動畫。格數自動偵測（純色底看留白、場景底看分隔線）、`key` 去背或保留場景、挑色保留小面積醒目色、每色描自己的區域並向後畫的顏色墊 2 px（不露縫）、`--erase` 抹格號、`--order` 重排、`--sheet` 出 PixiJS spritesheet、`--check` 守門；規範 1 改為「產生器不讀圖，trace 是唯一讀圖入口」；`sheet.mjs` 匯出 `render`；生物與 gamekit 輸出逐位元組不變（11-19 原為 1.1.0 patch，遺失後 12-04 依交付包補回、順延 1.3.0；`VERSION` 仍為 1.0.0，trace 另有 `TRACE_VERSION`）；測試 68 項 |
 | 1.2.0 | 2026-12-04 | `icon` 加 5 種工具圖示 `lens`／`doc`／`dice`／`chart`／`gamepad`（後台選單站別圖示，aidev GameStudio／Game360 回貢）；`ICON_ADDED` 標版號、1.0.0 快照排除新圖示（舊 12 種逐位元組不變）；新圖示另鎖 `snapshot-1.2.0-icons.json`；測試 +4 |

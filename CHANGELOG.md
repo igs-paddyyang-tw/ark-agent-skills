@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-06 (ark-svg-animation 1.5.0 —— 年節題材圖示)
+
+> aidev 回貢（捕魚福星缺口報告 G-6）：福星高照4 的高分符號原本只能用金條／寶箱／鈴代替元寶、燈籠、爆竹、銅錢、橘子。
+
+- `icon` 新 5 種：`yuanbao`／`lantern`／`firecracker`／`cash`／`orange`（texture／flat 皆可、可放 `plate` 底板）；舊 17 種圖示逐位元組不變
+- 測試 `gamekit_m12.test.mjs`（登錄、verifyKit、彼此不同、逐位元組快照 `snapshot-1.5.0-icons.json`）；全套 88 項綠
+
 ## 2026-12-04 (ark-pixel-animation 1.3.0、ark-svg-animation 1.4.0 —— 老虎機美術規範)
 
 > slot-bot 回貢（Paddy TG 12-04「更新 svg 和 pixel skill 開發老虎機美術規範」）：宙斯試做 HUD v2（參考魚機 HUD v3）與符號 v2，方向經 Paddy 確認；
