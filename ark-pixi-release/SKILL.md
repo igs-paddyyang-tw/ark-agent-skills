@@ -26,7 +26,7 @@ metadata:
   render: none
   depends_on: []
   author: paddyyang
-  version: "0.1.0"
+  version: "0.1.1"
   updated: 2026-12-09
 ---
 
@@ -82,7 +82,7 @@ python3 $S/check_versions.py --config ...      # 也可單獨跑：check_depende
 | 5 | 簽章問題 |
 | 6 | 上架條件不完整 |
 | 7 | release-config 本身錯誤 |
-| 8 | UNVERIFIED：啟用的平台有項目無法判斷（例：在 Linux 跑 iOS 段）——**不是通過**（規格 Q-7，待拍板） |
+| 8 | UNVERIFIED：啟用的平台有項目無法判斷（例：在 Linux 跑 iOS 段）——**不是通過**（Paddy 12-09 定案） |
 
 多類同時失敗取優先序：設定 7 > 版本 2 > 簽章 5 > 其他。**任何啟用平台失敗 → Overall NOT READY**；停用的平台標 DISABLED、不計入。
 
@@ -101,4 +101,5 @@ python3 $S/check_versions.py --config ...      # 也可單獨跑：check_depende
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 0.1.1 | 2026-12-09 | 退出碼 8（UNVERIFIED）由 Paddy 定案；文件與註解同步 |
 | 0.1.0 | 2026-12-09 | V1 Compatibility Gate：6 支檢查＋preflight、統一退出碼、JSON＋MD 報告、pnpm lockfile 解析；40 項測試（14 條規則各有壞樣本反證）；首個實跑對象 aidev 單人全城屍控 |

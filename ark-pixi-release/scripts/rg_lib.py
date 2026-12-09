@@ -18,7 +18,7 @@ MATRIX_PATH = SKILL_DIR / "config" / "compatibility-matrix.json"
 # ---------------------------------------------------------------- 等級與退出碼
 PASS, WARN, BLOCK, SKIP, INFO = "PASS", "WARN", "BLOCK", "SKIP", "INFO"
 
-# 類別 → 退出碼（規格 §2）；8 為規格 Q-7 建議值（無法判斷），待拍板
+# 類別 → 退出碼（規格 §2）；8＝無法判斷（UNVERIFIED，Paddy 2026-12-09 定案）
 EXIT_OK = 0
 EXIT_CODES = {
     "general": 1,

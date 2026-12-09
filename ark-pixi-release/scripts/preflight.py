@@ -1,7 +1,7 @@
 """V1 Compatibility Gate 總入口（mode=check）：依序跑全部檢查，寫報告，回統一退出碼。
 
 不建置、不安裝、不修改專案；輸出只寫到 --out（預設 release-output/）。
-退出碼：0 COMPATIBLE、1 一般、2 版本、5 簽章、6 上架、7 設定、8 無法判斷（UNVERIFIED，規格 Q-7 待定）。
+退出碼：0 COMPATIBLE、1 一般、2 版本、5 簽章、6 上架、7 設定、8 無法判斷（UNVERIFIED）。
 """
 from __future__ import annotations
 
