@@ -33,7 +33,7 @@ python -m pytest ark-agent-bot-builder/scripts/tests/ -q   # scaffolder 產出�
 
 <!-- BEGIN GENERATED CATALOGUE -->
 
-> **50 個 Skill**，三軸分類：職能（`category`，分節）× 形態（`form`：⚙️ 執行＝跑自帶腳本／📝 指示＝照 SKILL.md 做）× 領域（`domain`）。
+> **51 個 Skill**，三軸分類：職能（`category`，分節）× 形態（`form`：⚙️ 執行＝跑自帶腳本／📝 指示＝照 SKILL.md 做）× 領域（`domain`）。
 > 本節由 `scripts/gen_readme.py` 依各 `SKILL.md` 的 frontmatter 產生，**不要手動編輯**。
 
 ## ① 流程鏈 Process
@@ -117,7 +117,7 @@ python -m pytest ark-agent-bot-builder/scripts/tests/ -q   # scaffolder 產出�
 
 ## ⑥ 維運 Ops
 
-> 輸出：診斷 / 驗證｜`category: ops`｜6 個
+> 輸出：診斷 / 驗證｜`category: ops`｜7 個
 
 | Skill | 形態 | 領域 | 定位 |
 |-------|------|------|------|
@@ -125,6 +125,7 @@ python -m pytest ark-agent-bot-builder/scripts/tests/ -q   # scaffolder 產出�
 | `ark-github-cli` | ⚙️ 執行 | 通用 | git／GitHub 統一閘道：讀（同步平台文件到 knowledge/github/、程式碼與 issue／PR 搜尋）＋寫（開發收尾：memory 瘦身、索引同步、具名 commit／push，有… |
 | `ark-grafana-query` | ⚙️ 執行 | 通用 | Grafana 監控查詢工具箱（executor 型），agent 用 bash 直接呼叫 scripts/ 下的腳本。 |
 | `ark-mobile-adb` | ⚙️ 執行 | 🎮 遊戲 | Android／BlueStacks 裝置操作（Python CLI 直接包 adb）＋遊戲 AI QA（aiqa：測試清單生成、執行、報告、按鍵精靈式 macro、playtest 試玩報告）。 |
+| `ark-pixi-release` | ⚙️ 執行 | 通用 | PixiJS 跨平台 Release Gate（Web＋iOS＋Android，Capacitor 9）：判斷專案能不能出版，任何必要檢查失敗就停，不產生「成功」結論。 |
 | `ark-skills-sync` | ⚙️ 執行 | 通用 | ark-agent-skills（https://github.com/igs-paddyyang-tw/ark-agent-skills.git）的 skills 生命週期技能： 專案（消費端）安裝… |
 | `ark-weknora-cli` | ⚙️ 執行 | 通用 | WeKnora 企業 RAG 知識庫的 CLI 閘道：智能體／知識庫問答（含 citation）、業務口徑路由與 SQL 決策（永不執行 BigQuery，交 ark-db-query）、知識寫入與更… |
 

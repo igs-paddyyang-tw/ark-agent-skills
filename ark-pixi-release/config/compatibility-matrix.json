@@ -1,0 +1,19 @@
+{
+  "schema": "ark-pixi-release/compatibility-matrix@1",
+  "note": "相容性驗證基準，不是自動升級目標；verified_at 為 null 表示尚未在 CI 實測。來源：Paddy 2026-12-09 規格草稿（草稿註明 2026-12-07 對官方頁查核）。設定檔 compatibility 會覆蓋這裡的值。",
+  "baseline": {
+    "node": { "range": "24.x", "verified_at": null },
+    "npm": { "range": "12.x", "verified_at": null },
+    "pnpm": { "range": null, "verified_at": null, "note": "未設基準，只檢查有沒有安裝" },
+    "pixi": { "range": "8.23.x", "verified_at": null, "note": "8.23.0 全域移動事件不再重複派送" },
+    "vite": { "range": "8.4.x", "verified_at": null, "note": "優先驗 8.4.1" },
+    "capacitor": { "range": "9.x", "verified_at": null },
+    "xcode": { "range": ">=27.0", "verified_at": null },
+    "iosSdk": { "range": ">=26.0", "verified_at": null, "note": "2027-04 起 iOS 27 SDK" },
+    "iosDeploymentTarget": { "range": "16.0", "verified_at": null },
+    "androidStudio": { "range": ">=2026.1.4", "verified_at": null },
+    "androidCompileSdk": { "range": "36", "verified_at": null },
+    "androidTargetSdk": { "range": "36", "verified_at": null, "note": "Google Play 上架門檻，以合併後 Manifest＋AAB 為準" },
+    "androidMinSdk": { "range": "26", "verified_at": null, "note": "Capacitor 9 支援下限" }
+  }
+}

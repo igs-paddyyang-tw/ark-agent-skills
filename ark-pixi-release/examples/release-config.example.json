@@ -1,0 +1,11 @@
+{
+  "project": { "name": "fishing-game", "root": ".", "packageManager": "npm" },
+  "compatibility": { "node": "24.x", "npm": "12.x", "pixi": "8.23.x", "vite": "8.4.x", "capacitor": "9.x" },
+  "ios": { "enabled": true, "workspace": null, "scheme": null, "bundleId": "com.example.fishing",
+           "configuration": "Release", "deploymentTarget": "16.0", "exportMethod": "app-store" },
+  "android": { "enabled": true, "applicationId": "com.example.fishing",
+               "compileSdk": 36, "targetSdk": 36, "minSdk": 26, "artifact": "aab" },
+  "web": { "enabled": true, "outputDir": "dist" },
+  "gates": { "pixiVite": "block" },
+  "release": { "runBuild": false, "verifyArtifacts": true, "uploadToStores": false }
+}

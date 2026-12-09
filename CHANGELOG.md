@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-09 (ark-pixi-release 0.1.0 —— 新 skill：PixiJS 跨平台 Release Gate V1)
+
+> Paddy TG 12-09：PixiJS 雙平台打包 Skill 規格（kiro-cli `docs/specs/pixi-cross-platform-release-spec.md` v0.3），選 1「先做 V1，拿單人殭屍魚機」。
+> 上游原本沒有 Capacitor／App 打包 skill；Web 遊戲本身與 Web 素材打包仍是 ark-web-game。
+
+- 新 `ark-pixi-release`（executor、ops、experimental）：V1 Compatibility Gate —— 只檢查、不建置、不安裝、不改專案
+  - `preflight.py` 總入口＋`check_versions`（只認 lockfile 解析版本，npm／pnpm）／`check_dependencies`／`check_vite`／`check_capacitor`／`check_ios`（workspace／scheme 自動偵測；非 macOS 的 Xcode 段回 SKIP）／`check_android`（認 Capacitor variables.gradle、簽章密碼不得寫死）
+  - 統一退出碼 0／1／2／5／6／7＋8（UNVERIFIED，規格 Q-7 待拍板）；**部分平台成功一律 NOT READY**
+  - 報告 `reports/compatibility.json`＋`release-summary.md`，每項附「改成什麼」
+- 測試 40 passed：14 條規則各有壞樣本（必紅），另測不寫入專案、停用平台不計入、Linux 上 iOS 為 UNVERIFIED
+- 實跑：aidev 單人全城屍控 → NOT READY（exit 2）：pnpm 未安裝、PixiJS 8.6.6／Vite 6.4.5 不在測試線、尚未接 Capacitor、無 JDK／Android SDK
+- 影響：新 skill，消費端要用再 `skills_sync.py install ark-pixi-release`
+
+---
+
 ## 2026-12-06 (ark-svg-animation 1.5.0 —— 年節題材圖示)
 
 > aidev 回貢（捕魚福星缺口報告 G-6）：福星高照4 的高分符號原本只能用金條／寶箱／鈴代替元寶、燈籠、爆竹、銅錢、橘子。
