@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-10 (ark-pixi-release 0.2.0 —— web.sources：App 殼打包多個 Vite 專案)
+
+> Paddy TG 12-10 選 2：PADDY Game大廳 Android App（大廳＋9 款打進一個 App）V1 卡在「殼本身沒有 pixi／vite／vite.config」，Gate 只認單一遊戲目錄。
+
+- 新設定 `web.sources`（相對 project.root；字串或 `{path, outputDir}`）：pixi.js／vite 解析版本與 vite.config 改成**逐一來源**檢查，訊息前綴［來源名］
+  - 不用 PixiJS 的來源（大廳）記 INFO；但至少要有一個來源用 PixiJS，否則 BLOCK
+  - 來源路徑沒有 package.json → CFG-013（exit 7）
+  - Capacitor 版本、webDir、原生專案仍看 App 殼；沒設 `web.sources` 行為與 0.1 相同
+- 測試 49 passed（+9）：殼不設 sources 必紅、殼＋sources 綠且確認逐一掃到、7 條來源規則壞樣本必紅
+- 實跑 paddy-lobby（App 殼＋大廳＋9 款）：NOT READY（exit 2）只剩 AND-101 JDK／AND-102 Android SDK
+- 影響：已裝 ark-pixi-release 的消費端 `skills_sync.py update --apply`；單一專案用法不變
+
+---
+
 ## 2026-12-09 (ark-pixi-release 0.1.0 —— 新 skill：PixiJS 跨平台 Release Gate V1)
 
 > Paddy TG 12-09：PixiJS 雙平台打包 Skill 規格（kiro-cli `docs/specs/pixi-cross-platform-release-spec.md` v0.3），選 1「先做 V1，拿單人殭屍魚機」。

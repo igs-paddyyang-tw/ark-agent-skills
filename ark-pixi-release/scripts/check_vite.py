@@ -9,19 +9,32 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rg_lib import BLOCK, INFO, PASS, SKIP, WARN, Context, Finding, cli_single  # noqa: E402
+from rg_lib import BLOCK, INFO, PASS, SKIP, WARN, Context, Finding, cli_single, web_sources  # noqa: E402
 
 NAMES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"]
 
 
 def run(ctx: Context) -> list[Finding]:
-    out: list[Finding] = []
     if not ctx.platform_enabled("web") and not (ctx.platform_enabled("ios") or ctx.platform_enabled("android")):
         return [Finding("VITE-000", "vite", SKIP, "沒有啟用任何平台", "general", platform="web")]
+    sources, _ = web_sources(ctx)  # 設定錯誤由 check_versions 回報，這裡不重複
+    if not sources:
+        return check_one(ctx)
+    out: list[Finding] = []
+    for name, sub in sources:
+        for f in check_one(sub):
+            f.message = f"［{name}］{f.message}"
+            out.append(f)
+    return out
+
+
+def check_one(ctx: Context) -> list[Finding]:
+    """單一 Vite 專案（ctx.root）的設定檢查；輸出目錄對 ctx.config.web.outputDir。"""
+    out: list[Finding] = []
     cfg = next((ctx.root / n for n in NAMES if (ctx.root / n).is_file()), None)
     if cfg is None:
         return [Finding("VITE-001", "vite", BLOCK, "找不到 vite.config", "project", platform="web",
-                        fix="在遊戲目錄建立 vite.config.ts（Vite 預設值不保證符合 App 打包）")]
+                        fix="在遊戲目錄建立 vite.config.ts（Vite 預設值不保證符合 App 打包）；App 殼本身不用 Vite 時，改用 web.sources 列出各遊戲目錄")]
     text = cfg.read_text(encoding="utf-8")
     code = re.sub(r"//.*", "", text)
     out.append(Finding("VITE-001", "vite", PASS, f"vite 設定：{cfg.name}", "project", platform="web"))

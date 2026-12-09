@@ -12,7 +12,7 @@ description: |
   Android 模擬器上的遊戲 QA（→ ark-mobile-adb）、容器化部署（→ ark-docker-deploy）。
 metadata:
   schema_version: "1.2"
-  # 只列測試實際跑過的：scripts/tests 40 passed（工具鏈打樁）；實跑對象 aidev zombie-single（pnpm 專案）
+  # 只列測試實際跑過的：scripts/tests 49 passed（工具鏈打樁）；實跑對象 aidev zombie-single、paddy-lobby（App 殼＋10 個來源，pnpm monorepo）
   tested_against:
     python: "3.12"
     pytest: "9.1.1"
@@ -26,11 +26,11 @@ metadata:
   render: none
   depends_on: []
   author: paddyyang
-  version: "0.1.1"
-  updated: 2026-12-09
+  version: "0.2.0"
+  updated: 2026-12-10
 ---
 
-# ark-pixi-release 0.1 — PixiJS Cross-Platform Release Engineer
+# ark-pixi-release 0.2 — PixiJS Cross-Platform Release Engineer
 
 > **一句話**：先準確判斷「這個專案現在能不能出版、差在哪」，再讓 agent 建置；判定權在腳本，agent 讀報告。
 > 規格：kiro-cli `docs/specs/pixi-cross-platform-release-spec.md`（v0.3）。本版＝規格 §8 **V1 Compatibility Gate**。
@@ -57,15 +57,19 @@ python3 $S/check_versions.py --config ...      # 也可單獨跑：check_depende
 
 - 設定檔建議放專案外（例如 `output/<遊戲>/`），`project.root` 可寫絕對路徑或相對於設定檔的路徑。
 - `ios.workspace`／`ios.scheme` 設 null 會自動偵測；有填但和偵測結果不同 → BLOCK。
+- **App 殼打包多個 Vite 專案**（例：大廳＋多款遊戲組成一個 App）：`project.root` 指 App 殼（有 capacitor.config／android／ios），
+  `web.sources` 列各遊戲／大廳目錄（相對 project.root；字串或 `{"path": ..., "outputDir": "dist"}`）。
+  pixi.js／vite 版本與 vite.config 改成**逐一來源**檢查（訊息前綴［來源名］）；不用 PixiJS 的來源（大廳）記 INFO，但至少要有一個來源用 PixiJS；
+  Capacitor 版本、webDir、原生專案仍看 App 殼。沒設 `web.sources`＝單一專案模式，行為與 0.1 相同。
 - 秘密只寫環境變數**名稱**（`keystorePasswordEnv`），寫值會被擋（CFG-004）。
 
 ## 檢查項目（V1）
 
 | 腳本 | 檢查 | 主要 ID |
 |---|---|---|
-| `check_versions.py` | Node、套件管理器（npm／pnpm／yarn，依 packageManager 欄位）；pixi.js、vite、@capacitor/* 的 **lockfile 解析版本**；Capacitor 主版一致 | VER-* |
+| `check_versions.py` | （有 `web.sources` 時 pixi／vite 逐一來源）Node、套件管理器（npm／pnpm／yarn，依 packageManager 欄位）；pixi.js、vite、@capacitor/* 的 **lockfile 解析版本**；Capacitor 主版一致 | VER-* |
 | `check_dependencies.py` | lockfile 存在、與 package.json 一致（pnpm 比對 specifier）、關鍵依賴用範圍宣告、Release 相關檔有未提交變更 | DEP-001～004 |
-| `check_vite.py` | 原生 App 要 `base: './'`、sourcemap（含環境變數控制的警告）、server.fs.allow、outDir 與設定一致 | VITE-001～006 |
+| `check_vite.py` | （有 `web.sources` 時逐一來源）原生 App 要 `base: './'`、sourcemap（含環境變數控制的警告）、server.fs.allow、outDir 與設定一致 | VITE-001～006 |
 | `check_capacitor.py` | capacitor.config 存在、webDir、正式版不得有 server.url／cleartext、appId 一致 | CAP-001～005 |
 | `check_ios.py` | ios/ 專案、workspace／scheme 偵測、Deployment Target、Bundle ID、Team、ATS、權限描述、PrivacyInfo；macOS 才查 Xcode／SDK | IOS-001～010、IOS-100～103 |
 | `check_android.py` | android/ 專案、applicationId、compileSdk／targetSdk／minSdk（認 variables.gradle）、簽章密碼不得寫死、debuggable、明文流量、JDK、ANDROID_HOME、SDK platform | AND-* |
@@ -101,5 +105,6 @@ python3 $S/check_versions.py --config ...      # 也可單獨跑：check_depende
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 0.2.0 | 2026-12-10 | `web.sources`：App 殼打包多個 Vite 專案（大廳＋多款遊戲）時，pixi／vite 版本與 vite.config 逐一來源檢查；CFG-013 來源路徑守門；49 項測試（新增殼無 sources 必紅、7 條來源規則反證）；實跑 paddy-lobby（10 個來源）只剩 JDK／SDK |
 | 0.1.1 | 2026-12-09 | 退出碼 8（UNVERIFIED）由 Paddy 定案；文件與註解同步 |
 | 0.1.0 | 2026-12-09 | V1 Compatibility Gate：6 支檢查＋preflight、統一退出碼、JSON＋MD 報告、pnpm lockfile 解析；40 項測試（14 條規則各有壞樣本反證）；首個實跑對象 aidev 單人全城屍控 |

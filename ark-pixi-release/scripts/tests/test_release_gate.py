@@ -229,3 +229,69 @@ def test_gate_never_writes_into_project(env, tmp_path):
     gate(env["cfg"], tmp_path / "out")
     after = {p: p.stat().st_mtime_ns for p in env["root"].rglob("*") if p.is_file()}
     assert before == after
+
+
+# ---------------------------------------------------------------- web.sources：App 殼打包多個 Vite 專案（大廳＋多款遊戲）
+def make_shell(env) -> Path:
+    """把好專案改成「App 殼」：殼本身不依賴 pixi／vite、沒有 vite.config；遊戲與大廳在 web.sources。"""
+    root, tmp = env["root"], env["tmp"]
+    pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    pkg["dependencies"].pop("pixi.js")
+    pkg["devDependencies"].pop("vite")
+    (root / "package.json").write_text(json.dumps(pkg), encoding="utf-8")
+    lock = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))
+    for k in ("node_modules/pixi.js", "node_modules/vite"):
+        lock["packages"].pop(k)
+    (root / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    (root / "vite.config.ts").unlink()
+    for name, deps in (("game-a", {"pixi.js": "8.23.1"}), ("lobby", {})):
+        d = tmp / name
+        d.mkdir()
+        (d / "package.json").write_text(json.dumps({"name": name, "dependencies": deps, "devDependencies": {"vite": "8.4.1"}}), encoding="utf-8")
+        lock = {"lockfileVersion": 3, "packages": {"": {}, **{f"node_modules/{k}": {"version": v} for k, v in {**deps, "vite": "8.4.1"}.items()}}}
+        (d / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+        (d / "vite.config.ts").write_text("export default { base: './', build: { outDir: 'dist', sourcemap: false } }\n", encoding="utf-8")
+    cfg = json.loads(env["cfg"].read_text(encoding="utf-8"))
+    cfg["web"]["sources"] = ["../game-a", {"path": "../lobby", "outputDir": "dist"}]
+    env["cfg"].write_text(json.dumps(cfg), encoding="utf-8")
+    return tmp
+
+
+def test_shell_without_sources_is_red(env, tmp_path):
+    """反證：殼不設 web.sources → 和 0.1.1 一樣 BLOCK（殼本身沒有 pixi／vite）。"""
+    make_shell(env)
+    cfg = json.loads(env["cfg"].read_text(encoding="utf-8"))
+    cfg["web"].pop("sources")
+    env["cfg"].write_text(json.dumps(cfg), encoding="utf-8")
+    gate(env["cfg"], tmp_path / "out")
+    assert {"VER-PIXI-0", "VER-VITE-0", "VITE-001"} <= blocks(tmp_path / "out")
+
+
+def test_shell_with_sources_is_green(env, tmp_path):
+    make_shell(env)
+    assert gate(env["cfg"], tmp_path / "out") == 0, blocks(tmp_path / "out")
+    data = json.loads((tmp_path / "out" / "reports" / "compatibility.json").read_text(encoding="utf-8"))
+    msgs = [f["message"] for f in data["findings"]]
+    assert any(m.startswith("［game-a］pixi.js 8.23.1") for m in msgs)  # 真的逐一掃到來源
+    assert any(m.startswith("［lobby］不用 PixiJS") for m in msgs)
+    assert sum(m.startswith(("［game-a］vite 設定", "［lobby］vite 設定")) for m in msgs) == 2
+
+
+SHELL_BREAKS = [
+    ("來源 pixi 不在測試線", lambda t: _edit(t / "game-a" / "package-lock.json", '"version": "8.23.1"', '"version": "8.6.6"'), "VER-PIXI-1", 2),
+    ("來源 vite 不在測試線", lambda t: _edit(t / "lobby" / "package-lock.json", '"version": "8.4.1"', '"version": "6.4.5"'), "VER-VITE-1", 2),
+    ("來源開 sourcemap", lambda t: _edit(t / "lobby" / "vite.config.ts", "sourcemap: false", "sourcemap: true"), "VITE-003", 1),
+    ("來源 base 絕對路徑", lambda t: _edit(t / "game-a" / "vite.config.ts", "base: './'", "base: '/'"), "VITE-002", 1),
+    ("來源沒有 vite.config", lambda t: (t / "game-a" / "vite.config.ts").unlink(), "VITE-001", 1),
+    ("來源只剩不用 pixi 的大廳", lambda t: _edit(t / "game-a" / "package.json", '"pixi.js": "8.23.1"', '"other": "1.0.0"')
+        or _edit(t / "game-a" / "package-lock.json", '"node_modules/pixi.js"', '"node_modules/other"'), "VER-PIXI-0", 2),
+    ("來源路徑不存在", lambda t: (t / "lobby" / "package.json").unlink(), "CFG-013", 7),
+]
+
+
+@pytest.mark.parametrize("label,breaker,want_id,want_code", SHELL_BREAKS, ids=[b[0] for b in SHELL_BREAKS])
+def test_shell_source_rule_turns_red(env, tmp_path, label, breaker, want_id, want_code):
+    breaker(make_shell(env))
+    code = gate(env["cfg"], tmp_path / "out")
+    assert want_id in blocks(tmp_path / "out"), label
+    assert code == want_code, (label, blocks(tmp_path / "out"))

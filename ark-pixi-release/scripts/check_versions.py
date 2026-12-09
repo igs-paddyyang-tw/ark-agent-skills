@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rg_lib import BLOCK, PASS, SKIP, WARN, Context, Finding, cli_single, declared_deps, expected  # noqa: E402
-from rg_lib import package_json, package_manager, resolved_version, run_cmd, version_satisfies  # noqa: E402
+from rg_lib import BLOCK, INFO, PASS, SKIP, WARN, Context, Finding, cli_single, declared_deps, expected  # noqa: E402
+from rg_lib import package_json, package_manager, resolved_version, run_cmd, version_satisfies, web_sources  # noqa: E402
 
 CAP_PKGS = ["@capacitor/core", "@capacitor/cli", "@capacitor/ios", "@capacitor/android"]
 
@@ -37,30 +37,49 @@ def check_tools(ctx: Context) -> list[Finding]:
     return out
 
 
-def check_deps(ctx: Context) -> list[Finding]:
-    """PixiJS／Vite／Capacitor 實際解析版本。"""
+def _pixi_vite(ctx: Context, label: str = "", optional_pixi: bool = False) -> list[Finding]:
+    """單一專案的 PixiJS／Vite 解析版本；label＝多來源模式的來源名稱（寫進訊息）。"""
     out: list[Finding] = []
     deps = declared_deps(package_json(ctx))
     gate = (ctx.config.get("gates", {}) or {}).get("pixiVite", "block").lower()
     level_pv = WARN if gate == "warning" else BLOCK
+    tag = f"［{label}］" if label else ""
     for key, pkg in (("pixi", "pixi.js"), ("vite", "vite")):
         want = expected(ctx, key)
         ver, src = resolved_version(ctx, pkg)
         if pkg not in deps and ver is None:
-            out.append(Finding(f"VER-{key.upper()}-0", "versions", BLOCK, f"專案沒有依賴 `{pkg}`", "version",
-                               fix=f"確認 project.root 指到遊戲目錄；或在 package.json 加上 {pkg}"))
+            if key == "pixi" and optional_pixi:
+                out.append(Finding("VER-PIXI-0", "versions", INFO, f"{tag}不用 PixiJS（不檢查）", "version"))
+                continue
+            out.append(Finding(f"VER-{key.upper()}-0", "versions", BLOCK, f"{tag}專案沒有依賴 `{pkg}`", "version",
+                               fix=f"確認 project.root 指到遊戲目錄；App 殼打包多個專案時改用 web.sources 列出各遊戲目錄；或在 package.json 加上 {pkg}"))
             continue
         if ver is None:
-            out.append(Finding(f"VER-{key.upper()}-0", "versions", BLOCK, f"`{pkg}` 宣告 {deps.get(pkg)}，但 lockfile／node_modules 讀不到解析版本", "version",
+            out.append(Finding(f"VER-{key.upper()}-0", "versions", BLOCK, f"{tag}`{pkg}` 宣告 {deps.get(pkg)}，但 lockfile／node_modules 讀不到解析版本", "version",
                                evidence=src, fix="執行一次乾淨安裝（npm ci／pnpm install --frozen-lockfile）讓 lockfile 落地"))
             continue
         ok = version_satisfies(ver, want)
         if ok is False:
-            out.append(Finding(f"VER-{key.upper()}-1", "versions", level_pv, f"{pkg} {ver} 不在相容性測試線 {want}", "version",
+            out.append(Finding(f"VER-{key.upper()}-1", "versions", level_pv, f"{tag}{pkg} {ver} 不在相容性測試線 {want}", "version",
                                evidence=f"來源：{src}；宣告 {deps.get(pkg, '—')}",
                                fix=f"另開升級變更把 {pkg} 升到 {want} 並跑回歸測試（Gate 不自動升級）"))
         else:
-            out.append(Finding(f"VER-{key.upper()}-1", "versions", PASS, f"{pkg} {ver} 符合 {want}", "version", evidence=src))
+            out.append(Finding(f"VER-{key.upper()}-1", "versions", PASS, f"{tag}{pkg} {ver} 符合 {want}", "version", evidence=src))
+    return out
+
+
+def check_deps(ctx: Context) -> list[Finding]:
+    """PixiJS／Vite（單一專案或 web.sources 逐一）＋ Capacitor（App 殼＝project.root）實際解析版本。"""
+    sources, errs = web_sources(ctx)
+    if sources:
+        out: list[Finding] = list(errs)
+        for name, sub in sources:
+            out += _pixi_vite(sub, name, optional_pixi=True)
+        if not any(f.id == "VER-PIXI-1" for f in out):
+            out.append(Finding("VER-PIXI-0", "versions", BLOCK, "web.sources 裡沒有任何一個依賴 `pixi.js`", "version",
+                               fix="確認 web.sources 列的是遊戲目錄（不是只有大廳）"))
+    else:
+        out = list(errs) + _pixi_vite(ctx)
 
     native = ctx.platform_enabled("ios") or ctx.platform_enabled("android")
     want_cap = expected(ctx, "capacitor")

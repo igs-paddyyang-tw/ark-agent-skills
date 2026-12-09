@@ -200,6 +200,35 @@ def load_context(config_path: str | Path) -> tuple[Context | None, list[Finding]
     return Context(cp, cfg, root, load_matrix()), found
 
 
+def web_sources(ctx: Context) -> tuple[list[tuple[str, Context]], list[Finding]]:
+    """`web.sources`：App 殼打包多個 Vite 專案（例如大廳＋多款遊戲）時，各自的目錄。
+
+    每筆可寫字串（相對 project.root 的路徑）或 {"path": ..., "outputDir": "dist"}。
+    回 ([(名稱, 子 Context)], 設定錯誤)；子 Context 的 root 換成該來源、web.outputDir 換成該來源的輸出目錄，
+    其餘設定（compatibility、平台開關）沿用。沒設 `web.sources` 回 ([], [])＝單一專案模式。
+    """
+    raw = (ctx.config.get("web", {}) or {}).get("sources") or []
+    out: list[tuple[str, Context]] = []
+    errs: list[Finding] = []
+    for i, item in enumerate(raw):
+        rel = item.get("path") if isinstance(item, dict) else item
+        if not isinstance(rel, str) or not rel:
+            errs.append(Finding("CFG-013", "config", BLOCK, f"`web.sources[{i}]` 要是路徑字串或含 path 的物件", "config",
+                                fix='改成 "../lobby" 或 {"path": "../lobby", "outputDir": "dist"}'))
+            continue
+        root = (ctx.root / rel).resolve()
+        if not (root / "package.json").is_file():
+            errs.append(Finding("CFG-013", "config", BLOCK, f"`web.sources[{i}]` 底下沒有 package.json：{root}", "config",
+                                fix="路徑相對於 project.root，指到該遊戲／大廳的 package.json 所在目錄"))
+            continue
+        cfg = json.loads(json.dumps(ctx.config))
+        cfg.setdefault("web", {})["outputDir"] = (item.get("outputDir") if isinstance(item, dict) else None) or "dist"
+        cfg["web"].pop("sources", None)
+        name = read_json(root / "package.json").get("name") or root.name
+        out.append((name, Context(ctx.config_path, cfg, root, ctx.matrix)))
+    return out, errs
+
+
 def expected(ctx: Context, key: str):
     """取版本基準：設定檔 compatibility 優先，否則用 compatibility-matrix。"""
     v = ctx.config.get("compatibility", {}).get(key)
