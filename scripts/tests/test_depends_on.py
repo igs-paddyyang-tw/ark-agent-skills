@@ -15,7 +15,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "_audit_skills_dep", ROOT / "ark-skills-align/scripts/audit_skills.py")
+    "_audit_skills_dep", ROOT / "ark-skills-sync/scripts/audit_skills.py")
 audit = importlib.util.module_from_spec(_spec)
 sys.modules["_audit_skills_dep"] = audit
 _spec.loader.exec_module(audit)

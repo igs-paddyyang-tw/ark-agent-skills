@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "ark-skills-align" / "scripts"
+SCRIPTS = ROOT / "ark-skills-sync" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 
@@ -27,8 +27,8 @@ def _load(rel: str, name: str):
     return mod
 
 
-audit = _load("ark-skills-align/scripts/audit_skills.py", "_audit_drift")
-gen = _load("ark-skills-align/scripts/gen_manifest.py", "_gen_drift")
+audit = _load("ark-skills-sync/scripts/audit_skills.py", "_audit_drift")
+gen = _load("ark-skills-sync/scripts/gen_manifest.py", "_gen_drift")
 
 
 def _write_skill(repo: Path, version: str, extra_body: str = "", script: str = "print(1)\n") -> None:

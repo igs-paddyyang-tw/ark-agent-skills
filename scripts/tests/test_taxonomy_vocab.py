@@ -1,6 +1,6 @@
 """受控詞彙一致性：分類三軸（category × form × domain）在各腳本的複本必須與 audit_skills 相同。
 
-權威是 `ark-skills-align/scripts/audit_skills.py`；其餘複本存在的理由是各 skill 要能單獨同步、
+權威是 `ark-skills-sync/scripts/audit_skills.py`；其餘複本存在的理由是各 skill 要能單獨同步、
 不跨 skill import —— 代價就是會漂移（1.1 時代曾有 4 份 category 清單、3 份規格文件互相矛盾）。
 規格：docs/specs/2026-10-20-skill-taxonomy-three-axis-spec.md
 """
@@ -25,10 +25,10 @@ def _load(rel: str, name: str):
     return mod
 
 
-audit = _load("ark-skills-align/scripts/audit_skills.py", "_audit_skills")
+audit = _load("ark-skills-sync/scripts/audit_skills.py", "_audit_skills")
 readme = _load("scripts/gen_readme.py", "_gen_readme")
 lint = _load("ark-prompt-spec-validator/scripts/prompt_lint.py", "_prompt_lint")
-backfill = _load("ark-skills-align/scripts/backfill_metadata.py", "_backfill_metadata")
+backfill = _load("ark-skills-sync/scripts/backfill_metadata.py", "_backfill_metadata")
 
 
 def test_category_vocab_consistent():
