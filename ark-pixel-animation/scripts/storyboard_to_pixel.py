@@ -22,8 +22,9 @@ import argparse, json, pathlib, sys, time
 try:
     import numpy as np
     from PIL import Image, ImageDraw
-except ImportError as e:  # 缺件 → exit 2（與 verify_pixel.py 一致）
-    print(f'缺少套件：{e.name}（pip install Pillow numpy）', file=sys.stderr); sys.exit(2)
+except ImportError as e:  # 缺件 → exit 2（與 verify_pixel.py 一致）；--help 不需要，照樣印說明
+    if not {"-h", "--help"} & set(sys.argv[1:]):
+        print(f'缺少套件：{e.name}（pip install Pillow numpy）', file=sys.stderr); sys.exit(2)
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import sheet_export as px
 

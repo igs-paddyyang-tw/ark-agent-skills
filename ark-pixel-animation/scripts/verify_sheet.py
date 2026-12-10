@@ -29,9 +29,10 @@ from pathlib import Path
 
 try:
     from PIL import Image, ImageDraw
-except ImportError:  # pragma: no cover
-    print("缺少 Pillow：pip install Pillow", file=sys.stderr)
-    sys.exit(2)
+except ImportError:  # pragma: no cover（--help 不需要，照樣印說明）
+    if not {"-h", "--help"} & set(sys.argv[1:]):
+        print("缺少 Pillow：pip install Pillow", file=sys.stderr)
+        sys.exit(2)
 
 FW, FH, COLS, ROWS = 16, 32, 7, ("down", "up", "right")
 W, H = FW * COLS, FH * len(ROWS)

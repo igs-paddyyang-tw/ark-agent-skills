@@ -6,12 +6,10 @@
 import json
 import sys
 
-from PIL import Image, ImageDraw
-
-
-
 
 def create_validation_image(page_number, fields_json_path, input_path, output_path):
+    from PIL import Image, ImageDraw  # 延後匯入：--help 不需要 Pillow
+
     with open(fields_json_path, 'r') as f:
         data = json.load(f)
 

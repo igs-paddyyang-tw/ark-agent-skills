@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-10 (ark-pixel-animation 1.3.1、ark-pdf-tool 1.0.2 —— 沒裝 Pillow 也能 `--help`；上游測試改載 ark-skills-sync)
+
+> Paddy TG 12-10 選 1。上游 `scripts/tests` 原本 29 failed＋8 errors：23＋8 是測試還在載 ark-skills-align 轉呼檔（`07edbf4` 已修），剩 6 支 `--help` 缺 Pillow 回 2。
+
+- ark-pixel-animation 1.3.1：`export_sheet`／`verify_pixel`／`verify_sheet`／`storyboard_to_pixel` 缺件時遇 `-h／--help` 照樣印說明；其他情況仍 exit 2（已反證）；`sheet_export`（函式庫）缺件不再匯入即崩，單獨執行只印說明
+- ark-pdf-tool 1.0.2：`create_validation_image.py` 的 Pillow 延後到函式內匯入
+- 上游 `scripts/tests` 279 passed（無 Pillow 的環境）
+- 影響：只動缺件時的 `--help` 行為，用法不變；消費端照常 `skills_sync.py update --apply`
+
+---
+
 ## 2026-12-10 (ark-pixi-release 0.2.0 —— web.sources：App 殼打包多個 Vite 專案)
 
 > Paddy TG 12-10 選 2：PADDY Game大廳 Android App（大廳＋9 款打進一個 App）V1 卡在「殼本身沒有 pixi／vite／vite.config」，Gate 只認單一遊戲目錄。

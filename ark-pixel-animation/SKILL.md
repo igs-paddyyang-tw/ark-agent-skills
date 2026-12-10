@@ -18,8 +18,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.3.0"
-  updated: 2026-12-04
+  version: "1.3.1"
+  updated: 2026-12-10
   outputs:
     - { format: html, audience: human }
     - { format: png, audience: human }

@@ -29,9 +29,10 @@ try:
     from PIL import Image
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
-except ImportError as exc:  # pragma: no cover - 環境缺件
-    print(f"缺少相依套件：{exc.name}。安裝：pip install playwright Pillow", file=sys.stderr)
-    sys.exit(2)
+except ImportError as exc:  # pragma: no cover - 環境缺件（--help 不需要，照樣印說明）
+    if not {"-h", "--help"} & set(sys.argv[1:]):
+        print(f"缺少相依套件：{exc.name}。安裝：pip install playwright Pillow", file=sys.stderr)
+        sys.exit(2)
 
 SKILL = Path(__file__).resolve().parents[1]
 CHIBI = SKILL / "assets" / "chibi.js"

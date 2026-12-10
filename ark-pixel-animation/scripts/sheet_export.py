@@ -4,9 +4,12 @@
 輸出：frames/*.png、spritesheet.png + spritesheet.json（PixiJS 可直接載入）、
       anim.svg（純向量、逐像素相同）、storyboard.svg、preview.html（符合 window.__pixel 契約）、_contact_sheet.png。
 """
-import json, pathlib
-import numpy as np
-from PIL import Image, ImageDraw
+import json, pathlib, sys
+try:
+    import numpy as np
+    from PIL import Image, ImageDraw
+except ImportError:  # 函式庫：缺件時由呼叫端（storyboard_to_pixel.py）報 exit 2；--help 不需要
+    np = Image = ImageDraw = None
 
 def hex2rgb(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -146,3 +149,9 @@ def export_all(frames, pal, fps, out, name='loop', bg='#0b0b10', sheet_cols=None
         'identical_neighbors': same, 'seam_diff': round(seam, 4), 'median_step_diff': round(float(np.median(step)) if step else 0, 4),
         'svg_bytes': svg_bytes,
     }
+
+
+if __name__ == "__main__":
+    # 函式庫模組（由 storyboard_to_pixel.py 匯入），單獨執行只印說明
+    print(__doc__)
+    sys.exit(0 if {"-h", "--help"} & set(sys.argv[1:]) else 2)

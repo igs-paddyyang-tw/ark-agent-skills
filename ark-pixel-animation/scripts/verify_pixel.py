@@ -33,13 +33,14 @@ try:
     from PIL import Image, ImageDraw
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
-except ImportError as exc:  # pragma: no cover - 環境缺件
-    print(
-        f"缺少相依套件：{exc.name}。安裝：pip install playwright Pillow && "
-        "python -m playwright install chromium（Chromium 已安裝則略過第二步）",
-        file=sys.stderr,
-    )
-    sys.exit(2)
+except ImportError as exc:  # pragma: no cover - 環境缺件（--help 不需要，照樣印說明）
+    if not {"-h", "--help"} & set(sys.argv[1:]):
+        print(
+            f"缺少相依套件：{exc.name}。安裝：pip install playwright Pillow && "
+            "python -m playwright install chromium（Chromium 已安裝則略過第二步）",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
 FPS_RANGE = (8, 12)
 
