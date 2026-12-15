@@ -42,8 +42,8 @@ PAGE = """<!DOCTYPE html><html><body><script>__PIXI__</script><script>
 def main() -> int:
     a = sys.argv[1:]
     opt = lambda n, d=None: a[a.index(n) + 1] if n in a else d
-    d = Path(a[0])
-    pixi = Path(opt("--pixi", ""))
+    d = Path(a[0]).resolve()      # 1.0.1：相對路徑轉絕對（page_file.as_uri() 只吃絕對路徑）
+    pixi = Path(opt("--pixi", "")).resolve()
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:

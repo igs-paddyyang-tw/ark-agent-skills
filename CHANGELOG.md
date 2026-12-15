@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-16 (ark-game-art 1.0.1 —— art_pixi_check 相對路徑崩潰修正)
+
+- `art_pixi_check.py totems/wild/atlas` 這種相對路徑會在 `as_uri()` 丟 ValueError → 圖集與 pixi 路徑先 `resolve()`；用 9 組圖騰（相對路徑）實測通過
+
 ## 2026-12-16 (新 skill ark-game-art 1.0.0 —— 給素材、產新圖：去背／切格／衍生多狀態／換色／PixiJS 圖集／QA)
 
 > Paddy TG 12-16 交付 zip、選 1 收進上游。

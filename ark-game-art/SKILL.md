@@ -18,7 +18,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.0.0"
+  version: "1.0.1"
   updated: 2026-12-16
   outputs:
     - { format: png, audience: human }
@@ -150,4 +150,5 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.0.1 | 2026-12-16 | `art_pixi_check.py` 圖集路徑給相對路徑時崩潰（`as_uri` 只吃絕對路徑）→ 先轉絕對；kiro-bot 做圖騰時抓到 |
 | 1.0.0 | 2026-12-16 | 首版（Paddy 交付，kiro-bot 收進上游：決定性說明改為「同環境」——AIPC 實測換 Pillow／NumPy 版本後圖集與 expected 不同位元組，格數與 QA 相同）：去背／切格／衍生 6 狀態／換色／trim 圖集＋manifest＋AssetPack＋預覽／QA-01～08／AI 狀態列準備與 from-raw／PixiJS v8 實測／測試 T1–T6 |
