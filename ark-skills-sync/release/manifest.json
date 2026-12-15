@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r67",
-  "commit": "e4d3fbc",
-  "generated_at": "2026-12-05T23:43:40+08:00",
+  "release": "skills-2026.12-r68",
+  "commit": "7cfe2f4",
+  "generated_at": "2026-12-16T07:29:23+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -438,14 +438,14 @@
       "updated": "2026-11-05"
     },
     "ark-pdf-tool": {
-      "version": "1.0.1",
-      "tree_hash": "sha256:ca3f802aefb7ae4a8701e3f631e16cad4e8796a4722f43dd5615ed1f3e77c0c7",
-      "contract_hash": "sha256:22768abe90623507ab55401f1867c1724f38c529b6a0a875ad8aa7964bdb3c2c",
+      "version": "1.0.2",
+      "tree_hash": "sha256:945758bc4a202e7eb09e48e4bdcc19d62e5b301e8ec9799cd6f9211cd1acb866",
+      "contract_hash": "sha256:1c53a6882c4dfe93671d7910cc4e7eb161df5a17151a6075d6f7667d93a4e161",
       "status": "active",
       "category": "document",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-10-20"
+      "updated": "2026-12-10"
     },
     "ark-pipeline-recipes": {
       "version": "1.0.0",
@@ -467,14 +467,14 @@
       "updated": "2026-10-29"
     },
     "ark-pixel-animation": {
-      "version": "1.3.0",
-      "tree_hash": "sha256:35b8bf83350f539493dec926b3dbf893db86fbfbdd9e8750c325d67ef9baa67b",
-      "contract_hash": "sha256:57ece48da3373999c9dca11f36228ebfae379c7776901e3ada388c392ec097ca",
+      "version": "1.4.0",
+      "tree_hash": "sha256:7ee449f92abe256649a7509c61a5f070b0715e6e51ce0713b6f33fcd864c3bd9",
+      "contract_hash": "sha256:f668114015ffe90a5916a759214bdc7a657ef92558a1fb375ab180560e960bc2",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-12-04"
+      "updated": "2026-12-16"
     },
     "ark-pptx-tool": {
       "version": "1.0.1",
@@ -595,14 +595,14 @@
       "updated": "2026-11-05"
     },
     "ark-svg-animation": {
-      "version": "1.5.0",
-      "tree_hash": "sha256:827e4153c175d385d6d424a43cc3d375aff13d3bbad6519fc9988bc91fd3be80",
-      "contract_hash": "sha256:7b3a991f772a8e074c315792d5ad44c7db98072e9b56b3cf976b89f98814baa7",
+      "version": "1.6.0",
+      "tree_hash": "sha256:2e578b22c98da9769d4b3fa18e1c83eda7a53fd910084406d08f365e58a99680",
+      "contract_hash": "sha256:64bfa3251b17c99df5660a1cd548ebdbe68f57e86a8f149fc962589e5aeefc63",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-12-04"
+      "updated": "2026-12-16"
     },
     "ark-telegram-sender": {
       "version": "2.2.0",
