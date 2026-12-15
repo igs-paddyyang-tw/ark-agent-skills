@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (ark-svg-animation 1.7.0、ark-game-art 1.1.0 —— 向量原創符號 → 多狀態圖騰 SOP)
+
+> Paddy TG 12-16 選 1：把「svg 產素材 → game-art 做動作」寫成 SOP 加進兩個 skill。
+
+- ark-svg-animation 1.7.0：新 `export_png.mjs`（gamekit → 透明底 PNG，`--batch`；守門：有 alpha、非空白、四邊留白）；`pixi-anim.md` 指路多狀態走 game-art
+- ark-game-art 1.1.0：`art_run.py --recipes`（換色變體同配方重衍生）；新 `recipes/slot-symbol.json`（idle／win／land）、`references/from-vector.md`；測試 T7
+- 判準：向量素材一律輸出透明底給 game-art（綠幕／洋紅底會把半透明陰影染色 → QA-04）；`icon` 參數叫 name、`badge` 叫 type，給錯會畫預設皇冠且不報錯
+- 驗證：svg 97 passed／1 skipped（既有）、game-art T1～T7 通過（T7 反證：拿掉 --recipes 支援即紅）；端到端元寶三狀態＋銀色款 QA pass
+
 ## 2026-12-16 (ark-game-art 1.0.1 —— art_pixi_check 相對路徑崩潰修正)
 
 - `art_pixi_check.py totems/wild/atlas` 這種相對路徑會在 `as_uri()` 丟 ValueError → 圖集與 pixi 路徑先 `resolve()`；用 9 組圖騰（相對路徑）實測通過

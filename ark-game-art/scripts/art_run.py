@@ -4,7 +4,7 @@
 Usage:
     python art_run.py <素材.png> --run <run_dir> --name <id> [--mode auto|still|sheet]
                       [--states ...] [--grid CxR] [--pixel] [--size N] [--facing right|left] [--key auto|#RRGGBB]
-                      [--variant 名稱:hue=160[:only=10-50] ...] [--align bottom|center]
+                      [--variant 名稱:hue=160[:only=10-50] ...] [--align bottom|center] [--recipes my.json]
     python art_run.py --from-raw <run_dir>        # AI 狀態列路徑：raw/<state>.png（art_prompt.py 準備的）→ 圖集
 
 模式：
@@ -123,7 +123,7 @@ def main() -> int:
             print(f"   模式 auto → {mode}")
         if mode == "still":
             dkw = dict(states=tuple((states or "idle,hurt,attack,jump,death").split(",")), facing=opt("--facing", "right"), pixel="--pixel" in a,
-                       size=int(opt("--size")) if "--size" in a else None)
+                       size=int(opt("--size")) if "--size" in a else None, recipes_path=opt("--recipes"))   # 1.1.0：自訂配方（例 recipes/slot-symbol.json）
             m = art_derive.run(cut, frames, name, **dkw)
             rederive = (cut, dkw)
         else:

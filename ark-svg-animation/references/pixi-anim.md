@@ -11,6 +11,7 @@
 | 魚、殭屍等生物的游動／被捕 | `sheet.mjs`（creature 逐格） |
 | 手上有一張連續圖（分鏡） | `trace.mjs --sheet` |
 | 部件各自動（手臂揮、尾巴擺） | 骨架動畫：免費選 DragonBones（官方停更，v8 只有社群移植）或 Rigby2D；付費選 Spine（官方有 PixiJS v8 runtime） |
+| 一個符號要多種動作（待機／中獎／落下）、稀有度換色 | `export_png.mjs` 透明底 PNG → **ark-game-art**（`references/from-vector.md`） |
 | 厚塗、3D 風格符號 | 點陣 PNG／WebP 圖集；來源給 `--png`，本頁只加整體動作、不改像素 |
 
 ## 一行跑完

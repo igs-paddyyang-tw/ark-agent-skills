@@ -8,7 +8,7 @@ description: |
   AI 步驟以外全部決定性（同環境同輸入逐位元組相同）、零費用、只需 Pillow＋NumPy。
   使用此 skill 當提及：遊戲美術產圖、素材產新圖、角色去背、綠幕去背、chroma key、sprite 切格、連續圖切圖、一張圖做角色動畫、
   受擊動畫、攻擊動畫、死亡動畫、角色待機呼吸、換色、調色盤替換、palette swap、小怪變體、稀有度配色、sprite sheet 打包、
-  PixiJS 圖集、角色圖集、AI 產 sprite、狀態列產圖、sprite-gen、美術 QA、去背殘邊。
+  PixiJS 圖集、角色圖集、AI 產 sprite、狀態列產圖、sprite-gen、美術 QA、去背殘邊、slot 圖騰動畫、符號待機／中獎／落下、稀有度配色。
   不適用於：像素點陣風格的程式繪製與色盤統一（→ ark-pixel-animation）、向量原創美術與 slot／魚機 UI 元素、單圖符號的中獎／呼吸／翻面
   （→ ark-svg-animation）、正式 Client 素材打包與版控（→ ark-web-game）、照片或複雜背景的去背（本 skill 只吃純色底）、骨架動畫。
 metadata:
@@ -18,7 +18,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.0.1"
+  version: "1.1.0"
   updated: 2026-12-16
   outputs:
     - { format: png, audience: human }
@@ -65,6 +65,8 @@ metadata:
 | `references/pixijs-usage.md` | PixiJS v8 載入與狀態切換、面向、trim、AssetPack、ark-web-game 接法 | 寫 client 時 |
 | `references/derive-recipes.md` | 衍生參數表、內建配方、自訂狀態 | 要新狀態或調手感 |
 | `references/ai-row-workflow.md` | AI 狀態列為什麼這樣做、key 選法、產完怎麼看、常見修法 | 走 AI 路徑前 |
+| `references/from-vector.md` | **向量原創符號 → 多狀態圖騰**（ark-svg-animation `export_png.mjs` → 本 skill）：步驟、配方、踩過的坑 | 做老虎機圖騰時 |
+| `recipes/slot-symbol.json` | 老虎機符號配方：idle（呼吸）／win（放大閃白搖擺）／land（落下回彈） | `art_run.py --recipes` |
 | `references/credits.md` | 參考來源（sprite-gen 流程觀念，未複製程式碼）與授權 | 對外說明時 |
 | `examples/` | `make_sample.py`（原創範例角色）、`material/` 三張素材、`demo.sh`、`expected/` 預期產物 | 第一次用、對照結果 |
 
@@ -93,6 +95,7 @@ python $S/art_run.py slime.png --run runs/slime --name slime --variant fire:hue=
 | `--key` | auto | 邊框取背景色；邊框非單一色時必須指定 |
 | `--variant` | 無 | `名稱:hue=度[:only=色相起-迄][:sat=…][:val=…]`，可多個 |
 | `--grid CxR` | 自動 | 格線整齊的 sheet 用等分最穩 |
+| `--recipes` | 內建 | still：自訂或新增狀態的配方 JSON（例 `recipes/slot-symbol.json`；格式見 `references/derive-recipes.md`）；換色變體會用同一份配方重衍生 |
 
 ### AI 狀態列（要新姿勢）
 
@@ -150,5 +153,6 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.1.0 | 2026-12-16 | `art_run.py --recipes`（still 路徑自訂配方，換色變體同配方重衍生）；新 `recipes/slot-symbol.json`（idle／win／land）與 `references/from-vector.md`（ark-svg-animation `export_png.mjs` → 多狀態圖騰 SOP）；測試 T7（三狀態 QA pass、未知狀態 exit 2，已反證）|
 | 1.0.1 | 2026-12-16 | `art_pixi_check.py` 圖集路徑給相對路徑時崩潰（`as_uri` 只吃絕對路徑）→ 先轉絕對；kiro-bot 做圖騰時抓到 |
 | 1.0.0 | 2026-12-16 | 首版（Paddy 交付，kiro-bot 收進上游：決定性說明改為「同環境」——AIPC 實測換 Pillow／NumPy 版本後圖集與 expected 不同位元組，格數與 QA 相同）：去背／切格／衍生 6 狀態／換色／trim 圖集＋manifest＋AssetPack＋預覽／QA-01～08／AI 狀態列準備與 from-raw／PixiJS v8 實測／測試 T1–T6 |
