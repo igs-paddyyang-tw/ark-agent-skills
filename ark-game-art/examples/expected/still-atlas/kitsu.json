@@ -1,0 +1,877 @@
+{
+ "frames": {
+  "kitsu_idle_00": {
+   "frame": {
+    "x": 656,
+    "y": 288,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_01": {
+   "frame": {
+    "x": 2,
+    "y": 288,
+    "w": 118,
+    "h": 131
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 73,
+    "w": 118,
+    "h": 131
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_02": {
+   "frame": {
+    "x": 246,
+    "y": 150,
+    "w": 118,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 72,
+    "w": 118,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_03": {
+   "frame": {
+    "x": 122,
+    "y": 288,
+    "w": 118,
+    "h": 131
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 73,
+    "w": 118,
+    "h": 131
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_04": {
+   "frame": {
+    "x": 2,
+    "y": 421,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_05": {
+   "frame": {
+    "x": 246,
+    "y": 551,
+    "w": 122,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 79,
+    "w": 122,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_06": {
+   "frame": {
+    "x": 494,
+    "y": 551,
+    "w": 122,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 80,
+    "w": 122,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_idle_07": {
+   "frame": {
+    "x": 370,
+    "y": 551,
+    "w": 122,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 79,
+    "w": 122,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_hurt_00": {
+   "frame": {
+    "x": 366,
+    "y": 150,
+    "w": 113,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 71,
+    "y": 72,
+    "w": 113,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_hurt_01": {
+   "frame": {
+    "x": 124,
+    "y": 421,
+    "w": 115,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 64,
+    "y": 76,
+    "w": 115,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_hurt_02": {
+   "frame": {
+    "x": 241,
+    "y": 421,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 68,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_hurt_03": {
+   "frame": {
+    "x": 363,
+    "y": 421,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_00": {
+   "frame": {
+    "x": 539,
+    "y": 2,
+    "w": 117,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 62,
+    "y": 66,
+    "w": 117,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_01": {
+   "frame": {
+    "x": 372,
+    "y": 288,
+    "w": 137,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 92,
+    "y": 75,
+    "w": 137,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_02": {
+   "frame": {
+    "x": 511,
+    "y": 288,
+    "w": 143,
+    "h": 129
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 75,
+    "w": 143,
+    "h": 129
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_03": {
+   "frame": {
+    "x": 242,
+    "y": 288,
+    "w": 128,
+    "h": 131
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 111,
+    "y": 73,
+    "w": 128,
+    "h": 131
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_04": {
+   "frame": {
+    "x": 485,
+    "y": 421,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_attack_05": {
+   "frame": {
+    "x": 607,
+    "y": 421,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_00": {
+   "frame": {
+    "x": 268,
+    "y": 681,
+    "w": 134,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 67,
+    "y": 94,
+    "w": 134,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_01": {
+   "frame": {
+    "x": 425,
+    "y": 2,
+    "w": 112,
+    "h": 141
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 78,
+    "y": 35,
+    "w": 112,
+    "h": 141
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_02": {
+   "frame": {
+    "x": 2,
+    "y": 150,
+    "w": 115,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 77,
+    "y": 7,
+    "w": 115,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_03": {
+   "frame": {
+    "x": 2,
+    "y": 551,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 2,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_04": {
+   "frame": {
+    "x": 481,
+    "y": 150,
+    "w": 118,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 16,
+    "w": 118,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_05": {
+   "frame": {
+    "x": 658,
+    "y": 2,
+    "w": 114,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 77,
+    "y": 43,
+    "w": 114,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_06": {
+   "frame": {
+    "x": 404,
+    "y": 681,
+    "w": 137,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 96,
+    "w": 137,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_jump_07": {
+   "frame": {
+    "x": 124,
+    "y": 551,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 76,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_00": {
+   "frame": {
+    "x": 119,
+    "y": 150,
+    "w": 125,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 67,
+    "y": 68,
+    "w": 125,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_01": {
+   "frame": {
+    "x": 142,
+    "y": 2,
+    "w": 131,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 54,
+    "y": 59,
+    "w": 131,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_02": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 138,
+    "h": 146
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 34,
+    "y": 55,
+    "w": 138,
+    "h": 146
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_03": {
+   "frame": {
+    "x": 275,
+    "y": 2,
+    "w": 148,
+    "h": 143
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 9,
+    "y": 61,
+    "w": 148,
+    "h": 143
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_04": {
+   "frame": {
+    "x": 601,
+    "y": 150,
+    "w": 142,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 72,
+    "w": 142,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_05": {
+   "frame": {
+    "x": 618,
+    "y": 551,
+    "w": 133,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 80,
+    "w": 133,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_06": {
+   "frame": {
+    "x": 2,
+    "y": 681,
+    "w": 131,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 83,
+    "w": 131,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  },
+  "kitsu_death_07": {
+   "frame": {
+    "x": 135,
+    "y": 681,
+    "w": 131,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 83,
+    "w": 131,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 206
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9903
+   }
+  }
+ },
+ "animations": {
+  "idle": [
+   "kitsu_idle_00",
+   "kitsu_idle_01",
+   "kitsu_idle_02",
+   "kitsu_idle_03",
+   "kitsu_idle_04",
+   "kitsu_idle_05",
+   "kitsu_idle_06",
+   "kitsu_idle_07"
+  ],
+  "hurt": [
+   "kitsu_hurt_00",
+   "kitsu_hurt_01",
+   "kitsu_hurt_02",
+   "kitsu_hurt_03"
+  ],
+  "attack": [
+   "kitsu_attack_00",
+   "kitsu_attack_01",
+   "kitsu_attack_02",
+   "kitsu_attack_03",
+   "kitsu_attack_04",
+   "kitsu_attack_05"
+  ],
+  "jump": [
+   "kitsu_jump_00",
+   "kitsu_jump_01",
+   "kitsu_jump_02",
+   "kitsu_jump_03",
+   "kitsu_jump_04",
+   "kitsu_jump_05",
+   "kitsu_jump_06",
+   "kitsu_jump_07"
+  ],
+  "death": [
+   "kitsu_death_00",
+   "kitsu_death_01",
+   "kitsu_death_02",
+   "kitsu_death_03",
+   "kitsu_death_04",
+   "kitsu_death_05",
+   "kitsu_death_06",
+   "kitsu_death_07"
+  ]
+ },
+ "meta": {
+  "app": "ark-game-art",
+  "version": "1.0.0",
+  "image": "kitsu.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 814,
+   "h": 804
+  },
+  "scale": "1"
+ }
+}

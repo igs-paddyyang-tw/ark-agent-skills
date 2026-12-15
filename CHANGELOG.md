@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (新 skill ark-game-art 1.0.0 —— 給素材、產新圖：去背／切格／衍生多狀態／換色／PixiJS 圖集／QA)
+
+> Paddy TG 12-16 交付 zip、選 1 收進上游。
+
+- 純色底立繪或連續圖 → 真 alpha 去背（解混色、despill）→ 切格或決定性衍生 idle／hurt／attack／jump／death／bob → 換色變體 → PixiJS v8 圖集（trim＋anchor）＋manifest＋AssetPack＋離線預覽 → QA-01～08；AI 狀態列只準備參考圖、導引圖、提詞
+- 收錄前審查：不連網、不執行外部程式、刪檔限自己的 run 目錄；授權見 references/credits.md（參考 sprite-gen 流程觀念，未複製程式碼）
+- AIPC 實測：T1～T6 通過、範例 still／sheet 兩路 QA pass、真的 PixiJS 8.6.6 解析通過（trim、anchor）；決定性說明改為「同環境逐位元組相同」（換 Pillow／NumPy 版本圖集與 expected 不同位元組，格數與 QA 相同）
+- 分工：向量原創與單圖動作 → ark-svg-animation；像素風 → ark-pixel-animation；點陣素材去背、多狀態、換色 → ark-game-art
+
 ## 2026-12-16 (ark-pixel-animation 1.4.0 —— 對齊 svg 1.6.0：一張圖＋動作 → 像素 PixiJS 動畫)
 
 > Paddy TG 12-16：「ark-pixel-animation 也優化，對齊 svg 優化好的部分，然後做範例」。

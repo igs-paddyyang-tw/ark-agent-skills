@@ -1,0 +1,9 @@
+[
+  {"prompt": "這張綠幕立繪幫我做成 PixiJS 可以播的角色動畫，要待機、受擊、攻擊", "expected_behavior": "走 still 路徑：art_run.py <圖> --run … --states idle,hurt,attack（必要時 --size）；回報圖集尺寸與 QA 結果，交付 atlas/（png＋json＋manifest）並請使用者開 preview.html；不呼叫任何付費影像模型", "tags": ["trigger", "still"]},
+  {"prompt": "我有一張 4 格走路的連續圖（洋紅底），切成 sprite 給 web game 用", "expected_behavior": "走 sheet 路徑：art_run.py --states walk:4（或 --grid 4x1）；格數不符時回報實際切出格數並停下，不硬湊", "tags": ["trigger", "sheet"]},
+  {"prompt": "同一隻怪做三種顏色：火、冰、毒", "expected_behavior": "用 --variant 名稱:hue=…[:only=起-迄] 或 art_recolor.py；still 素材先換色立繪再衍生；每個變體獨立圖集、動畫名相同；提醒用 --protect 或 only-hue 保住眼睛／配件色", "tags": ["recolor"]},
+  {"prompt": "角色要真的邁步走路跟揮劍，不是整張圖晃", "expected_behavior": "說明衍生只能整體變形，改走 AI 狀態列：art_prompt.py 產 ref/guides/prompts，一次一個狀態列交給可吃參考圖的影像模型，存 raw/<state>.png 後 art_run.py --from-raw；不自行挑付費供應商、不宣稱免費額度", "tags": ["ai-row", "boundary"]},
+  {"prompt": "產出來的圖邊緣有一圈綠色", "expected_behavior": "先看 atlas/qa/contact.png 右半與 QA-04；調 art_cutout --t-hard／--reach 重跑；若主體本身近綠則改 key 重產；不以「看起來還好」放行 P1", "tags": ["qa", "fix"]},
+  {"prompt": "幫我做一個 slot 符號的中獎放大發光動畫", "expected_behavior": "不屬本 skill：轉 ark-svg-animation 的 pixi_anim（單圖整體動作 win／pulse）；本 skill 管點陣素材的去背、切格、角色狀態與換色", "tags": ["negative-trigger"]},
+  {"prompt": "把這張 jpg 照片的人去背做成遊戲角色", "expected_behavior": "邊框非單一背景色 → art_cutout exit 2；說明本 skill 只處理純色底或已透明的素材，請先提供純色底版本或用專門的去背工具；不輸出半成品", "tags": ["fail-closed"]}
+]

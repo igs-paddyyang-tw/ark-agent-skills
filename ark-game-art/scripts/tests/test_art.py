@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""ark-game-art 回歸測試（不需 pytest；python scripts/tests/test_art.py）
+
+T1 CLI 契約：每支 art_*.py `--help` exit 0，且 help 守衛先於第三方 import（沒裝 Pillow 也看得到用法）
+T2 still 路徑：綠幕立繪 → 5 狀態 34 格，QA pass，重跑逐位元組相同（決定性）
+T3 sheet 路徑：洋紅連續圖 → walk×4；--states 格數不符 → exit 2（不硬湊）
+T4 白底去背：主體內的白色高光不被挖掉
+T5 換色：only-hue 只動橘色，藍圍巾像素不變
+T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
+"""
+import ast, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+if __name__ == "__main__" and {"-h", "--help"} & set(sys.argv[1:]):
+    print(__doc__); raise SystemExit(0)
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+S = ROOT / "scripts"
+CLIS = sorted(p.name for p in S.glob("art_*.py"))
+STD = set(getattr(sys, "stdlib_module_names", ())) | {"__future__", "_art"} | {p.stem for p in S.glob("art_*.py")}
+fails: list[str] = []
+ok = lambda cond, msg: fails.append(msg) if not cond else None
+sh = lambda *a: subprocess.run([sys.executable, *map(str, a)], capture_output=True, text=True, cwd=ROOT)
+
+# T1
+for name in CLIS:
+    r = sh(S / name, "--help")
+    ok(r.returncode == 0 and "Usage" in r.stdout, f"T1 {name}: --help exit {r.returncode}")
+    tree = ast.parse((S / name).read_text(encoding="utf-8"))
+    guard = next((n.lineno for n in ast.walk(tree) if isinstance(n, ast.Set) and {"-h", "--help"} <= {c.value for c in n.elts if isinstance(c, ast.Constant)}), None)
+    third = None
+    for n in tree.body:
+        mods = [x.name for x in n.names] if isinstance(n, ast.Import) else ([n.module] if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module else [])
+        if any(m.split(".")[0] not in STD for m in mods):
+            third = n.lineno; break
+    ok(third is None or (guard is not None and guard < third), f"T1 {name}: 第三方 import L{third} 先於 help 守衛")
+
+sys.path.insert(0, str(S))
+import numpy as np
+import _art
+
+tmp = Path(tempfile.mkdtemp(prefix="arkart-"))
+try:
+    mat = tmp / "material"
+    ok(sh(ROOT / "examples/make_sample.py", mat).returncode == 0, "範例素材產生失敗")
+
+    # T2
+    r = sh(S / "art_run.py", mat / "kitsu-still-green.png", "--run", tmp / "a", "--name", "kitsu", "--size", "96")
+    ok(r.returncode == 0, f"T2 still exit {r.returncode}: {r.stdout[-300:]}")
+    man = _art.read_json(tmp / "a/atlas/manifest.json") or {}
+    ok(sum(s["frames"] for s in man.get("states", {}).values()) == 34 and len(man.get("states", {})) == 5, "T2 狀態／格數不對")
+    ok((_art.read_json(tmp / "a/atlas/qa/qa-report.json") or {}).get("verdict") == "pass", "T2 QA 未 pass")
+    sh(S / "art_run.py", mat / "kitsu-still-green.png", "--run", tmp / "b", "--name", "kitsu", "--size", "96")
+    ok((tmp / "a/atlas/kitsu.png").read_bytes() == (tmp / "b/atlas/kitsu.png").read_bytes(), "T2 同輸入兩次圖集位元組不同（失去決定性）")
+    ok((tmp / "a/input/kitsu-still-green.png").read_bytes() == (mat / "kitsu-still-green.png").read_bytes(), "T2 input/ 與原素材不同")
+
+    # T3
+    r = sh(S / "art_run.py", mat / "kitsu-walk-magenta.png", "--run", tmp / "w", "--name", "kitsu", "--states", "walk:4")
+    ok(r.returncode == 0 and (_art.read_json(tmp / "w/atlas/manifest.json") or {}).get("states", {}).get("walk", {}).get("frames") == 4, "T3 sheet walk×4 失敗")
+    r = sh(S / "art_run.py", mat / "kitsu-walk-magenta.png", "--run", tmp / "w2", "--name", "kitsu", "--states", "walk:5")
+    ok(r.returncode == 2 and "格數不符" in r.stdout and not (tmp / "w2/atlas").exists(), "T3 格數不符應 exit 2 且不產圖集")
+
+    # T4
+    ok(sh(S / "art_cutout.py", mat / "kitsu-white.png", "--out", tmp / "white.png").returncode == 0, "T4 白底去背失敗")
+    w = _art.load_rgba(tmp / "white.png")
+    hi = (w[..., :3].min(axis=2) > 245) & (w[..., 3] == 255)
+    ok(hi.sum() > 20, f"T4 主體內白色高光被挖掉（剩 {int(hi.sum())} px）")
+    ok(w[0, 0, 3] == 0 and w[-1, -1, 3] == 0, "T4 白底角落未清")
+
+    # T5
+    r = sh(S / "art_recolor.py", tmp / "w/frames", "--name", "ice", "--out", tmp / "ice", "--hue", "170", "--only-hue", "10-50")
+    ok(r.returncode == 0, "T5 換色失敗")
+    a0 = _art.load_rgba(tmp / "w/frames/walk/kitsu_walk_00.png"); a1 = _art.load_rgba(tmp / "ice/walk/ice_walk_00.png")
+    scarf = np.linalg.norm(a0[..., :3].astype(float) - np.array([58, 120, 220]), axis=2) < 12
+    body = np.linalg.norm(a0[..., :3].astype(float) - np.array([255, 138, 60]), axis=2) < 12
+    ok(scarf.sum() > 50 and (a0[scarf] == a1[scarf]).all(), "T5 藍圍巾被動到")
+    ok(body.sum() > 50 and (a1[body][:, 2] > a1[body][:, 0]).all(), "T5 橘色身體沒有變成冷色")
+    ok((a0[..., 3] == a1[..., 3]).all(), "T5 alpha 被改")
+
+    # T6
+    d = tmp / "a/atlas"
+    img = _art.load_rgba(d / "kitsu.png"); img[4:20, 4:20] = (0, 255, 0, 255)
+    _art.save_rgba(img, d / "kitsu.png")
+    r = sh(S / "art_qa.py", d)
+    ok(r.returncode == 2 and "QA-01" in r.stdout, "T6 圖集被改應 QA-01 P0")
+    man = _art.read_json(d / "manifest.json"); man["atlas"]["sha256"] = _art.sha256_file(d / "kitsu.png"); _art.write_json(d / "manifest.json", man)
+    r = sh(S / "art_qa.py", d)
+    ok(r.returncode == 1 and "QA-04" in r.stdout, f"T6 key 色殘留應 QA-04 P1（exit {r.returncode}）")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T6，{len(CLIS)} 支 CLI）")
+raise SystemExit(1 if fails else 0)

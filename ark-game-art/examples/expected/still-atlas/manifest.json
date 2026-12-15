@@ -1,0 +1,64 @@
+{
+ "name": "kitsu",
+ "generator": "ark-game-art 1.0.0",
+ "source": "examples/output/still/cut/kitsu.png",
+ "variant_of": null,
+ "key": "#00FF00",
+ "cell": [
+  268,
+  206
+ ],
+ "anchor": {
+  "x": 0.5,
+  "y": 0.9903
+ },
+ "pixel": false,
+ "atlas": {
+  "image": "kitsu.png",
+  "data": "kitsu.json",
+  "size": [
+   814,
+   804
+  ],
+  "sha256": "346f901c960787cb2d2cd057bb248467adb5cd38e61f648a516afe0c3467a363"
+ },
+ "states": {
+  "idle": {
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "derived": true
+  },
+  "hurt": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "derived": true
+  },
+  "attack": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false,
+   "derived": true
+  },
+  "jump": {
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "derived": true
+  },
+  "death": {
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "derived": true
+  }
+ },
+ "files": [
+  "kitsu.png",
+  "kitsu.json",
+  "manifest.json",
+  "assetpack/kitsu{tps}/",
+  "preview.html"
+ ]
+}

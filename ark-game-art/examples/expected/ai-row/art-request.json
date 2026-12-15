@@ -1,0 +1,27 @@
+{
+ "name": "kitsu",
+ "source": "examples/material/kitsu-still-green.png",
+ "key": "#FF00FF",
+ "key_name": "magenta",
+ "key_scores": {
+  "green": 222.8,
+  "magenta": 229.0,
+  "blue": 137.8,
+  "cyan": 151.0
+ },
+ "cell": 256,
+ "facing": "right",
+ "style": "flat cartoon, bold dark outline",
+ "states": {
+  "walk": {
+   "frames": 6,
+   "motion": "a walk cycle: contact, down, passing, up poses alternating legs, arms swing opposite to legs, last pose flows back into the first",
+   "raw": "raw/walk.png"
+  },
+  "attack": {
+   "frames": 5,
+   "motion": "one melee attack: wind-up, fast strike at full extension, follow-through, recover to the starting stance",
+   "raw": "raw/attack.png"
+  }
+ }
+}
