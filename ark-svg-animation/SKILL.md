@@ -4,13 +4,15 @@ description: |
   原創遊戲向量美術產生器（executor，零相依 ESM，瀏覽器與 node 共用）：① 生物逐格動畫 —— 依「體型＋物種名」產生游動、被捕動畫
   （SVG 字串陣列＋meta：viewBox、錨點、身體框、碰撞參考半徑）；1.1.0 起含 humanoid 側面人形（殭屍 walk 4 格＋dead 2 格，外觀讀使用方外觀表）；② gamekit —— 魚機／slot 必要圖元素（1.0.0：描邊字、底板、撲克符號、WILD／SCATTER 徽章、12 種通用物件（1.2.0 加 5 種工具圖示：放大鏡／文件／骰子／圖表／手把）、符號框、轉輪底／框、面板、圓鈕、背景、JP 牌、Win 橫幅、FG 橫幅、FG／Bonus 進場、倍率標籤、FG 次數板、資訊列、彈窗、載入條、金幣（翻轉／噴發）、彩池跑馬燈；魚機砲台 1～5 級、子彈、網、寶珠、鎖定框、魚潮橫幅、Boss 警示；關鍵字產原創遊戲背景 scene（參考圖只取色：palette.mjs）；kit.json 產生器（ark-web-game wg_pack_assets 直接呼叫）；
   主題 theme、原創向量字形轉 path、flat profile 給 PixiJS Graphics.svg() 直接解析）；
-  ③ trace（1.3.0）—— 使用者自有的連續圖 → 向量逐格動畫；④ slot 美術規範（1.4.0，references/slot-art-guide.md）—— 符號分級對應 gamekit、手機不糊、HUD、驗收清單。同參數逐位元組相同；verify_svg.mjs 守門
+  ③ trace（1.3.0）—— 使用者自有的連續圖 → 向量逐格動畫；④ slot 美術規範（1.4.0，references/slot-art-guide.md）—— 符號分級對應 gamekit、手機不糊、HUD、驗收清單；
+  ⑤ pixi_anim（1.6.0，references/pixi-anim.md）—— 一張圖＋動作（中獎／呼吸／跳動／翻面）→ 逐格 PNG → PixiJS 圖集＋AnimatedSprite 示範頁＋AssetPack 資料夾，全程免費。同參數逐位元組相同；verify_svg.mjs 守門
   （確定性、安全、體積、循環接縫、flat 規則），pixi_check.mjs 用真的 PixiJS 比對形狀。
   用途：素材缺圖補位、Spine 魚替代、新遊戲原創 UI／符號美術、執行期補位。
   使用此 skill 當提及：SVG 動畫、向量動畫、SVG 魚、缺圖補位、素材補位、程式產生美術、生物動畫、魚種動畫、游動動畫、被捕動畫、
   原創向量圖、SVG 產生器、連續圖轉 SVG、Spine 魚替代、骨架魚替代、spritesheet 補位、gamekit、slot 美術、slot 符號、魚機 UI、
   BIG WIN 橫幅、描邊字、向量字形、符號底板、JP 牌、PixiJS Graphics SVG、flat SVG、遊戲背景、關鍵字產背景、參考圖取色、色票、
-  SVG 殭屍、人形角色、倒地動畫、slot 美術規範、符號分級、高分低分符號、畫面糊。
+  SVG 殭屍、人形角色、倒地動畫、slot 美術規範、符號分級、高分低分符號、畫面糊、
+  PixiJS 動畫、AnimatedSprite、sprite 動畫、逐格 PNG、圖集、AssetPack、符號中獎動畫、免費自建動畫、不用 Spine。
   不適用於：像素點陣風格（→ ark-pixel-animation）、slot 驗證台的靜態佔位圖（→ ark-game-proto）、
   正式 Client 骨架與素材打包（→ ark-web-game）、一般網頁 UI 動效（→ ark-frontend-design）。
 metadata:
@@ -20,8 +22,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.5.0"
-  updated: 2026-12-04
+  version: "1.6.0"
+  updated: 2026-12-16
   outputs:
     - { format: data, audience: ai }
     - { format: png, audience: human }
@@ -33,6 +35,7 @@ metadata:
 > 規格／設計／計畫：kiro-cli `docs/specs/ark-svg-animation-spec.md`、`docs/designs/ark-svg-animation-design.md`、`docs/plans/ark-svg-animation-plan.md`。
 > gamekit 升級計畫：kiro-cli `docs/plans/ark-svg-animation-gamekit-plan.md`（M5～M8 全部 ✅；1.0.0 起 active，造型改變照 semver 升 minor）。
 > **手上有連續圖要轉向量動畫：`references/trace.md`**（圖檔軌，1.3.0）。
+> **一張圖做成 PixiJS 動畫（逐格 PNG → 圖集 → AnimatedSprite，免費）：`references/pixi-anim.md`**（1.6.0）。
 > **做老虎機盤面與 HUD：`references/slot-art-guide.md`**（美術規範，1.4.0：符號分級 → `frame`／`royal`／`badge`、手機不糊、驗收清單）。
 > 使用方怎麼接：`references/consumer-contract.md`；體型與參數：`references/archetypes.md`；新增物種：`references/species-registry.md`；**gamekit：`references/gamekit.md`**；**背景：`references/scene.md`**。
 
@@ -101,6 +104,8 @@ node $S/gamekit.mjs --config kit.json --out art/ [--only a,b] [--list] [--profil
 node $S/gamekit.mjs list                                               # gamekit 的 kind 與 theme
 node $S/trace.mjs --image storyboard.png --out out/ --name cat [--sheet]   # 圖檔軌：連續圖 → 逐格 SVG＋anim.svg＋spritesheet（見 references/trace.md）
 node $S/trace.mjs --check out/                                         # 圖檔軌守門：安全、結構、viewBox 一致、非空白、體積
+node $S/pixi_anim.mjs --kind badge --spec '{"type":"wild"}' --motion win --out out/wild [--pixi pixi.min.js]   # 一張圖＋動作 → 逐格 PNG＋圖集＋AnimatedSprite 示範頁（見 references/pixi-anim.md）
+node $S/pixi_anim.mjs --check out/wild [--pixi pixi.min.js]              # 圖集＝JSON、每邊 ≤ 4096、非空白、有動、真的 PixiJS 讀得進
 node $S/palette.mjs --image ref.jpg [--json]                           # 參考圖 → 色票（只取色，給 scene 的 palette）
 node $S/gamekit.mjs preview --out kit.html [--profile texture|flat]    # 全部 kind × 4 theme
 ARK_SVGA_PIXI=node_modules/pixi.js/dist/pixi.min.js node $S/pixi_check.mjs   # flat 輸出：PixiJS 與瀏覽器形狀比對
@@ -140,6 +145,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.6.0 | 2026-12-16 | 新 `pixi_anim.mjs`＋`references/pixi-anim.md`（PixiJS 免費自建動畫 SOP）：來源 gamekit／自己的 SVG／自己的 PNG，動作 `win`／`pulse`／`bounce`／`flip` → 逐格 PNG、圖集（TexturePacker hash，多列排版每邊 ≤ 4096——一列 8396 px 在 GPU 上整張變黑，實測抓到）、AssetPack `{tps}` 資料夾、PixiJS v8 `AnimatedSprite` 示範頁（`preferWorkers: false`）；`--check` 驗尺寸、上限、非空白、有動、真的 PixiJS 解析；零相依 PNG 編碼；既有輸出逐位元組不變；測試 +5（Paddy 12-16） |
 | 1.5.0 | 2026-12-06 | `icon` 加 5 種年節題材圖示 `yuanbao`（元寶）／`lantern`（燈籠）／`firecracker`（爆竹）／`cash`（銅錢）／`orange`（橘子）（aidev 捕魚福星高分符號回貢，原本以金條／寶箱／鈴代替）；`ICON_ADDED` 標 1.5.0、舊 17 種逐位元組不變；新圖示鎖 `snapshot-1.5.0-icons.json`；測試 +4（88 項） |
 | 1.4.0 | 2026-12-04 | 新 `references/slot-art-guide.md` 老虎機向量美術規範：符號分級（高分 `frame` 金／銀／銅框、低分 `royal` 不加底板、WILD／SCATTER `badge` 形狀區隔）、PixiJS 手機不糊（`resolution`＋`autoDensity`、轉貼圖用顯示尺寸 × resolution）、HUD 版面、驗收清單（2／3 倍解析度截圖、剪影圖）；來源 slot-bot 宙斯試做＋業界文章；程式與輸出不變 |
 | 1.3.0 | 2026-12-04 | 圖檔軌 `trace.mjs`（零相依核心 `traceStoryboard`，瀏覽器與 node 共用）：連續圖 → 向量逐格動畫。格數自動偵測（純色底看留白、場景底看分隔線）、`key` 去背或保留場景、挑色保留小面積醒目色、每色描自己的區域並向後畫的顏色墊 2 px（不露縫）、`--erase` 抹格號、`--order` 重排、`--sheet` 出 PixiJS spritesheet、`--check` 守門；規範 1 改為「產生器不讀圖，trace 是唯一讀圖入口」；`sheet.mjs` 匯出 `render`；生物與 gamekit 輸出逐位元組不變（11-19 原為 1.1.0 patch，遺失後 12-04 依交付包補回、順延 1.3.0；`VERSION` 仍為 1.0.0，trace 另有 `TRACE_VERSION`）；測試 68 項 |

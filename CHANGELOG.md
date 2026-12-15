@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (ark-svg-animation 1.6.0 —— PixiJS 免費自建動畫：一張圖 → 逐格 PNG → 圖集 → AnimatedSprite)
+
+> Paddy TG 12-16：「在 PixiJS 下免費自建動畫，產 PNG 再產動畫」選 1，示範做完整合進 skill 當 SOP 與 reference、腳本化。
+
+- 新 `scripts/pixi_anim.mjs`：來源 gamekit（`--kind`）／自己的 SVG／自己的 PNG；動作 `win`／`pulse`／`bounce`／`flip`；產逐格 PNG、TexturePacker hash 圖集、AssetPack `{tps}` 資料夾、PixiJS v8 `AnimatedSprite` 示範頁；`--check` 驗圖集＝JSON、每邊 ≤ 4096、非空白、有動、真的 PixiJS 讀得進
+- 新 `references/pixi-anim.md`：SOP、在專案裡播的程式片段、AssetPack 接法、驗收與排錯（黑方塊＝圖集超過 GPU 上限）
+- 實測：WILD 符號 4 種動作各 12 格、PixiJS 8.6.6 播放截圖正常；一列排版 8396 px 會整張變黑 → 改多列（3496×2096）
+- 既有物種與 gamekit 輸出逐位元組不變；skill 測試 95 passed、1 skipped（既有：缺 aidev zombiegen.js）
+
 ## 2026-12-10 (ark-pixel-animation 1.3.1、ark-pdf-tool 1.0.2 —— 沒裝 Pillow 也能 `--help`；上游測試改載 ark-skills-sync)
 
 > Paddy TG 12-10 選 1。上游 `scripts/tests` 原本 29 failed＋8 errors：23＋8 是測試還在載 ark-skills-align 轉呼檔（`07edbf4` 已修），剩 6 支 `--help` 缺 Pillow 回 2。
