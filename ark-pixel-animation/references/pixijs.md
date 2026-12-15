@@ -11,3 +11,7 @@
 - `pixels()`：`renderAt` 後 `app.render()`，再用 `app.canvas` 畫到暫存 2D canvas 取 `getImageData`（需 `preserveDrawingBuffer:true`）。
 - 驗收腳本不用改。
 - 離線環境載不到 CDN → 改用 Canvas 2D 範本，不要自行下載或內嵌 pixi.js。
+
+## 播 sprite sheet（1.4）
+
+圖集（`spritesheet.json`）在 PixiJS 用 `AnimatedSprite` 播，做法與檢查見 `references/pixi-anim.md`：`TextureStyle.defaultOptions.scaleMode = 'nearest'`、整數倍放大、圖集每邊 ≤ 4096。

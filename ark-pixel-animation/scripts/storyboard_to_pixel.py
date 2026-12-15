@@ -217,6 +217,7 @@ for C, M in canvas:
 
 checks = px.export_all(frames, pal, a.fps, out, a.name, a.bg, sheet_cols=min(len(frames), 8))
 if not 8 <= a.fps <= 12: warn.append(f'FPS={a.fps} 不在 8–12（verify_pixel.py 會標記）')
+if max(checks['sheet_size']) > 4096: warn.append(f'spritesheet {checks["sheet_size"]} 超過 4096，手機 GPU 上整張會變黑 → 減格數或降 --height')
 if checks['identical_neighbors']: warn.append(f'影格 {checks["identical_neighbors"]} 與下一格完全相同')
 if checks['median_step_diff'] and checks['seam_diff'] > checks['median_step_diff'] * 2.5:
     warn.append(f'循環接縫差異 {checks["seam_diff"]} 明顯大於格間差異 {checks["median_step_diff"]}，最後一格可能接不回第一格')

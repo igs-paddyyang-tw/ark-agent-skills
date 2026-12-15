@@ -148,6 +148,7 @@ def export_all(frames, pal, fps, out, name='loop', bg='#0b0b10', sheet_cols=None
         'colors_used': len(used), 'palette': len(pal), 'in_palette': all(0 <= u < len(pal) for u in used),
         'identical_neighbors': same, 'seam_diff': round(seam, 4), 'median_step_diff': round(float(np.median(step)) if step else 0, 4),
         'svg_bytes': svg_bytes,
+        'sheet_size': list(Image.open(out / 'spritesheet.png').size),   # 1.4.0：每邊要 ≤ 4096（手機 GPU 上限；超過整張變黑）
     }
 
 

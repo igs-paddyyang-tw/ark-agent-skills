@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (ark-pixel-animation 1.4.0 —— 對齊 svg 1.6.0：一張圖＋動作 → 像素 PixiJS 動畫)
+
+> Paddy TG 12-16：「ark-pixel-animation 也優化，對齊 svg 優化好的部分，然後做範例」。
+
+- 新 `scripts/pixel_anim.py`：`--demo wild｜coin｜gem`（內建原創像素符號；WILD 用 5 列像素字由程式產生）或 `--image`（縮放＋量化，不描形）；動作 `win`／`pulse`／`bounce`／`flip`（整數像素、只用色盤色）；產物沿用 `export_all`＋AssetPack `{tps}` 資料夾＋PixiJS v8 `AnimatedSprite` 示範頁（nearest）；`--check` 驗圖集＝JSON、每邊 ≤ 4096、色盤、非空白、有動、真的 PixiJS 解析（playwright）
+- 新 `references/pixi-anim.md`；`references/pixijs.md` 補播 sprite sheet；`sheet_export.export_all` 回報 `sheet_size`，`storyboard_to_pixel.py` 超過 4096 會警告
+- 實測：wild／coin／gem × 4 動作全過 `--check`＋PixiJS 8.6.6 解析＋`verify_pixel.py`；翻面原本取邊緣欄會變空白格，改取中心欄
+- 測試 33 passed（新增 6；AIPC 補裝 playwright 後原本的環境失敗也過了）
+
 ## 2026-12-16 (ark-svg-animation 1.6.0 —— PixiJS 免費自建動畫：一張圖 → 逐格 PNG → 圖集 → AnimatedSprite)
 
 > Paddy TG 12-16：「在 PixiJS 下免費自建動畫，產 PNG 再產動畫」選 1，示範做完整合進 skill 當 SOP 與 reference、腳本化。

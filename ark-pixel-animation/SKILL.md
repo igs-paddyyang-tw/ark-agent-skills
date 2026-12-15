@@ -6,9 +6,12 @@ description: |
   1.1 起另有 sprite sheet 模式：名字 → 原創 Q 版角色 112×96 sheet（3 方向 × 7 格，pixel-agents 相容）＋ manifest，verify_sheet.py 驗收。
   1.2 起另有圖檔軌：使用者自有的角色連續圖（分鏡圖、sprite sheet 圖檔）→ 自動切格、去背或保留場景、統一色盤 → sprite sheet（PixiJS JSON）＋逐像素相同的向量動畫 SVG＋單檔預覽。
   1.3 起附 slot 像素美術規範（references/slot-art-guide.md）：手機不糊（裝置像素比渲染）、符號分級（高分框牌／低分縮小／WILD、SCATTER 最醒目）、HUD 像素字、驗收清單。
+  1.4 起一張圖＋動作 → 像素 PixiJS 動畫（pixel_anim.py，references/pixi-anim.md；對齊 ark-svg-animation 1.6.0）：win／pulse／bounce／flip、
+  逐格 PNG＋圖集（每邊 ≤ 4096）＋AssetPack 資料夾＋AnimatedSprite 示範頁（nearest），內建原創 wild／coin／gem 示範符號。
   使用此 skill 當提及：像素動畫、pixel art 動畫、點陣動畫、8-bit／16-bit 風、復古遊戲角色動作、sprite 循環動畫、像素角色、點陣角色待機動畫、
   sprite sheet、角色圖集、Q 版像素角色、辦公室角色、agent 頭像像素圖、分鏡圖轉像素動畫、連續圖轉 sprite sheet、圖檔像素化、
-  slot 像素美術規範、像素 slot 符號、符號分級、畫面糊、像素 HUD、像素字。
+  slot 像素美術規範、像素 slot 符號、符號分級、畫面糊、像素 HUD、像素字、
+  PixiJS 像素動畫、AnimatedSprite、像素符號中獎動畫、金幣翻面、圖集、AssetPack、一張圖做動畫、免費自建動畫。
   不適用於：一般網頁 UI 動效與前端介面（→ ark-frontend-design）、slot 機率雛型與演出（→ ark-game-proto）、
   正式遊戲 Client 與素材打包（→ ark-web-game）、數據圖表與儀錶板（→ ark-html-dashboard）。
 metadata:
@@ -18,8 +21,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.3.1"
-  updated: 2026-12-10
+  version: "1.4.0"
+  updated: 2026-12-16
   outputs:
     - { format: html, audience: human }
     - { format: png, audience: human }
@@ -46,6 +49,8 @@ metadata:
 | `references/motion-guide.md` | 動作設計守則、分鏡表格式 |
 | `references/prompt-template.md` | 給使用者的提詞範本 |
 | `references/slot-art-guide.md` | **老虎機像素美術規範**（1.3）：清晰度、符號分級、HUD、驗收清單 |
+| `scripts/pixel_anim.py` | **一張圖＋動作**（1.4）：`--demo wild｜coin｜gem` 或 `--image` → 逐格 PNG、圖集、AssetPack 資料夾、AnimatedSprite 示範頁；`--check` 驗收 |
+| `references/pixi-anim.md` | 上面那支的 SOP：參數、產物、在 PixiJS 播、驗收與排錯 |
 
 ## 鐵律（每支動畫都必須遵守）
 
@@ -174,6 +179,17 @@ python3 scripts/verify_pixel.py out/preview.html --out out/shots --step 0.125   
 1. **畫面糊先查渲染**：畫布要照裝置像素比渲染（PixiJS `resolution`＋`autoDensity`），只設最近鄰不夠
 2. **一眼分高低分**：高分加分級框牌（金 → 銀 → 銅）、低分 A～9 不加底牌且縮小、WILD／SCATTER 最亮且形狀最不同
 3. **在實際格子大小驗**：剪影圖＋遊戲內 2、3 倍解析度截圖，用 Read 親自看
+
+## 一張圖做 PixiJS 動畫（1.4）
+
+要讓一個符號或道具在 PixiJS 裡動起來（中獎、呼吸、跳動、翻面），讀 `references/pixi-anim.md`：
+
+```bash
+python3 scripts/pixel_anim.py --demo wild --motion win --out out/wild [--pixi pixi.min.js]
+python3 scripts/pixel_anim.py --check out/wild [--pixi pixi.min.js]
+```
+
+圖集每邊不得超過 4096（超過在手機 GPU 上整張變黑）；PixiJS 一定要 `nearest`、整數倍放大。
 
 ## `window.__pixel` 契約
 
