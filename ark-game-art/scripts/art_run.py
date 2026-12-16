@@ -5,6 +5,7 @@ Usage:
     python art_run.py <素材.png> --run <run_dir> --name <id> [--mode auto|still|sheet]
                       [--states ...] [--grid CxR] [--pixel] [--size N] [--facing right|left] [--key auto|#RRGGBB]
                       [--variant 名稱:hue=160[:only=10-50] ...] [--align bottom|center] [--recipes my.json]
+                      [--derive hit,death]   # sheet：切格後再從第 1 格衍生這些狀態，合成一份圖集（1.2.0）
     python art_run.py --from-raw <run_dir>        # AI 狀態列路徑：raw/<state>.png（art_prompt.py 準備的）→ 圖集
 
 模式：
@@ -28,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _art  # noqa: E402
-import art_cutout, art_derive, art_pack, art_qa, art_recolor, art_slice  # noqa: E402
+import art_cutout, art_derive, art_merge, art_pack, art_qa, art_recolor, art_slice  # noqa: E402
 
 
 def _variant_kw(v: str):
@@ -127,9 +128,21 @@ def main() -> int:
             m = art_derive.run(cut, frames, name, **dkw)
             rederive = (cut, dkw)
         else:
-            m = art_slice.run(cut, frames, name, art_slice.parse_states(states) if states else None, grid=grid, align=opt("--align", "bottom"))
+            sheet_dir = run / "frames-sheet" if "--derive" in a else frames
+            if sheet_dir.exists() and sheet_dir != frames:
+                shutil.rmtree(sheet_dir)
+            m = art_slice.run(cut, sheet_dir, name, art_slice.parse_states(states) if states else None, grid=grid, align=opt("--align", "bottom"))
             if "--pixel" in a:
-                m["pixel"] = True; _art.write_json(frames / "frames.json", m)
+                m["pixel"] = True; _art.write_json(sheet_dir / "frames.json", m)
+            if "--derive" in a:   # 1.2.0：切格（例：游動）＋從第 1 格衍生（例：受擊、死亡）→ 合成一份
+                first = next(iter(m["states"].values()))
+                still = sheet_dir / next(iter(m["states"])) / (first.get("files") or sorted(p.name for p in (sheet_dir / next(iter(m["states"]))).glob("*.png")))[0]
+                derive_dir = run / "frames-derive"
+                if derive_dir.exists():
+                    shutil.rmtree(derive_dir)
+                art_derive.run(still, derive_dir, name, states=tuple(opt("--derive").split(",")), facing=opt("--facing", "right"),
+                               pixel="--pixel" in a, recipes_path=opt("--recipes"))
+                m = art_merge.run([sheet_dir, derive_dir], frames, name)
         print("✅ 逐格 " + "、".join(f"{k}×{v['frames']}" for k, v in m["states"].items()))
         return _finish(run, frames, st.get("key"), variants, rederive=rederive)
     except (ValueError, FileNotFoundError) as e:

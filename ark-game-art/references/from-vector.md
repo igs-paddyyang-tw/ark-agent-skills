@@ -50,3 +50,28 @@ python3 $GA/scripts/art_pixi_check.py runs/yuanbao/atlas --pixi node_modules/pix
 2. **QA 不過不要調門檻硬過**：先看 contact.png 右半 key 色底，殘留的是不是素材本身的半透明部分。
 3. **換色只對有彩度的部分**：`sat=0.08` 做銀色款，黑線與白色高光不動；金色系做銅色用 `hue=-15:sat=0.8:val=0.85` 起手再看。
 4. 圖集交付前 `art_pixi_check.py`；相對路徑 1.0.1 起可用。
+
+## 魚種（1.2.0；12-16 參考海王魚機分級驗證 19 種原創魚）
+
+| 分級（參考） | 本次用的原創物種（ark-svg-animation） |
+|---|---|
+| 小魚 | NEMO、BUTTERFLY、GURNARD、FLAT_FISH |
+| 中魚 | PUFFER_FISH、LION_FISH、ANGLER_FISH、SEA_TURTLE、LOBSTER、OCTOPUS |
+| 大魚 | SAIL_FISH、SHARK、MANTARAY、KILLER_WHALE |
+| 功能蟹 | BOMB_CRAB、DRILL_CRAB、LASER_CRAB、WHEEL_CRAB |
+| Boss | FIRE_DRAGON |
+
+只參考「分級與定位」，不描任何現有遊戲的圖。
+
+```bash
+# ① 游動連續圖（透明底）：svg 的 swim 格橫排
+node $SV/export_png.mjs --creature SHARK --length 240 --strip --out src/SHARK-strip.png
+# ② 切格游動＋從第 1 格衍生受擊、死亡 → 一份圖集
+python3 $GA/scripts/art_run.py src/SHARK-strip.png --run runs/SHARK --name SHARK --states swim:4 \
+  --derive hit,death --recipes $GA/recipes/fish.json
+```
+
+判準：
+1. **蟹類朝上出圖**（`export_png --creature` 對 `*_CRAB` 預設 `up`）；朝右時身體轉 90°，QA 不會擋，只有看 contact.png 才發現。
+2. 名稱打錯 svg 會畫成預設魚形——`export_png --creature` 會回報「不在物種登錄表」並 exit 1。
+3. 一隻魚一份圖集：游動用 svg 原本的身體擺動（切格），受擊、死亡用衍生；`--derive` 以 anchor 對齊合併，client 只要切 `animations.swim／hit／death`。

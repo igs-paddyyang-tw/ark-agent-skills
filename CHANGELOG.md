@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (ark-svg-animation 1.8.0、ark-game-art 1.2.0 —— 魚種：生物匯出＋切格衍生合成一份圖集)
+
+> Paddy TG 12-16：參考海王魚機驗證 game-art 產各種魚種 → 選 3（配方＋判準入 skill、切格與衍生合成一份圖集）。
+
+- ark-svg-animation 1.8.0：`export_png --creature`（立繪／`--strip` 游動連續圖；蟹類預設朝上；未登錄名稱 exit 1）
+- ark-game-art 1.2.0：新 `art_merge.py`、`art_run --derive hit,death`（anchor 對齊合成一份圖集）、`recipes/fish.json`；`from-vector.md` 魚種章節
+- 驗證：19 種原創魚（小魚／中魚／大魚／功能蟹／Boss）38／38 QA pass、PixiJS 8.6.6 解析 38／38；game-art T1～T8（T8 反證）、svg 98 passed／1 skipped（既有）
+- 判準：蟹類朝右會轉 90° 且 QA 擋不到 → 一律朝上；名稱打錯會畫預設魚形 → 匯出時擋
+
 ## 2026-12-16 (ark-svg-animation 1.7.0、ark-game-art 1.1.0 —— 向量原創符號 → 多狀態圖騰 SOP)
 
 > Paddy TG 12-16 選 1：把「svg 產素材 → game-art 做動作」寫成 SOP 加進兩個 skill。

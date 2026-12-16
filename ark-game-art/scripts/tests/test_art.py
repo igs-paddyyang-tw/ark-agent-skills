@@ -8,6 +8,7 @@ T4 白底去背：主體內的白色高光不被挖掉
 T5 換色：only-hue 只動橘色，藍圍巾像素不變
 T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
 T7 配方：art_run --recipes recipes/slot-symbol.json → idle／win／land 三狀態 QA pass；不存在的狀態 → exit 2
+T8 合併：連續圖 walk×4 ＋ --derive hit,death（recipes/fish.json）→ 一份圖集三狀態 QA pass；art_merge 狀態名重複 → exit 2
 """
 import ast, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -88,6 +89,14 @@ try:
            "--recipes", ROOT / "recipes/slot-symbol.json")
     ok(r.returncode == 2, f"T7 未知狀態應 exit 2（exit {r.returncode}）")
 
+    # T8
+    r = sh(S / "art_run.py", mat / "kitsu-walk-magenta.png", "--run", tmp / "r8", "--name", "kw", "--states", "walk:4",
+           "--derive", "hit,death", "--recipes", ROOT / "recipes/fish.json")
+    m8 = _art.read_json(tmp / "r8/atlas/manifest.json") or {}
+    ok(r.returncode == 0 and sorted(m8.get("states", {})) == ["death", "hit", "walk"], f"T8 合併應一份圖集三狀態（exit {r.returncode}）")
+    r = sh(S / "art_merge.py", tmp / "r8/frames-sheet", tmp / "r8/frames-sheet", "--out", tmp / "r8/dup")
+    ok(r.returncode == 2 and "同時出現" in r.stdout, f"T8 狀態名重複應 exit 2（exit {r.returncode}）")
+
     # T6
     d = tmp / "a/atlas"
     img = _art.load_rgba(d / "kitsu.png"); img[4:20, 4:20] = (0, 255, 0, 255)
@@ -100,5 +109,5 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T7，{len(CLIS)} 支 CLI）")
+print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T8，{len(CLIS)} 支 CLI）")
 raise SystemExit(1 if fails else 0)

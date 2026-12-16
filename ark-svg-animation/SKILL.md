@@ -23,7 +23,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.7.0"
+  version: "1.8.0"
   updated: 2026-12-16
   outputs:
     - { format: data, audience: ai }
@@ -107,6 +107,7 @@ node $S/trace.mjs --image storyboard.png --out out/ --name cat [--sheet]   # 圖
 node $S/trace.mjs --check out/                                         # 圖檔軌守門：安全、結構、viewBox 一致、非空白、體積
 node $S/pixi_anim.mjs --kind badge --spec '{"type":"wild"}' --motion win --out out/wild [--pixi pixi.min.js]   # 一張圖＋動作 → 逐格 PNG＋圖集＋AnimatedSprite 示範頁（見 references/pixi-anim.md）
 node $S/export_png.mjs --kind icon --spec '{"name":"yuanbao"}' --out src/yuanbao.png [--size 256]   # 透明底 PNG（--batch list.json --out-dir 批次），交 ark-game-art 做多狀態
+node $S/export_png.mjs --creature SHARK --length 240 --strip --out src/SHARK-strip.png   # 生物：立繪或 --strip 游動連續圖（蟹類預設朝上、名稱未登錄 exit 1）
 node $S/pixi_anim.mjs --check out/wild [--pixi pixi.min.js]              # 圖集＝JSON、每邊 ≤ 4096、非空白、有動、真的 PixiJS 讀得進
 node $S/palette.mjs --image ref.jpg [--json]                           # 參考圖 → 色票（只取色，給 scene 的 palette）
 node $S/gamekit.mjs preview --out kit.html [--profile texture|flat]    # 全部 kind × 4 theme
@@ -147,6 +148,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.8.0 | 2026-12-16 | `export_png.mjs --creature`：生物立繪（swim 第 0 格）或 `--strip` 游動連續圖 → 透明底，交 ark-game-art 切格＋衍生；`*_CRAB` 預設朝上（朝右會轉 90°）、未登錄名稱回報 fallback 並 exit 1；19 種原創魚驗證；測試 +1 |
 | 1.7.0 | 2026-12-16 | 新 `export_png.mjs`：gamekit 素材 → 透明底 PNG（四邊留白、有 alpha、非空白守門；`--batch`）；向量素材給 ark-game-art 前一律透明底（綠幕會染到半透明陰影，12-16 元寶實測）；測試 +2（貼邊反證）|
 | 1.6.0 | 2026-12-16 | 新 `pixi_anim.mjs`＋`references/pixi-anim.md`（PixiJS 免費自建動畫 SOP）：來源 gamekit／自己的 SVG／自己的 PNG，動作 `win`／`pulse`／`bounce`／`flip` → 逐格 PNG、圖集（TexturePacker hash，多列排版每邊 ≤ 4096——一列 8396 px 在 GPU 上整張變黑，實測抓到）、AssetPack `{tps}` 資料夾、PixiJS v8 `AnimatedSprite` 示範頁（`preferWorkers: false`）；`--check` 驗尺寸、上限、非空白、有動、真的 PixiJS 解析；零相依 PNG 編碼；既有輸出逐位元組不變；測試 +5（Paddy 12-16） |
 | 1.5.0 | 2026-12-06 | `icon` 加 5 種年節題材圖示 `yuanbao`（元寶）／`lantern`（燈籠）／`firecracker`（爆竹）／`cash`（銅錢）／`orange`（橘子）（aidev 捕魚福星高分符號回貢，原本以金條／寶箱／鈴代替）；`ICON_ADDED` 標 1.5.0、舊 17 種逐位元組不變；新圖示鎖 `snapshot-1.5.0-icons.json`；測試 +4（88 項） |
