@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-16 (ark-game-art 1.3.0 —— 素材表依輪廓切＋SOP／提詞／範例圖收進 skill)
+
+> Paddy TG 12-16：Q 版魚種表（重出純綠底）→ 112 隻；「這些 SOP、提詞和自創圖都整理到 skill 當參考」。
+
+- 新 `scripts/art_split.py`：很多角色一張圖 → 依輪廓切成每隻一張透明 PNG＋`split.json`（面板／列／欄；`--split-x` 分面板、`--join` 併斷開部件）
+- `recipes/fish.json` 加 `swim`（搖擺浮動 8 格循環）
+- 新 references：`q-sheet-workflow.md`（112 隻實例與判準）、`prompts.md`（重出純綠底、Q 版魚種表、單一立繪、底色選擇）、`gallery.md`；新 `examples/gallery/`（圖騰、19 種原創魚、112 隻 Q 版魚縮圖與動圖）、`examples/material/qfish-sheet-green.jpg`（Paddy 提供，AI 產圖，僅供範例）
+- 驗證：Q 版 112／112 QA pass、PixiJS 解析 112／112；測試 T1～T9（T9：交錯排列表 art_slice 只切 3 格、art_split 切 6 個）
+
 ## 2026-12-16 (ark-svg-animation 1.8.0、ark-game-art 1.2.0 —— 魚種：生物匯出＋切格衍生合成一份圖集)
 
 > Paddy TG 12-16：參考海王魚機驗證 game-art 產各種魚種 → 選 3（配方＋判準入 skill、切格與衍生合成一份圖集）。

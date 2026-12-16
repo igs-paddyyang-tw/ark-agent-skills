@@ -18,7 +18,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.2.0"
+  version: "1.3.0"
   updated: 2026-12-16
   outputs:
     - { format: png, audience: human }
@@ -66,9 +66,14 @@ metadata:
 | `references/derive-recipes.md` | 衍生參數表、內建配方、自訂狀態 | 要新狀態或調手感 |
 | `references/ai-row-workflow.md` | AI 狀態列為什麼這樣做、key 選法、產完怎麼看、常見修法 | 走 AI 路徑前 |
 | `references/from-vector.md` | **向量原創符號 → 多狀態圖騰**（ark-svg-animation `export_png.mjs` → 本 skill）：步驟、配方、踩過的坑 | 做老虎機圖騰時 |
+| `scripts/art_split.py` | **素材表依輪廓切**（1.3.0）：很多角色一張圖 → 每個角色一張透明 PNG＋`split.json`（面板／列／欄） | AI 圖鑑表、排得不整齊的素材表 |
 | `scripts/art_merge.py` | 多個 frames 目錄（切格＋衍生）以 anchor 對齊合成一份（1.2.0；`art_run --derive` 會自動呼叫） | 一隻魚只要一份圖集 |
-| `recipes/fish.json` | 魚機配方：hit（閃白泛紅後退）／death（旋轉縮小變金淡出） | 魚種受擊、死亡 |
+| `recipes/fish.json` | 魚機配方：swim（搖擺浮動，1.3.0）／hit（閃白泛紅後退）／death（旋轉縮小變金淡出） | 魚種游動、受擊、死亡 |
 | `recipes/slot-symbol.json` | 老虎機符號配方：idle（呼吸）／win（放大閃白搖擺）／land（落下回彈） | `art_run.py --recipes` |
+| `references/q-sheet-workflow.md` | AI 素材表 → 每隻一份圖集（112 隻 Q 版魚實例、判準） | 拿到一整張素材表時 |
+| `references/prompts.md` | 產素材的提詞集（重出純綠底、Q 版魚種表、單一立繪、底色怎麼選） | 請影像模型產素材前 |
+| `references/gallery.md` | 範例成果與做法對照（圖騰、19 種原創魚、112 隻 Q 版魚） | 找參考、對照效果 |
+| `examples/gallery/` | 上面那些成果的縮圖與動圖 | 看效果 |
 | `references/credits.md` | 參考來源（sprite-gen 流程觀念，未複製程式碼）與授權 | 對外說明時 |
 | `examples/` | `make_sample.py`（原創範例角色）、`material/` 三張素材、`demo.sh`、`expected/` 預期產物 | 第一次用、對照結果 |
 
@@ -156,6 +161,7 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.3.0 | 2026-12-16 | 新 `art_split.py`（素材表依輪廓切，面板／列／欄命名，`--join`、`--split-x`）；`recipes/fish.json` 加 `swim`；新 `references/q-sheet-workflow.md`、`prompts.md`、`gallery.md` 與 `examples/gallery/`、`examples/material/qfish-sheet-green.jpg`（Paddy 提供）；112 隻 Q 版魚實測 QA／PixiJS 112／112；測試 T9（投影切格只切出 3 格的交錯表，art_split 切出 6 個）|
 | 1.2.0 | 2026-12-16 | 新 `art_merge.py`＋`art_run --derive`：切格（游動）＋衍生（受擊、死亡）合成一份圖集；新 `recipes/fish.json`；`from-vector.md` 加魚種章節（ark-svg-animation 1.8.0 `export_png --creature`、蟹類朝上）；19 種原創魚驗證 38／38 QA pass、PixiJS 解析全過；測試 T8（已反證）|
 | 1.1.0 | 2026-12-16 | `art_run.py --recipes`（still 路徑自訂配方，換色變體同配方重衍生）；新 `recipes/slot-symbol.json`（idle／win／land）與 `references/from-vector.md`（ark-svg-animation `export_png.mjs` → 多狀態圖騰 SOP）；測試 T7（三狀態 QA pass、未知狀態 exit 2，已反證）|
 | 1.0.1 | 2026-12-16 | `art_pixi_check.py` 圖集路徑給相對路徑時崩潰（`as_uri` 只吃絕對路徑）→ 先轉絕對；kiro-bot 做圖騰時抓到 |

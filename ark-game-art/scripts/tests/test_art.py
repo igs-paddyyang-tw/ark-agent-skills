@@ -9,6 +9,7 @@ T5 換色：only-hue 只動橘色，藍圍巾像素不變
 T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
 T7 配方：art_run --recipes recipes/slot-symbol.json → idle／win／land 三狀態 QA pass；不存在的狀態 → exit 2
 T8 合併：連續圖 walk×4 ＋ --derive hit,death（recipes/fish.json）→ 一份圖集三狀態 QA pass；art_merge 狀態名重複 → exit 2
+T9 依輪廓切：交錯排列的 6 個角色（投影切格會黏成一格）→ art_split 切出 6 個、列欄正確；--min-px 過大 → exit 2
 """
 import ast, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -97,6 +98,22 @@ try:
     r = sh(S / "art_merge.py", tmp / "r8/frames-sheet", tmp / "r8/frames-sheet", "--out", tmp / "r8/dup")
     ok(r.returncode == 2 and "同時出現" in r.stdout, f"T8 狀態名重複應 exit 2（exit {r.returncode}）")
 
+    # T9
+    from PIL import Image, ImageDraw
+    sheet = Image.new("RGB", (260, 150), (0, 255, 0)); dr = ImageDraw.Draw(sheet)
+    for r in range(2):
+        for c in range(3):
+            x, y = 30 + c * 80 + (r * 25), 35 + r * 60 + (c * 12)          # 交錯：列與欄的投影都會重疊
+            dr.ellipse((x - 24, y - 20, x + 24, y + 20), fill=(220, 60 + 40 * c, 40 + 80 * r), outline=(30, 20, 20), width=3)
+    sheet.save(tmp / "grid.png")
+    r = sh(S / "art_slice.py", tmp / "grid.png", "--out", tmp / "r9s", "--name", "g", "--state", "all")
+    r = sh(S / "art_split.py", tmp / "grid.png", "--out", tmp / "r9", "--key", "#00FF00", "--min-px", "200")
+    j9 = _art.read_json(tmp / "r9/split.json") or {}
+    ok(r.returncode == 0 and j9.get("count") == 6, f"T9 應切出 6 個（exit {r.returncode}，{j9.get('count')}）")
+    ok(sorted((i["row"], i["col"]) for i in j9.get("items", [])) == [(1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3)], "T9 列欄應為 2×3")
+    r = sh(S / "art_split.py", tmp / "grid.png", "--out", tmp / "r9b", "--key", "#00FF00", "--min-px", "999999")
+    ok(r.returncode == 2, f"T9 切不出任何角色應 exit 2（exit {r.returncode}）")
+
     # T6
     d = tmp / "a/atlas"
     img = _art.load_rgba(d / "kitsu.png"); img[4:20, 4:20] = (0, 255, 0, 255)
@@ -109,5 +126,5 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T8，{len(CLIS)} 支 CLI）")
+print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T9，{len(CLIS)} 支 CLI）")
 raise SystemExit(1 if fails else 0)
