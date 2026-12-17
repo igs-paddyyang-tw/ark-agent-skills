@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-17 (ark-game-art 1.6.0 —— 換美術主題提詞全集)
+
+> Paddy TG 12-17：「AI 提詞有放到 ark game art skill 當參考範例嗎」→ 捕魚宙斯、捕魚金兔整台換新用過的提詞收進 skill。
+
+- 新 `references/theme-swap-prompts.md`：老虎機／魚機一台 11 張圖（符號、老虎機背景、細框、標題、魚場、砲台、操作列、收集條、命中與 ×10 爆炸序列、Bonus 盤、Bonus 演出字）的模板與切法對照；共同規則（數字由程式寫、框上緣留給標題、特效中間鏤空）；產回來的坑（暖色光暈色差還原、淡出幀合成、空幀、綠主體不強去溢色）
+- 新 `examples/prompts/fishslot-zeus.txt`、`fishslot-rabbit.txt`（實際用過的全文）、`examples/gallery/theme-swap.jpg`；`prompts.md` 加 P-5、`gallery.md` 加一列
+- 只加文件與範例，腳本不變
+
 ## 2026-12-17 (ark-game-art 1.5.0 —— 魚機生物動作全套)
 
 > Paddy TG 12-17：「補魚拉霸魚種還需要哪些動作搭配不同生物」→ 選 3（全部配方＋AI 狀態列範例）。

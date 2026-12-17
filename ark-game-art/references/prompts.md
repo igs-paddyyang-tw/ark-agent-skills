@@ -31,6 +31,11 @@ flat pure green background (#00FF00), no shadow, no text.
 
 不要手寫——用 `art_prompt.py` 產參考圖、版面導引圖與提詞（見 `ai-row-workflow.md`）。
 
+## P-5 整台換美術主題（老虎機／魚機：符號、框、標題、背景、砲台、UI、命中特效、Bonus）
+
+見 `theme-swap-prompts.md`（模板＋共同規則）與 `../examples/prompts/fishslot-zeus.txt`、`fishslot-rabbit.txt`（實際用過的全文）。
+重點：數字一律由程式寫、框的上緣留給標題、命中特效中間要鏤空。
+
 ## 底色怎麼選
 
 | 角色主色 | 底色 |

@@ -1,0 +1,50 @@
+捕魚宙斯 Q 版美術提詞全集（2026-12-16～17 實際用過；Paddy 用 ChatGPT 等影像模型產圖）
+每次產圖：上傳對應的參考圖，再貼一段提詞。A 符號、N～Q 背景框標題魚場、C 砲台、D 操作列、E 收集條、H 命中特效，各出一張。
+交回：符號、框、標題字用綠底 #00FF00（或透明）；背景是整張圖不用綠底。
+
+=== A 符號（上傳 A-符號-參考圖.png）===
+A slot machine symbol sheet for a Zeus-themed fishing slot game, on a flat pure green background (#00FF00).
+Use the attached image: part ① is the STYLE reference (cute chibi Q style: big glossy shapes, thick dark brown outline, soft cel shading, glossy highlights, bright saturated colors — match the Q-version Zeus thunder shark); part ② shows the 13 SHAPE references A–M (keep each symbol's subject, plate shape and color scheme, redraw in the ① style).
+Grid 4 columns, in order: A "WILD" badge on a pink shield, B "SCATTER" badge on a round cyan plate with a lightning spark, C Zeus golden crown on a blue shield, D golden holy grail with a star, E pink gem, F golden star, G golden key — C to G on pink arched plates with gold trim; H "A", I "K", J "Q", K "J", L "10", M "9" chunky royal letters (red, blue, purple, green, orange, teal) with a small cyan diamond on top.
+Every symbol square, same size, centered in its cell, separated by clear empty space, no overlap, no shadow, no extra text except WILD / SCATTER / letters / numbers. Each symbol at least 300 px.
+
+=== N 老虎機背景（上傳 B-背景與框-參考圖.png）===
+A cute chibi Q-style background for the top slot area of a Zeus-themed game, 1440x1024 landscape: a Greek temple of Zeus on Mount Olympus at night, purple starry sky, fluffy cartoon clouds, a big moon, small lightning sparks, soft cel shading, thick dark outline, same style as part ① of the attached image. Keep the composition of reference N (temple in the center, clouds on top, dark hills at the bottom). No characters, no text, no UI.
+
+=== O 轉輪框（上傳 B-背景與框-參考圖.png）===
+A cute chibi Q-style golden slot reel frame for a Zeus theme, wide rectangle 1384x880, thick gold border with Greek meander pattern, small lightning bolts and cyan gem studs at the four corners, a pink diamond at the top center, like reference O. The inside of the frame must be EMPTY and filled with flat pure green (#00FF00), the outside also flat pure green (#00FF00). No symbols, no text.
+
+=== P 標題字（上傳 B-背景與框-參考圖.png）===
+The game title text "ZEUS" in cute chibi Q style: chunky rounded gold letters with thick dark outline, glossy highlights, a small lightning bolt and a tiny crown decoration, like reference P but cuter, on a flat pure green background (#00FF00), no other text.
+
+=== Q 魚場背景（上傳 B-背景與框-參考圖.png）===
+A cute chibi Q-style underwater background for a fishing game, portrait 720x1280: deep blue night ocean with soft light rays shaped like lightning bolts, a few bubbles, Greek temple ruins and columns on the sandy sea floor at the bottom, seaweed, soft cel shading, same style as part ① of the attached image. Keep it calm and not too busy (fish will swim on top). No fish, no characters, no text, no UI.
+
+=== C 砲台＋子彈（上傳 A-砲台子彈-參考圖.png）===
+A sprite sheet of fishing-game cannon turrets and projectiles, drawn in exactly the same art style as part ① of the attached image (cute cartoon, thick dark outline, soft shading, glossy highlights, bright colors).
+Use part ② for what to draw and keep each item's shape and color idea:
+Row 1: A–E cannon turrets level 1 to 5, top-down view, barrel pointing straight UP, round base at the bottom. Level 1 = one silver barrel, blue base; level 2 = two gold barrels; level 3 = three gold barrels, orange base; level 4 = three barrels with small wings; level 5 = three barrels with big wings and more gold trim. Each level clearly fancier than the last, same size base.
+Row 2: F small glowing orange energy bullet, G bigger glowing golden bullet; H blue hexagon fishing net with glow, I golden hexagon fishing net with glow (nets seen from above, mostly transparent-looking thin lines).
+Row 3: J rocket launcher turret with two rocket tubes pointing UP and a star emblem on the base, K a single cartoon rocket pointing UP with flame.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, no overlap. Turrets at least 300 px tall.
+
+UI 上的數字和文字（押注金額、×1、0/5、餘額）是程式寫上去的，所以只要「空白底板」和「圖示」，不要畫字。
+
+=== D 操作列（上傳 B-其他UI-參考圖.png）===
+A game UI kit for a fishing game in exactly the same art style as part ① of the attached image (cute cartoon, thick dark outline, soft shading, glossy highlights). Deep ocean blue and gold color theme with Zeus lightning accents.
+Use part ② L for layout reference. Draw separately, each item on its own:
+1. one wide rounded button plate (empty, no text) 2. one square rounded button plate (empty) 3. a minus icon 4. a plus icon 5. a crosshair target icon (lock) 6. a lightning-bolt icon (power) 7. a circular arrow "auto play" icon 8. the same wide and square plates in a pressed/glowing state.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, no overlap, large size.
+
+=== E 收集條＋幣（上傳 B-其他UI-參考圖.png）===
+A game UI kit in exactly the same art style as part ① of the attached image. Use part ② M for reference.
+Draw separately: 1. a long horizontal bar panel (dark red with gold trim, empty, no text, about 6:1 wide) 2. one empty round coin slot (dark inside, gold ring) 3. a bronze Zeus coin, a silver Zeus coin, a gold Zeus coin (each with a lightning bolt emblem) 4. a rainbow coin (rainbow glowing rim, lightning emblem) 5. a small gold coin icon for the balance display.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, no overlap, large size.
+
+（N 上方平台列是平台共用的外框，各遊戲都一樣，這次不用換。）
+
+=== H 子彈命中與 ×10 爆炸（輕量版，中間鏤空；3 列 × 6 格）===
+A 3-row x 6-column sprite sheet of LIGHTWEIGHT hit effects for a cute chibi Zeus fishing arcade game, top-down view, each cell square and evenly spaced, effect centered, solid pure green #00FF00 background, no green in the effect, no text, no grid lines.
+IMPORTANT: the CENTER of every effect must be EMPTY / see-through (only thin outer rings, sparks and lightning lines), thin strokes, small soft glow, no filled discs or solid shapes, so the fish behind stay visible.
+Row 1: a thin electric-blue and gold lightning ring that pops open and fades in 6 frames. Row 2: same, a bit bigger with a few extra gold sparks. Row 3 (x10): a quick white flash in frame 1 only, then an expanding thin blue-white shockwave ring with tiny gold Greek-key sparks flying outward, fading to nothing.
+

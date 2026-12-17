@@ -1,0 +1,74 @@
+捕魚金兔 Q 版美術提詞全集（2026-12-16～17 實際用過，參考宙斯；Paddy 用 ChatGPT 等影像模型產圖）
+每次產圖：上傳對應的參考圖，再貼一段提詞。主題：新春紅金（燈籠、元寶、祥雲、月亮、玉兔）。
+交回：符號、框、標題、砲台、UI 一律綠底 #00FF00（或透明）、一個一格不重疊、無陰影；背景是整張圖。UI 的數字與文字由程式寫，只要空白底板＋圖示。
+
+=== A 符號（上傳 A-符號-參考圖.png）===
+A slot machine symbol sheet for a Lunar New Year golden rabbit fishing slot game, on a flat pure green background (#00FF00).
+Use the attached image: part ① is the STYLE reference (same cute glossy cartoon style, thick dark outline, soft shading, rich gold highlights — match the ZEUS title, crown shield, letter A and gold coin); part ② shows the 12 SHAPE references A–L (keep each symbol's subject and plate shape, redraw in the ① style with a red-and-gold Chinese New Year theme).
+Grid 4 columns, in order: A "WILD" badge on a red shield with a small jade rabbit, B a big gold coin with a rabbit emblem (scatter), C gold ingot (yuanbao) on a gold shield, D red lantern, E red firecrackers, F mandarin orange with leaf — D to F on red arched plates with gold trim; G "A", H "K", I "Q", J "J", K "10", L "9" chunky glossy letters (red, blue, purple, green, orange, teal) with a small gold diamond on top.
+Every symbol square, same size, centered, separated by clear empty space, no overlap, no shadow, no extra text except WILD / letters / numbers. Each symbol at least 300 px.
+
+=== N 老虎機背景（上傳 B-背景與框-參考圖.png）===
+A cute cartoon background for the top slot area of a Lunar New Year golden rabbit game, 1440x1024 landscape: a Chinese pagoda at night under a big full moon, many glowing red lanterns floating in a warm red-purple sky, auspicious golden clouds, a small jade rabbit silhouette on the moon, soft shading, same style as part ① of the attached image. Keep the composition of reference N. No characters in front, no text, no UI.
+
+=== O 轉輪框（上傳 B-背景與框-參考圖.png）===
+A cute cartoon golden slot reel frame for a Lunar New Year rabbit theme, wide rectangle 1384x1024, thick gold border with Chinese cloud patterns, small red lanterns at the four corners, a red gem with golden rabbit ears at the top center, like reference O. The inside of the frame must be EMPTY and filled with flat pure green (#00FF00), the outside also flat pure green. No symbols, no text.
+
+=== P 標題字（上傳 B-背景與框-參考圖.png）===
+The game title text "RABBIT" in the same style as the ZEUS title in part ①: chunky rounded glossy gold letters with thick dark outline, plus cute white rabbit ears popping up behind the letters and a small red lantern decoration, on a flat pure green background (#00FF00), no other text.
+
+=== Q 魚場背景（上傳 B-背景與框-參考圖.png）===
+A cute cartoon underwater background for a fishing game, portrait 720x1280: warm deep red-purple night ocean with soft moonlight rays, floating red lanterns reflected from above, golden coins and red coral on the sandy sea floor, a small sunken Chinese pavilion, seaweed, soft shading, same style as part ① of the attached image. Keep it calm and not too busy (fish swim on top). No fish, no characters, no text, no UI.
+
+=== C 砲台＋子彈（上傳 C-砲台與UI-參考圖.png）===
+A sprite sheet of fishing-game cannon turrets and projectiles: keep the same layout and level progression as the attached Zeus set (5 turrets in the top row, level 1 to 5 getting bigger and fancier; 5 matching projectiles in the bottom row), but redesign them in a Lunar New Year golden rabbit theme: red and gold metal, lantern shapes, cloud patterns, jade rabbit emblem, glowing red-gold energy. Turrets top-down view, barrels pointing straight UP; projectiles pointing UP with a glowing tail.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, no overlap, turrets at least 300 px tall.
+
+=== D 操作列（上傳 C-砲台與UI-參考圖.png）===
+A game UI kit in the same style as the attached Zeus UI, redesigned for a Lunar New Year golden rabbit theme (red lacquer plates with gold trim and cloud corners instead of blue): 1. a wide rounded button plate (empty) 2. a square rounded button plate (empty) 3. the same square plate in a glowing pressed state 4. the same wide plate in a glowing state 5. a gold minus icon 6. a gold plus icon 7. a gold crosshair target icon.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, large size.
+
+=== E 收集條＋幣（上傳 C-砲台與UI-參考圖.png）===
+A game UI kit in the same style as the attached Zeus coin bar and coins, redesigned for a golden rabbit theme: 1. a long horizontal bar panel (red lacquer with gold trim and cloud corners, an empty dark capsule in the middle, about 7:1 wide) 2. one empty round coin slot (dark inside, gold ring) 3. a bronze, a silver and a gold rabbit coin (each with a jade rabbit emblem and a cloud border) 4. a rainbow rabbit coin (rainbow glowing rim) 5. a small gold coin icon.
+Flat pure green background (#00FF00), no text, no shadow, each item separated by clear empty space, large size.
+
+（Boss 月宮玉兔鯨與魚種已是新版，不用重產；上方平台列是全平台共用，不換。）
+
+=== O2 轉輪框細框版（取代上面 O；上傳目前畫面截圖）===
+A cute cartoon golden slot reel frame for a Lunar New Year rabbit theme, wide rectangle 1384x1024.
+Make the border THIN and elegant: a slim glossy gold frame only about 40 px wide, with a fine red inner line and tiny gold cloud motifs at the four corners.
+NO crest, gem or decoration on the top edge (the game title is placed there) and nothing sticking out above the frame; small red lanterns may hang only on the left and right sides, outside the frame and below the top corners.
+The inside of the frame must be EMPTY and filled with flat pure green (#00FF00), the outside also flat pure green. Straight clean inner edge, no shadow, no symbols, no text.
+Same cute glossy style as the attached image.
+
+
+=== F Bonus 格子與符號（上傳 rabbit-bonus-current.png）===
+A game UI sprite sheet for the "golden coin free games" bonus board of a cute chibi Lunar New Year golden rabbit slot, same style as the attached image (red lacquer, gold trim, auspicious clouds, jade rabbit). Items, each separated by clear empty space, large size:
+1. an empty board cell: a flat wide rounded plate about 3:1, dark red lacquer with a thin gold edge, subtle cloud pattern
+2. the same cell LOCKED: darker and dimmed, with a small gold padlock in the middle
+3. the same cell HIGHLIGHTED: brighter red with a glowing gold edge (for a winning or newly landed cell)
+4. a round red-and-gold rabbit coin seen from the front, with an EMPTY plain gold center (a number will be written on it), cloud border
+5. the "CROSS" special symbol: a round red-gold charm with a bold gold cross / plus mark
+6. the "UP" special symbol: a round blue jade charm with a bold gold upward arrow
+7. the "MYSTERY" special symbol: a round purple-and-gold red-envelope / lantern charm with a gold question mark
+8. a large board background panel, portrait about 5:4, dark red lacquer with faint gold grid lines and cloud corners (the 5×8 board sits on it)
+Flat pure green background (#00FF00), no shadow, no numbers, no other text.
+
+=== G Bonus 演出字與面板（上傳 rabbit-bonus-current.png）===
+A game UI sprite sheet of bonus title texts and panels for a cute chibi Lunar New Year golden rabbit slot, same style as the attached RABBIT title: chunky rounded glossy gold letters with thick dark red outline, small rabbit ears / lantern / cloud accents. Items, each separated by clear empty space, large size:
+1. the text "BUY BONUS!" (rainbow-gold sparkle, most exciting)
+2. the text "FREE GAMES"
+3. the text "BIG WIN"
+4. the text "MEGA WIN" (bigger, more decoration)
+5. the text "SUPER WIN" (biggest, with golden rabbit and fireworks)
+6. the text "+SPINS" (small, for "extra spins" pop-up)
+7. the text "TOTAL WIN"
+8. a wide capsule panel about 10:1, red lacquer with gold edge and cloud ends, EMPTY inside (for the running bonus total)
+9. a result panel about 4:3, red lacquer with gold frame, lanterns and clouds, EMPTY inside (for the end-of-bonus total)
+Flat pure green background (#00FF00), no shadow, no numbers, no other text.
+
+
+=== H 子彈命中與 ×10 爆炸（輕量版，中間鏤空；3 列 × 6 格）===
+A 3-row x 6-column sprite sheet of LIGHTWEIGHT hit effects for a cute chibi Lunar New Year golden rabbit fishing arcade game, top-down view, each cell square and evenly spaced, effect centered, solid pure green #00FF00 background, no green in the effect, no text, no grid lines.
+IMPORTANT: the CENTER of every effect must be EMPTY / see-through (only thin outer rings and sparkles), thin strokes, small soft glow, no filled medallion, disc or solid shapes, so the fish behind stay visible.
+Row 1: a thin gold auspicious-cloud ring with a few red sparks that pops open and fades in 6 frames. Row 2: same, a bit bigger with tiny gold coins. Row 3 (x10): a quick gold flash in frame 1 only, then an expanding thin red-gold firecracker shockwave ring with small confetti and coins flying outward, fading to nothing.
