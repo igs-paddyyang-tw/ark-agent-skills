@@ -1,0 +1,60 @@
+# 魚機魚種表換成日本動漫風（60 隻，4 張表）—— 2026-12-17 實際用過的提詞全文
+# 用法：每張表把「共用畫風段」接在最前面，並附上依現有造型畫的純綠底參考圖（版面、順序、朝向、比例照它）。
+# 流程與判準見 references/prompts.md P-6、references/q-sheet-workflow.md。
+
+## 共用畫風段
+Japanese anime style game sprite sheet of sea creatures for a fishing arcade game.
+Clean crisp lineart with a confident dark outline, cel shading with two-tone shadows and a sharp highlight,
+vivid saturated colors, big sparkling expressive anime eyes, lively and slightly chibi proportions, appealing and readable at small size.
+Follow the attached reference image exactly for layout: same 4-column grid, same order, same number of creatures,
+one creature per cell, each creature centered in its cell, generous empty space between creatures, nothing touching or overlapping.
+Keep each creature's silhouette, color scheme and signature features from the reference, redrawn in anime style.
+Flat pure green background (#00FF00) everywhere, no gradient, no water, no bubbles, no coral, no light rays, no shadows on the ground,
+Every creature fully opaque: no translucent or see-through parts, no outer glow, no aura, no light effects.
+no text, no numbers, no labels, no watermark. PNG.
+
+## A：一般魚（16 隻，4×4）
+{共用畫風段}
+All creatures in side view facing right, except cells 15 and 16 which are top-down view facing up.
+Row 1: (1) clownfish, orange with white bands edged in black; (2) gurnard, orange body with lime-green stripes and green fins;
+(3) butterflyfish, orange body with blue stripes and blue fins; (4) flatfish flounder, round orange-brown body with dark spots.
+Row 2: (5) anglerfish, orange with a glowing lure on a stalk; (6) sailfish, orange with a tall purple sail fin and a long bill;
+(7) red sailfish, orange with a red sail fin; (8) round pufferfish, orange-yellow covered in small spines.
+Row 3: (9) lionfish, orange with brown stripes and long cream fan spines; (10) lionfish variant, purple and pink stripes with long pink spines;
+(11) "boxer cat" catfish, orange body with long dark whiskers, tough boxer attitude; (12) paper-thin fish, pink and orange with a white stripe.
+Row 4: (13) sturgeon, slim dark-grey back with orange belly and a pointed snout; (14) cake fish, round pink-and-orange fish decorated like a cake;
+(15) small jellyfish, top-down facing up, orange dome on top with pink tentacles trailing down; (16) octopus, top-down facing up, orange head with pink spotted tentacles.
+
+## B：中大魚與特殊魚（16 隻，4×4）
+{共用畫風段}
+All creatures in side view facing right, except cells 13, 14 and 15 which are top-down view facing up.
+Row 1: (1) shark, bright blue with white wave markings, cool and confident; (2) sawtooth shark, blue with orange fins and a long serrated saw snout;
+(3) samurai fish, dark navy blue with red markings, katana-sharp fins, warrior vibe; (4) "shaky shark", blue shark with pink-magenta fins, playful.
+Row 2: (5) humpback whale, large, blue with a pale belly and dark tail; (6) killer whale (orca), blue and black with a cream patch;
+(7) manta ray, blue, wings spread, long thin tail; (8) lightning manta ray, blue with glowing white star spots.
+Row 3: (9) sea turtle, blue shell with green hexagon plates and green flippers; (10) dragon turtle, same with golden flippers and a dragon-like head;
+(11) lobster, deep red segmented body with big red claws; (12) lobster general, red body with golden claws and a general's proud look.
+Row 4: (13) cuttlefish/squid, top-down facing up, blue round head with dark purple tentacles; (14) electric jellyfish, top-down facing up, blue dome on top with glowing pale-yellow tentacles;
+(15) Halloween ghost jellyfish, top-down facing up, blue dome with white wispy ghost tentacles; (16) charging bull, side view facing right, blue body, brown shaggy head and white horns.
+
+## C：功能蟹與吉祥物（16 隻，4×4）
+{共用畫風段}
+Cells 1 to 7 are crabs in top-down view facing up (claws at the top, legs spread on both sides). Cells 8 to 16 are side view facing right.
+Row 1: (1) bomb crab, orange crab carrying a big black round bomb with a lit fuse; (2) laser crab, orange crab with a blue laser cannon on its back;
+(3) drill crab, orange crab with a big silver drill pointing forward; (4) wheel crab, orange crab carrying a round wheel (gold rim, avoid pure green — use orange or teal spokes).
+Row 2: (5) hammer crab, orange crab holding a big silver hammer; (6) chain-bomb crab, orange crab carrying three black bombs in a row;
+(7) treasure crab, golden-yellow crab, shiny and rich; (8) matryoshka fish, round red nesting-doll fish with a painted face.
+Row 3: (9) red lion-dance fish, round red puffer dressed as a lion-dance head; (10) red daruma fish, round red daruma with a determined face;
+(11) lucky chicken fish, round golden-orange fish with a rooster vibe; (12) muscle shiba, a buff shiba-dog mascot swimming like a fish.
+Row 4: (13) golden monkey-lord fish, a monkey-faced mascot fish with golden ornaments; (14) Sun Wukong, the monkey king mascot with a golden headband;
+(15) muscle rabbit, a buff rabbit mascot with pink ears; (16) circus tiger fish, orange fish with black tiger stripes and long red-and-orange circus streamers.
+
+## D：Boss（12 隻，4×3）
+{共用畫風段}
+Boss monsters, larger and more detailed, dramatic and powerful. All in side view facing right, except cell 7 which is top-down facing up.
+Row 1: (1) raging fire dragon, long serpent Asian dragon, crimson with golden scales and flame mane; (2) thunder dragon, long serpent dragon, navy blue with a blue head and lightning;
+(3) "thunder phoenix" mecha dragon, long serpent dragon in dark metal armor with blue glow; (4) blazing phoenix, fiery orange-red bird with flame wings spread.
+Row 2: (5) night torch beast, giant anglerfish king, red-orange with huge toothy mouth, purple fins and a glowing lure; (6) prehistoric giant crocodile, orange-red armored body, green legs and tail;
+(7) tyrant spider crab, top-down facing up, red body with very long thin legs; (8) mermaid, cute anime mermaid girl with pink hair and a red-orange tail with a teal fin.
+Row 3: (9) giant octopus tentacle, one huge red-orange tentacle with golden suckers curling forward; (10) undead buffalo, dark armored buffalo with glowing green eyes and big horns;
+(11) rock skeleton, a skeleton fish playing an electric guitar, flame hair; (12) vampire, bat-winged vampire fish with a red cape and fangs.
