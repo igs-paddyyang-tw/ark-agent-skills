@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r77",
-  "commit": "e61aefe",
-  "generated_at": "2026-12-17T23:43:01+08:00",
+  "release": "skills-2026.12-r78",
+  "commit": "0f4b41b",
+  "generated_at": "2026-12-17T23:43:23+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
