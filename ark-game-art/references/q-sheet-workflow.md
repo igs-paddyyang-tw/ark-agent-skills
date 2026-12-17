@@ -22,13 +22,13 @@ python3 $GA/scripts/art_split.py qfish-sheet-green.png --out cells --key '#00FF0
 #   ✅ 切出 112 個角色（面板1：6/6/6/6/6/6/6/7/6/7；面板2：6/6/6/6/6/5/5/5/5）
 # ② 每一隻做狀態（游動＋受擊＋死亡），一隻一份圖集
 for f in cells/q_*.png; do n=$(basename $f .png)
-  python3 $GA/scripts/art_run.py $f --run runs/$n --name $n --states swim,hit,death --recipes $GA/recipes/fish.json
+  python3 $GA/scripts/art_run.py $f --run runs/$n --name $n --states swim,hit,dying,death --recipes $GA/recipes/fish.json
 done
 # ③（選用）真的 PixiJS 驗
 python3 $GA/scripts/art_pixi_check.py runs/q_p1r01c1/atlas --pixi node_modules/pixi.js/dist/pixi.min.js
 ```
 
-`recipes/fish.json` 1.3.0 起含 `swim`（左右搖擺、上下浮動 8 格循環）、`hit`、`death`。
+`recipes/fish.json` 1.3.0 起含 `swim`（左右搖擺、上下浮動 8 格循環）、`hit`、`death`；1.4.0 加 `dying`（瀕死循環：低血量時播，死亡再切 `death`）。
 檔名＝面板＋列＋欄（`q_p2r05c2`＝右半第 5 列第 2 隻）；要正式名稱就照 `split.json` 對照表改名。
 
 ## 判準（踩過的坑）

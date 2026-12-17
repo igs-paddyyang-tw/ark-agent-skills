@@ -8,7 +8,7 @@ T4 白底去背：主體內的白色高光不被挖掉
 T5 換色：only-hue 只動橘色，藍圍巾像素不變
 T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
 T7 配方：art_run --recipes recipes/slot-symbol.json → idle／win／land 三狀態 QA pass；不存在的狀態 → exit 2
-T8 合併：連續圖 walk×4 ＋ --derive hit,death（recipes/fish.json）→ 一份圖集三狀態 QA pass；art_merge 狀態名重複 → exit 2
+T8 合併：連續圖 walk×4 ＋ --derive hit,dying,death（recipes/fish.json）→ 一份圖集四狀態 QA pass、dying 循環；art_merge 狀態名重複 → exit 2
 T9 依輪廓切：交錯排列的 6 個角色（投影切格會黏成一格）→ art_split 切出 6 個、列欄正確；--min-px 過大 → exit 2
 """
 import ast, shutil, subprocess, sys, tempfile
@@ -92,9 +92,10 @@ try:
 
     # T8
     r = sh(S / "art_run.py", mat / "kitsu-walk-magenta.png", "--run", tmp / "r8", "--name", "kw", "--states", "walk:4",
-           "--derive", "hit,death", "--recipes", ROOT / "recipes/fish.json")
+           "--derive", "hit,dying,death", "--recipes", ROOT / "recipes/fish.json")
     m8 = _art.read_json(tmp / "r8/atlas/manifest.json") or {}
-    ok(r.returncode == 0 and sorted(m8.get("states", {})) == ["death", "hit", "walk"], f"T8 合併應一份圖集三狀態（exit {r.returncode}）")
+    ok(r.returncode == 0 and sorted(m8.get("states", {})) == ["death", "dying", "hit", "walk"], f"T8 合併應一份圖集四狀態（exit {r.returncode}）")
+    ok(m8.get("states", {}).get("dying", {}).get("loop") is True, "T8 dying（瀕死）應循環")
     r = sh(S / "art_merge.py", tmp / "r8/frames-sheet", tmp / "r8/frames-sheet", "--out", tmp / "r8/dup")
     ok(r.returncode == 2 and "同時出現" in r.stdout, f"T8 狀態名重複應 exit 2（exit {r.returncode}）")
 
