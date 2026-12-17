@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-17 (ark-game-art 1.5.0 —— 魚機生物動作全套)
+
+> Paddy TG 12-17：「補魚拉霸魚種還需要哪些動作搭配不同生物」→ 選 3（全部配方＋AI 狀態列範例）。
+
+- `recipes/fish.json` 4 → 21 個狀態：移動（turn 轉身、paddle 海龜、pulse 水母章魚、flap 魟魚、crab_walk 蟹橫走）、boss_hit、death_big（翻肚爆光）、共用 freeze／shock／burn、功能蟹 charge／trigger、Boss enter／attack／awaken／rage、史萊姆 split
+- `art_derive` 新參數 `split`（兩份中心相距 split×身寬）；`art_prompt` 新生物動作 swim／crab_walk／pulse／flap／paddle（crab_walk 自動俯視提詞）
+- 新 `references/creature-actions.md`（生物 × 動作、指令、client 切換規則）、`examples/expected/ai-row-creatures/`、`examples/gallery/creature-states.png`
+- 驗證：21 狀態一份圖集 QA pass、Boss＋覺醒變體 QA pass；測試 T1～T10（T10 拿掉 split／俯視各自轉紅）
+
 ## 2026-12-17 (ark-game-art 1.4.0 —— 魚機配方加 dying 瀕死)
 
 > Paddy TG 12-17：「有魚的遊動、被打和快死亡的動作嗎」→「幫我加一下和魚相關」。游動（swim）、被打（hit）1.2～1.3 已有，缺快死亡。

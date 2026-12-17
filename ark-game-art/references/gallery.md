@@ -7,6 +7,7 @@
 | `examples/gallery/totems-9.png` | 9 個 slot 圖騰（元寶、燈籠、爆竹、銅錢、橘子、WILD、SCATTER、銀元寶、銀錢）中獎動作的一格 | `from-vector.md`：`export_png` → `art_run --recipes recipes/slot-symbol.json --variant silver:hue=0:sat=0.08` |
 | `examples/gallery/fish-original-19.png` | 19 種原創魚（參考魚機分級：小魚、中魚、大魚、功能蟹、Boss），每列：游動 2 格、受擊 2 格、死亡 3 格 | `from-vector.md` 魚種章節：`export_png --creature --strip` → `art_run --states swim:4 --derive hit,death` |
 | `examples/gallery/fish-states.gif` | 鯊魚、炸彈蟹、火龍：一份圖集三個動作（游動｜受擊｜死亡） | 同上（1.2.0 `--derive` 合成） |
+| `examples/gallery/creature-states.png` | `recipes/fish.json` 全部 21 個狀態（每列一個，1.5.0），同一隻 Q 版小丑魚 | `creature-actions.md`：`art_run --states <21 個> --recipes recipes/fish.json` |
 | `examples/gallery/qfish-112.png` | 112 隻 Q 版魚游動的一格 | `q-sheet-workflow.md`：`art_split` → `art_run --states swim,hit,death`；素材 `examples/material/qfish-sheet-green.jpg`（Paddy 提供，AI 產圖） |
 
 驗收數字（當時）：圖騰 9／9、原創魚 38／38、Q 版魚 112／112 QA pass；PixiJS v8 解析全部通過。

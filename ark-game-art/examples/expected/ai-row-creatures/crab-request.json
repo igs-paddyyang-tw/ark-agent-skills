@@ -1,0 +1,22 @@
+{
+ "name": "crab",
+ "source": "examples/material/qfish-sheet-green.jpg → art_split.py --split-x 660 → q_p2r05c2.png",
+ "key": "#00FFFF",
+ "key_name": "cyan",
+ "key_scores": {
+  "green": 204.1,
+  "magenta": 117.5,
+  "blue": 223.2,
+  "cyan": 247.1
+ },
+ "cell": 256,
+ "facing": "up",
+ "style": "cute chibi cartoon, bold dark outline, soft cel shading",
+ "states": {
+  "crab_walk": {
+   "frames": 6,
+   "motion": "a crab sidestep cycle seen from above: the walking legs on each side move in alternating pairs, claws raised and bobbing slightly, body stays level, last pose flows back into the first",
+   "raw": "raw/crab_walk.png"
+  }
+ }
+}

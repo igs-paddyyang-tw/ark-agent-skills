@@ -44,14 +44,21 @@ MOTIONS = {
     "jump": "a jump: crouch anticipation, take-off stretch, apex, fall, landing squash, recover",
     "death": "a defeat: stagger, fall backward, lie on the ground in the last pose",
     "win": "a victory pose sequence: small hop, arm raised, hold a cheerful pose",
+    # 1.5.0 生物（部件各自動，衍生做不到的才走這裡）
+    "swim": "a fish swim cycle seen from the side: body bends in an S-curve, tail fin sweeps up and down, pectoral fins flutter, last pose flows back into the first",
+    "crab_walk": "a crab sidestep cycle seen from above: the walking legs on each side move in alternating pairs, claws raised and bobbing slightly, body stays level, last pose flows back into the first",
+    "pulse": "a jellyfish or octopus swim pulse: bell or mantle contracts, tentacles trail and curl, then the body expands and tentacles spread, last pose flows back into the first",
+    "flap": "a manta ray glide: both wing fins sweep up together then down together in a smooth wave from front to tip, tail trailing, last pose flows back into the first",
+    "paddle": "a sea turtle swim cycle: front flippers sweep down and back in a slow power stroke then recover forward, rear flippers steer, shell stays level, last pose flows back into the first",
 }
+VIEWS = {"crab_walk": "top-down view"}      # 1.5.0：蟹類素材朝上、俯視；其餘側視
 
 TEMPLATE = """Draw ONE horizontal strip containing exactly {n} poses of the SAME character shown in the reference image.
 Action: {motion}
 Layout rules (follow the layout guide image exactly):
 - exactly {n} poses, left to right, in time order, evenly spaced, one pose per guide cell, never overlapping, nothing crossing cell borders
 - every pose the same scale as the reference; feet (or lowest point) resting on the baseline shown in the guide
-- the character faces {facing} in every pose; side view; full body visible with a small margin
+- the character faces {facing} in every pose; {view}; full body visible with a small margin
 Identity lock (do not redesign): same face, same proportions, same outfit, same colours, same line weight and shading style as the reference{style}.
 Background: one flat solid {key_name} colour {key_hex} everywhere, no gradient, no texture, no floor, no shadow on the background.
 The character must not contain {key_name} or colours close to it.
@@ -91,7 +98,7 @@ def run(src, run_dir, name, states, key="auto", style=None, facing="right", cell
         g.convert("RGB").save(run_dir / "guides" / f"{sname}.png")
         (run_dir / "prompts").mkdir(parents=True, exist_ok=True)
         (run_dir / "prompts" / f"{sname}.txt").write_text(TEMPLATE.format(
-            n=n, motion=motion, facing=facing, key_name=key, key_hex=_art.to_hex(krgb), style=f"; overall style: {style}" if style else ""), encoding="utf-8")
+            n=n, motion=motion, facing=facing, view=VIEWS.get(sname, "side view"), key_name=key, key_hex=_art.to_hex(krgb), style=f"; overall style: {style}" if style else ""), encoding="utf-8")
         req["states"][sname] = {"frames": n, "motion": motion, "raw": f"raw/{sname}.png"}
     (run_dir / "raw").mkdir(parents=True, exist_ok=True)
     _art.write_json(run_dir / "art-request.json", req)

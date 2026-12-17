@@ -104,6 +104,14 @@ def render_frame(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: i
         moved = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
         moved.paste(layer, (dx, -dy))
         layer = moved
+    sp = round(p.get("split", 0.0) * w / 2)          # 1.5.0：一分為二（史萊姆分裂）：兩份中心相距 split×身寬；要分得開需 split ＞ sx
+    if sp:
+        twin = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+        twin.paste(layer, (-sp, 0))
+        right = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+        right.paste(layer, (sp, 0))
+        twin.alpha_composite(right)
+        layer = twin
     arr = np.array(layer, dtype=np.float32)
     rgb, a = arr[..., :3], arr[..., 3:4]
     ds = p.get("desat", 0.0)

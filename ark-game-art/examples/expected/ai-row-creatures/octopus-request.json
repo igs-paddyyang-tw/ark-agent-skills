@@ -1,0 +1,22 @@
+{
+ "name": "octopus",
+ "source": "examples/material/qfish-sheet-green.jpg → art_split.py --split-x 660 → q_p1r10c1.png",
+ "key": "#00FFFF",
+ "key_name": "cyan",
+ "key_scores": {
+  "green": 212.6,
+  "magenta": 79.5,
+  "blue": 199.6,
+  "cyan": 239.5
+ },
+ "cell": 256,
+ "facing": "right",
+ "style": "cute chibi cartoon, bold dark outline, soft cel shading",
+ "states": {
+  "pulse": {
+   "frames": 6,
+   "motion": "a jellyfish or octopus swim pulse: bell or mantle contracts, tentacles trail and curl, then the body expands and tentacles spread, last pose flows back into the first",
+   "raw": "raw/pulse.png"
+  }
+ }
+}

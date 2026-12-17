@@ -10,6 +10,8 @@ T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
 T7 配方：art_run --recipes recipes/slot-symbol.json → idle／win／land 三狀態 QA pass；不存在的狀態 → exit 2
 T8 合併：連續圖 walk×4 ＋ --derive hit,dying,death（recipes/fish.json）→ 一份圖集四狀態 QA pass、dying 循環；art_merge 狀態名重複 → exit 2
 T9 依輪廓切：交錯排列的 6 個角色（投影切格會黏成一格）→ art_split 切出 6 個、列欄正確；--min-px 過大 → exit 2
+T10 生物配方：recipes/fish.json 全部狀態一份圖集 QA pass；split 參數真的一分為二（alpha 欄投影兩段）；
+    art_prompt 生物動作：crab_walk 提詞為俯視＋蟹腳動作，walk 仍側視
 """
 import ast, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -115,6 +117,23 @@ try:
     r = sh(S / "art_split.py", tmp / "grid.png", "--out", tmp / "r9b", "--key", "#00FF00", "--min-px", "999999")
     ok(r.returncode == 2, f"T9 切不出任何角色應 exit 2（exit {r.returncode}）")
 
+    # T10
+    fish_states = list(_art.read_json(ROOT / "recipes/fish.json"))
+    r = sh(S / "art_run.py", mat / "kitsu-still-green.png", "--run", tmp / "r10", "--name", "fx", "--size", "64",
+           "--states", ",".join(fish_states), "--recipes", ROOT / "recipes/fish.json")
+    m10 = _art.read_json(tmp / "r10/atlas/manifest.json") or {}
+    ok(r.returncode == 0 and list(m10.get("states", {})) == fish_states, f"T10 fish.json {len(fish_states)} 狀態應一份圖集 QA pass（exit {r.returncode}）")
+    import art_derive
+    from PIL import Image
+    blob = Image.new("RGBA", (40, 40), (0, 0, 0, 0)); Image.Image.paste(blob, (200, 80, 40, 255), (4, 4, 36, 36))
+    runs = lambda p: (lambda c: sum(1 for i in range(1, len(c)) if c[i] and not c[i - 1]) + int(bool(c[0])))(
+        list((art_derive.render_frame(blob, p, 1, False, 140, (70, 100))[..., 3].max(axis=0) > 128)))
+    ok(runs({}) == 1 and runs({"split": 0.85, "sx": 0.7}) == 2, f"T10 split 應一分為二（split 0 → {runs({})} 段、0.85＋sx 0.7 → {runs({'split': 0.85, 'sx': 0.7})} 段）")
+    sh(S / "art_prompt.py", mat / "kitsu-still-green.png", "--run", tmp / "r10p", "--name", "c", "--states", "crab_walk:6,walk:4", "--facing", "up")
+    pc = (tmp / "r10p/prompts/crab_walk.txt").read_text(encoding="utf-8") if (tmp / "r10p/prompts/crab_walk.txt").exists() else ""
+    pw = (tmp / "r10p/prompts/walk.txt").read_text(encoding="utf-8") if (tmp / "r10p/prompts/walk.txt").exists() else ""
+    ok("top-down view" in pc and "walking legs" in pc and "side view" in pw, "T10 crab_walk 提詞應俯視＋蟹腳動作、walk 仍側視")
+
     # T6
     d = tmp / "a/atlas"
     img = _art.load_rgba(d / "kitsu.png"); img[4:20, 4:20] = (0, 255, 0, 255)
@@ -127,5 +146,5 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T9，{len(CLIS)} 支 CLI）")
+print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T10，{len(CLIS)} 支 CLI）")
 raise SystemExit(1 if fails else 0)

@@ -7,7 +7,7 @@ description: |
   需要部件真的在動的新姿勢時，另有 AI 狀態列：腳本備好身分參考圖、版面導引圖與提詞，產圖交給手上任何可吃參考圖的影像模型，回來再去背切格。
   AI 步驟以外全部決定性（同環境同輸入逐位元組相同）、零費用、只需 Pillow＋NumPy。
   使用此 skill 當提及：遊戲美術產圖、素材產新圖、角色去背、綠幕去背、chroma key、sprite 切格、連續圖切圖、一張圖做角色動畫、
-  受擊動畫、攻擊動畫、死亡動畫、瀕死動畫、魚游動、魚被打、魚快死亡、角色待機呼吸、換色、調色盤替換、palette swap、小怪變體、稀有度配色、sprite sheet 打包、
+  受擊動畫、攻擊動畫、死亡動畫、瀕死動畫、魚游動、魚被打、魚快死亡、魚種動作、蟹橫走、水母、魟魚、海龜、Boss 登場／覺醒／狂暴、功能蟹蓄力、冰凍／麻痺／燃燒、史萊姆分裂、角色待機呼吸、換色、調色盤替換、palette swap、小怪變體、稀有度配色、sprite sheet 打包、
   PixiJS 圖集、角色圖集、AI 產 sprite、狀態列產圖、sprite-gen、美術 QA、去背殘邊、slot 圖騰動畫、符號待機／中獎／落下、稀有度配色。
   不適用於：像素點陣風格的程式繪製與色盤統一（→ ark-pixel-animation）、向量原創美術與 slot／魚機 UI 元素、單圖符號的中獎／呼吸／翻面
   （→ ark-svg-animation）、正式 Client 素材打包與版控（→ ark-web-game）、照片或複雜背景的去背（本 skill 只吃純色底）、骨架動畫。
@@ -18,7 +18,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.4.0"
+  version: "1.5.0"
   updated: 2026-12-17
   outputs:
     - { format: png, audience: human }
@@ -68,7 +68,8 @@ metadata:
 | `references/from-vector.md` | **向量原創符號 → 多狀態圖騰**（ark-svg-animation `export_png.mjs` → 本 skill）：步驟、配方、踩過的坑 | 做老虎機圖騰時 |
 | `scripts/art_split.py` | **素材表依輪廓切**（1.3.0）：很多角色一張圖 → 每個角色一張透明 PNG＋`split.json`（面板／列／欄） | AI 圖鑑表、排得不整齊的素材表 |
 | `scripts/art_merge.py` | 多個 frames 目錄（切格＋衍生）以 anchor 對齊合成一份（1.2.0；`art_run --derive` 會自動呼叫） | 一隻魚只要一份圖集 |
-| `recipes/fish.json` | 魚機配方：swim（搖擺浮動，1.3.0）／hit（閃白泛紅後退）／dying（瀕死：慢擺、往腹側歪、紅光明滅、褪色，循環，1.4.0）／death（旋轉縮小變金淡出） | 魚種游動、受擊、快死亡、死亡 |
+| `recipes/fish.json` | 魚機配方 21 個（1.5.0）：移動 swim／turn／paddle／pulse／flap／crab_walk；反應 hit／boss_hit／dying；死亡 death／death_big／trigger；共用 freeze／shock／burn；功能蟹 charge；Boss enter／attack／awaken／rage；史萊姆 split | 魚種游動、受擊、快死亡、死亡 |
+| `references/creature-actions.md` | **生物 × 動作對照**（1.5.0）：哪種生物用哪些狀態、指令、client 切換規則、AI 狀態列做蟹腳／觸手 | 補魚種時先看 |
 | `recipes/slot-symbol.json` | 老虎機符號配方：idle（呼吸）／win（放大閃白搖擺）／land（落下回彈） | `art_run.py --recipes` |
 | `references/q-sheet-workflow.md` | AI 素材表 → 每隻一份圖集（112 隻 Q 版魚實例、判準） | 拿到一整張素材表時 |
 | `references/prompts.md` | 產素材的提詞集（重出純綠底、Q 版魚種表、單一立繪、底色怎麼選） | 請影像模型產素材前 |
@@ -161,6 +162,7 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.5.0 | 2026-12-17 | `recipes/fish.json` 擴到 21 個狀態（turn、paddle、pulse、flap、crab_walk、boss_hit、death_big、freeze、shock、burn、charge、trigger、enter、attack、awaken、rage、split）；`art_derive` 新參數 `split`（一分為二）；`art_prompt` 認得生物動作 swim／crab_walk／pulse／flap／paddle，`crab_walk` 自動俯視；新 `references/creature-actions.md`、`examples/expected/ai-row-creatures/`（紅蟹、章魚提詞與導引圖）、`examples/gallery/creature-states.png`；測試 T10（已反證）|
 | 1.4.0 | 2026-12-17 | `recipes/fish.json` 加 `dying`（瀕死循環 8 格 6 fps：慢擺、往腹側歪＝翻肚前兆、紅光一明一暗、去飽和；client 在低血量時切換，死亡再切 `death`）；Q 版魚實測 swim／hit／death／dying QA pass；測試 T8 擴到 dying（已反證）|
 | 1.3.0 | 2026-12-16 | 新 `art_split.py`（素材表依輪廓切，面板／列／欄命名，`--join`、`--split-x`）；`recipes/fish.json` 加 `swim`；新 `references/q-sheet-workflow.md`、`prompts.md`、`gallery.md` 與 `examples/gallery/`、`examples/material/qfish-sheet-green.jpg`（Paddy 提供）；112 隻 Q 版魚實測 QA／PixiJS 112／112；測試 T9（投影切格只切出 3 格的交錯表，art_split 切出 6 個）|
 | 1.2.0 | 2026-12-16 | 新 `art_merge.py`＋`art_run --derive`：切格（游動）＋衍生（受擊、死亡）合成一份圖集；新 `recipes/fish.json`；`from-vector.md` 加魚種章節（ark-svg-animation 1.8.0 `export_png --creature`、蟹類朝上）；19 種原創魚驗證 38／38 QA pass、PixiJS 解析全過；測試 T8（已反證）|

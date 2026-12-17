@@ -1,0 +1,10 @@
+Draw ONE horizontal strip containing exactly 6 poses of the SAME character shown in the reference image.
+Action: a jellyfish or octopus swim pulse: bell or mantle contracts, tentacles trail and curl, then the body expands and tentacles spread, last pose flows back into the first
+Layout rules (follow the layout guide image exactly):
+- exactly 6 poses, left to right, in time order, evenly spaced, one pose per guide cell, never overlapping, nothing crossing cell borders
+- every pose the same scale as the reference; feet (or lowest point) resting on the baseline shown in the guide
+- the character faces right in every pose; side view; full body visible with a small margin
+Identity lock (do not redesign): same face, same proportions, same outfit, same colours, same line weight and shading style as the reference; overall style: cute chibi cartoon, bold dark outline, soft cel shading.
+Background: one flat solid cyan colour #00FFFF everywhere, no gradient, no texture, no floor, no shadow on the background.
+The character must not contain cyan or colours close to it.
+Do not draw: text, numbers, labels, borders, grid lines, speech bubbles, extra characters, props not in the reference, motion blur, glow touching the background.
