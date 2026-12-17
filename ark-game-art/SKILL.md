@@ -18,7 +18,7 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.6.0"
+  version: "1.6.1"
   updated: 2026-12-17
   outputs:
     - { format: png, audience: human }
@@ -74,7 +74,7 @@ metadata:
 | `references/q-sheet-workflow.md` | AI 素材表 → 每隻一份圖集（112 隻 Q 版魚實例、判準） | 拿到一整張素材表時 |
 | `references/prompts.md` | 產素材的提詞集（重出純綠底、Q 版魚種表、單一立繪、底色怎麼選） | 請影像模型產素材前 |
 | `references/theme-swap-prompts.md` | **換美術主題提詞全集**（1.6.0）：一台 11 張圖（符號、背景、細框、標題、魚場、砲台、操作列、收集條、命中序列、Bonus 盤、Bonus 演出字）的模板、共同規則、產回來的坑 | 老虎機／魚機整台換主題 |
-| `examples/prompts/` | 實際用過的提詞全文：`fishslot-zeus.txt`、`fishslot-rabbit.txt`（Paddy 12-16～17） | 照抄改主題字 |
+| `examples/prompts/` | 實際用過的提詞全文：`fishslot-zeus.txt`、`fishslot-rabbit.txt`（Paddy 12-16～17）、`fish-anime-60.txt`（60 隻魚種換動漫風，1.6.1） | 照抄改主題字 |
 | `references/gallery.md` | 範例成果與做法對照（圖騰、19 種原創魚、112 隻 Q 版魚） | 找參考、對照效果 |
 | `examples/gallery/` | 上面那些成果的縮圖與動圖 | 看效果 |
 | `references/credits.md` | 參考來源（sprite-gen 流程觀念，未複製程式碼）與授權 | 對外說明時 |
@@ -164,6 +164,7 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.6.1 | 2026-12-17 | 提詞參考擴充：`prompts.md` 加 P-6（現有魚種表換畫風：參考圖兩版、朝向、共用段＋每格一句、不透明句）與底色表兩列；`q-sheet-workflow.md` 判準 6～11（半透明／發光透綠、`--reach 16` 回原圖重切、綠色殘留量法、`--join` 依表、Boss `--size 192`、TG 照片壓縮）；新 `examples/prompts/fish-anime-60.txt`、`examples/gallery/fish-anime-60.jpg`；腳本不變 |
 | 1.6.0 | 2026-12-17 | 新 `references/theme-swap-prompts.md`（老虎機／魚機換主題 11 張圖的提詞模板、共同規則：數字由程式寫、框上緣留給標題、特效中間鏤空；產回來的坑：暖色光暈色差還原、淡出幀合成、空幀）；新 `examples/prompts/`（捕魚宙斯、捕魚金兔實際提詞全文）、`examples/gallery/theme-swap.jpg`；`prompts.md` 加 P-5 指路 |
 | 1.5.0 | 2026-12-17 | `recipes/fish.json` 擴到 21 個狀態（turn、paddle、pulse、flap、crab_walk、boss_hit、death_big、freeze、shock、burn、charge、trigger、enter、attack、awaken、rage、split）；`art_derive` 新參數 `split`（一分為二）；`art_prompt` 認得生物動作 swim／crab_walk／pulse／flap／paddle，`crab_walk` 自動俯視；新 `references/creature-actions.md`、`examples/expected/ai-row-creatures/`（紅蟹、章魚提詞與導引圖）、`examples/gallery/creature-states.png`；測試 T10（已反證）|
 | 1.4.0 | 2026-12-17 | `recipes/fish.json` 加 `dying`（瀕死循環 8 格 6 fps：慢擺、往腹側歪＝翻肚前兆、紅光一明一暗、去飽和；client 在低血量時切換，死亡再切 `death`）；Q 版魚實測 swim／hit／death／dying QA pass；測試 T8 擴到 dying（已反證）|

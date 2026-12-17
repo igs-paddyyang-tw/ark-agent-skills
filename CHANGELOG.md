@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-17 (ark-game-art 1.6.1 —— 魚種表換畫風的提詞與踩坑)
+
+> Paddy TG 12-17：「把這次的魚種的經驗提詞回到 skill……v1.6.1 增加更多提詞參考」—— fish-bot 60 隻魚種換日本動漫風（4 張 AI 表）實作回貢。
+
+- `references/prompts.md` 加 P-6：現有魚種表換畫風（參考圖純綠無字版＋標註版、每張 12～16 隻、朝向、共用畫風段＋每格一句、一定要加的不透明句）；底色表加「暗綠角色照用綠底」「半透明／發光要靠提詞」兩列
+- `references/q-sheet-workflow.md` 判準 6～11：半透明與發光透綠（QA 抓不到）、`art_split` 後回原圖 `art_cutout --reach 16` 重切（綠色殘留 9 隻 → 1 隻）、綠色殘留量法、`--join` 依表（魚 0／蟹 4／Boss 8）、Boss `--size 192`（256 時圖集超過 2048）、TG 照片壓縮
+- 新 `examples/prompts/fish-anime-60.txt`（4 張表的提詞全文）、`examples/gallery/fish-anime-60.jpg`；`gallery.md` 加一列
+- 只加文件與範例，腳本不變
+
 ## 2026-12-17 (ark-game-art 1.6.0 —— 換美術主題提詞全集)
 
 > Paddy TG 12-17：「AI 提詞有放到 ark game art skill 當參考範例嗎」→ 捕魚宙斯、捕魚金兔整台換新用過的提詞收進 skill。
