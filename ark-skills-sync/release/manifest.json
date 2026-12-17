@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r76",
-  "commit": "255a714",
-  "generated_at": "2026-12-17T22:59:11+08:00",
+  "release": "skills-2026.12-r77",
+  "commit": "e61aefe",
+  "generated_at": "2026-12-17T23:43:01+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -233,8 +233,8 @@
       "updated": "2026-10-20"
     },
     "ark-game-art": {
-      "version": "1.6.0",
-      "tree_hash": "sha256:a8f81e00318a49ad1284e7622111bae30677c5485c0ab21cd81b4d2b1e9dee6a",
+      "version": "1.6.1",
+      "tree_hash": "sha256:b25a2e606bd456fbb83fbb9c597be65002799e69aa90fb3f619521d235fad402",
       "contract_hash": "sha256:f46534ae28fe72ea6323c012827b5832b13d67fc994339651fb9cf67de64ac22",
       "status": "active",
       "category": "view",
