@@ -8,7 +8,7 @@ description: |
   AI 步驟以外全部決定性（同環境同輸入逐位元組相同）、零費用、只需 Pillow＋NumPy。
   使用此 skill 當提及：遊戲美術產圖、素材產新圖、角色去背、綠幕去背、chroma key、sprite 切格、連續圖切圖、一張圖做角色動畫、
   受擊動畫、攻擊動畫、死亡動畫、瀕死動畫、魚游動、魚被打、魚快死亡、魚種動作、蟹橫走、水母、魟魚、海龜、Boss 登場／覺醒／狂暴、功能蟹蓄力、冰凍／麻痺／燃燒、史萊姆分裂、角色待機呼吸、換色、調色盤替換、palette swap、小怪變體、稀有度配色、sprite sheet 打包、
-  PixiJS 圖集、角色圖集、AI 產 sprite、狀態列產圖、sprite-gen、美術 QA、去背殘邊、slot 圖騰動畫、符號待機／中獎／落下、稀有度配色。
+  PixiJS 圖集、角色圖集、AI 產 sprite、新素材產圖包、UI 素材盤點、功能素材清單、合併圖重畫、狀態列產圖、sprite-gen、美術 QA、去背殘邊、slot 圖騰動畫、符號待機／中獎／落下、稀有度配色。
   不適用於：像素點陣風格的程式繪製與色盤統一（→ ark-pixel-animation）、向量原創美術與 slot／魚機 UI 元素、單圖符號的中獎／呼吸／翻面
   （→ ark-svg-animation）、正式 Client 素材打包與版控（→ ark-web-game）、照片或複雜背景的去背（本 skill 只吃純色底）、骨架動畫。
 metadata:
@@ -18,8 +18,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.6.1"
-  updated: 2026-12-17
+  version: "1.7.0"
+  updated: 2026-12-18
   outputs:
     - { format: png, audience: human }
     - { format: data, audience: ai }
@@ -74,6 +74,7 @@ metadata:
 | `references/q-sheet-workflow.md` | AI 素材表 → 每隻一份圖集（112 隻 Q 版魚實例、判準） | 拿到一整張素材表時 |
 | `references/prompts.md` | 產素材的提詞集（重出純綠底、Q 版魚種表、單一立繪、底色怎麼選） | 請影像模型產素材前 |
 | `references/theme-swap-prompts.md` | **換美術主題提詞全集**（1.6.0）：一台 11 張圖（符號、背景、細框、標題、魚場、砲台、操作列、收集條、命中序列、Bonus 盤、Bonus 演出字）的模板、共同規則、產回來的坑 | 老虎機／魚機整台換主題 |
+| `references/feature-art-kit-sop.md` | **產品功能新素材產圖包 SOP**（1.7.0）：競品盤點 → 規格先行 → 清單（只加在最後）→ 依功能出包（合併圖＋編號＋單張＋AI 提詞＋位置示意＋kit.json）→ 人產圖 → 放回；前端有圖用圖、沒圖程式畫 | 產品加功能、要原本沒有的新 UI 圖時 |
 | `examples/prompts/` | 實際用過的提詞全文：`fishslot-zeus.txt`、`fishslot-rabbit.txt`（Paddy 12-16～17）、`fish-anime-60.txt`（60 隻魚種換動漫風，1.6.1） | 照抄改主題字 |
 | `references/gallery.md` | 範例成果與做法對照（圖騰、19 種原創魚、112 隻 Q 版魚） | 找參考、對照效果 |
 | `examples/gallery/` | 上面那些成果的縮圖與動圖 | 看效果 |
@@ -164,6 +165,7 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.7.0 | 2026-12-18 | 新 `references/feature-art-kit-sop.md`（產品功能新素材產圖包：六步流程與出口條件、包格式契約 9 項、提詞規則、前端缺圖退回、驗收；來源 bingo-bot MVP 10 件＋V1 收集冊 35 件）；description 加觸發詞；腳本不變 |
 | 1.6.1 | 2026-12-17 | 提詞參考擴充：`prompts.md` 加 P-6（現有魚種表換畫風：參考圖兩版、朝向、共用段＋每格一句、不透明句）與底色表兩列；`q-sheet-workflow.md` 判準 6～11（半透明／發光透綠、`--reach 16` 回原圖重切、綠色殘留量法、`--join` 依表、Boss `--size 192`、TG 照片壓縮）；新 `examples/prompts/fish-anime-60.txt`、`examples/gallery/fish-anime-60.jpg`；腳本不變 |
 | 1.6.0 | 2026-12-17 | 新 `references/theme-swap-prompts.md`（老虎機／魚機換主題 11 張圖的提詞模板、共同規則：數字由程式寫、框上緣留給標題、特效中間鏤空；產回來的坑：暖色光暈色差還原、淡出幀合成、空幀）；新 `examples/prompts/`（捕魚宙斯、捕魚金兔實際提詞全文）、`examples/gallery/theme-swap.jpg`；`prompts.md` 加 P-5 指路 |
 | 1.5.0 | 2026-12-17 | `recipes/fish.json` 擴到 21 個狀態（turn、paddle、pulse、flap、crab_walk、boss_hit、death_big、freeze、shock、burn、charge、trigger、enter、attack、awaken、rage、split）；`art_derive` 新參數 `split`（一分為二）；`art_prompt` 認得生物動作 swim／crab_walk／pulse／flap／paddle，`crab_walk` 自動俯視；新 `references/creature-actions.md`、`examples/expected/ai-row-creatures/`（紅蟹、章魚提詞與導引圖）、`examples/gallery/creature-states.png`；測試 T10（已反證）|

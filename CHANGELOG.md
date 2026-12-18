@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-18 (ark-game-art 1.7.0、ark-superpowers 1.5.0 —— 產品負責人盤點與功能素材產圖包)
+
+> Paddy 12-18：「把這次的 SOP 整理後更新回上游的 skill，讓下次可以照這個流程來產出」—— bingo-bot 社交賓果 MVP 補強＋V1 收集冊實作回貢。
+
+- ark-game-art 1.7.0：新 `references/feature-art-kit-sop.md`（產品功能新素材產圖包：六步流程與出口條件、包格式 9 項契約、提詞規則、前端有圖用圖／沒圖程式畫、驗收）；腳本不變
+- ark-superpowers 1.5.0：`references/modes/plan-workflow.md` 加「產品負責人模式」P-1～P-7（競品盤點 → 拍板單 → 分期 → 先估再規格 → 設計＋計畫 → 美術並行 → 追蹤驗收）
+- 影響：純文件新增，消費端 `skills_sync.py update --apply` 即可
+
 ## 2026-12-17 (ark-game-art 1.6.1 —— 魚種表換畫風的提詞與踩坑)
 
 > Paddy TG 12-17：「把這次的魚種的經驗提詞回到 skill……v1.6.1 增加更多提詞參考」—— fish-bot 60 隻魚種換日本動漫風（4 張 AI 表）實作回貢。
