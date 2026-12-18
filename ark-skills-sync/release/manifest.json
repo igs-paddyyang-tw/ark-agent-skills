@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r78",
-  "commit": "0f4b41b",
-  "generated_at": "2026-12-17T23:43:23+08:00",
+  "release": "skills-2026.12-r79",
+  "commit": "9033192",
+  "generated_at": "2026-12-18T17:02:27+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -233,14 +233,14 @@
       "updated": "2026-10-20"
     },
     "ark-game-art": {
-      "version": "1.6.1",
-      "tree_hash": "sha256:b25a2e606bd456fbb83fbb9c597be65002799e69aa90fb3f619521d235fad402",
+      "version": "1.7.0",
+      "tree_hash": "sha256:42574286647e65eafcc12302595513ef46d530c975b63801fc7a839de28869f2",
       "contract_hash": "sha256:f46534ae28fe72ea6323c012827b5832b13d67fc994339651fb9cf67de64ac22",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-12-17"
+      "updated": "2026-12-18"
     },
     "ark-game-prob": {
       "version": "1.9.0",
@@ -590,8 +590,8 @@
       "updated": "2026-11-05"
     },
     "ark-superpowers": {
-      "version": "1.4.1",
-      "tree_hash": "sha256:80e173eda6e903668259d06886851ed1d9b87fd98543b942cb399383d885cc27",
+      "version": "1.5.0",
+      "tree_hash": "sha256:2610f25f0dde23ac1c31694eface7a126809d6c384a5270c92f4bb9a4890984f",
       "contract_hash": "sha256:f913247b90b9f4539a59ed05a62b32d3f4d38e22a5b3323413f71f4fa03b096b",
       "status": "active",
       "category": "process",
@@ -602,7 +602,7 @@
         "ark-doc-coauthoring",
         "ark-planning-with-files"
       ],
-      "updated": "2026-11-05"
+      "updated": "2026-12-18"
     },
     "ark-svg-animation": {
       "version": "1.8.0",
