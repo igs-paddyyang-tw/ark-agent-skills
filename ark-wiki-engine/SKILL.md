@@ -17,8 +17,8 @@ metadata:
   category: pipeline
   form: executor
   domain: general
-  version: "3.3.0"
-  updated: 2026-11-17
+  version: "3.4.0"
+  updated: 2026-12-28
   outputs:
     # wiki_query／wiki_context 的 JSON 契約歸 data（`json` 非合法 format，同 ark-db-query：不為單一 skill 放寬守門）
     - { format: data, audience: ai }
@@ -149,7 +149,7 @@ python $S/build_wiki.py   ./myproject demo --install-skill ./myproject/.kiro/ski
 | L3 圖譜 | `.index/graph.json` | L0∪L1 前 3 名的 1-hop 出／入鄰居 | 現場解析 `[[wikilink]]` |
 | 兜底 | `wiki/` 全文 | 子字串命中 → 0.4 | **永遠可用** |
 
-融合 RRF（k=60）→ 去重 → frontmatter 過濾 → `top_k`。
+融合 RRF（k=60）→ 去重 → frontmatter 過濾 → `top_k`。多 domain 時所有櫃子**當成同一批文件一起計分**（3.4.0），`--domains` 的順序只決定同分時的先後。
 **零第三方依賴時全功能可用**（purepy backend + CJK bigram 分詞），只有召回品質差異。
 
 ## 索引生命週期

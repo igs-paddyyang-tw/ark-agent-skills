@@ -23,11 +23,11 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _wikilib import ErrorCode, emit_error, emit_json  # noqa: E402
-from wiki_query import run_query  # noqa: E402
+from wiki_query import run_queries  # noqa: E402
 
 
 def _query_args(top_k: int) -> SimpleNamespace:
-    """組出 run_query 需要的參數物件（context 用固定設定：不取全文、不過濾）。"""
+    """組出 run_queries 需要的參數物件（context 用固定設定：不取全文、不過濾）。"""
     return SimpleNamespace(
         top_k=top_k, type="", tags="", status="", trust="", approved_only=False,
         layers="", full=False, tokenizer="auto",
@@ -38,23 +38,17 @@ def build_context(targets: list[tuple[str, Path]], query: str, top_k: int,
                   budget: int) -> tuple[list[dict], list[str]]:
     """回傳 (採用的頁面, 警告)。採用與否只看預算，順序照分數。"""
     args = _query_args(top_k)
-    rows: list[dict] = []
-    warnings: list[str] = []
-    for domain, wd in targets:
-        r, meta = run_query(wd, query, args, domain=domain)
-        rows.extend(r)
-        warnings.extend(meta["warnings"])
-    rows.sort(key=lambda r: -r["score"])
+    rows, meta = run_queries(targets, query, args)
 
     picked: list[dict] = []
     used = 0
-    for r in rows[:top_k]:
+    for r in rows:
         line = _render_line(r)
         if used + len(line) > budget:
             continue          # 整筆丟棄（規則 2）
         picked.append(r)
         used += len(line)
-    return picked, sorted(set(warnings))
+    return picked, meta["warnings"]
 
 
 def _render_line(r: dict) -> str:

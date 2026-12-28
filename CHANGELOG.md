@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-28 (ark-wiki-engine 3.4.0 —— 跨 domain 排序改看相關度)
+
+> game-team 回報：`wiki_query` 搜共用範圍時，正確的頁常排第 3 或掉出前三。
+
+- `wiki_query.py`：多 domain 改成同一批文件統一算 BM25，不再用櫃內名次融合；`--domains` 順序只決定同分先後。單一櫃輸出不變（5 櫃 120 次比對逐位相同）
+- `wiki_context.py`：原本直接比各櫃自己的分數，同一個問題，改用同一支排序
+- 對照（bigram，前三命中）：game-team H5 題 17→20／20、其他櫃 2→8／12、agent 用 all 範圍 8→28／32；另 6 個部署摘句找原頁 86→112／119，沒有任何一題變成找不到
+- 新增 `scripts/tests/test_query_cross_domain.py`；多 domain 的 meta 現在也會帶 `hints`
+
 ## 2026-12-18 (ark-game-art 1.7.0、ark-superpowers 1.5.0 —— 產品負責人盤點與功能素材產圖包)
 
 > Paddy 12-18：「把這次的 SOP 整理後更新回上游的 skill，讓下次可以照這個流程來產出」—— bingo-bot 社交賓果 MVP 補強＋V1 收集冊實作回貢。

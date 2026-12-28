@@ -34,6 +34,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -147,43 +148,53 @@ def _bm25(query_tokens: list[str], df: dict, docs: dict, n_docs: int, avg_dl: fl
     return sorted(scored, key=lambda kv: -kv[1])
 
 
-def layer1(query: str, postings: dict | None, pages: dict[str, dict] | None,
-           tokenizer: str, userdict: Path | None) -> tuple[list[tuple[str, float]], bool]:
-    """BM25 層。回傳 (結果, 是否用了持久索引)。"""
-    qt = tokenize(query, tokenizer, userdict)
+def _corpus(postings: dict | None, pages: dict[str, dict] | None,
+            tokenizer: str, userdict: Path | None) -> tuple[dict, dict, bool]:
+    """一櫃的 (docs, df, 是否用了持久索引)；沒有索引就現場算。"""
     if postings and postings.get("docs"):
-        return _bm25(qt, postings["df"], postings["docs"],
-                     postings.get("n_docs") or len(postings["docs"]),
-                     postings.get("avg_dl", 0.0)), True
-    if not pages:
-        return [], False
+        return postings["docs"], postings["df"], True
     docs, df = {}, {}
-    for pid, m in pages.items():
+    for pid, m in (pages or {}).items():
         toks = tokenize(f"{m['title']} {' '.join(m['aliases'])}\n{m['_body']}", tokenizer, userdict)
         c = Counter(toks)
         docs[pid] = {"len": len(toks), "tf": dict(c)}
         for t in c:
             df[t] = df.get(t, 0) + 1
-    n = len(docs) or 1
-    avg = sum(d["len"] for d in docs.values()) / n
-    return _bm25(qt, df, docs, len(docs), avg), False
+    return docs, df, False
+
+
+def layer1(query: str, shelves: list["Shelf"]) -> list[tuple[tuple[int, str], float]]:
+    """BM25 層：所有櫃子當成同一批文件計分，分數才能互比。同分照櫃子順序。"""
+    n = sum(len(s.docs) for s in shelves)
+    avg = sum(d["len"] for s in shelves for d in s.docs.values()) / (n or 1)
+    hits: list[tuple[tuple[int, str], float]] = []
+    for i, s in enumerate(shelves):
+        qt = tokenize(query, s.tokenizer, s.userdict)
+        df = {t: sum(o.df.get(t, 0) for o in shelves) for t in set(qt)}
+        hits += [((i, pid), v) for pid, v in _bm25(qt, df, s.docs, n, avg)]
+    return sorted(hits, key=lambda kv: -kv[1])
+
+
+def _parse_graph(wiki_dir: Path, metadata: dict[str, dict]) -> dict:
+    """沒有 graph.json 時現場解析 wikilink。"""
+    out: dict[str, list[str]] = {}
+    inn: dict[str, list[str]] = {p: [] for p in metadata}
+    slug_to_pid = {m["slug"]: p for p, m in metadata.items()}
+    for pid, m in metadata.items():
+        links = extract_wikilinks(_page_text(wiki_dir, m))
+        resolved = [l if l in metadata else slug_to_pid.get(l) for l in links]
+        resolved = [r for r in resolved if r and r != pid]
+        out[pid] = resolved
+        for r in resolved:
+            inn.setdefault(r, []).append(pid)
+    return {"out": out, "in": inn}
 
 
 def layer3(seed_pids: list[str], graph: dict | None,
            wiki_dir: Path, metadata: dict[str, dict]) -> list[tuple[str, float]]:
     """圖譜擴散：種子（依原名次，排最前）＋ seed 的 1-hop 出/入鄰居。graph.json 缺就現場解析。"""
     if graph is None:
-        out: dict[str, list[str]] = {}
-        inn: dict[str, list[str]] = {p: [] for p in metadata}
-        slug_to_pid = {m["slug"]: p for p, m in metadata.items()}
-        for pid, m in metadata.items():
-            links = extract_wikilinks(_page_text(wiki_dir, m))
-            resolved = [l if l in metadata else slug_to_pid.get(l) for l in links]
-            resolved = [r for r in resolved if r and r != pid]
-            out[pid] = resolved
-            for r in resolved:
-                inn.setdefault(r, []).append(pid)
-        graph = {"out": out, "in": inn}
+        graph = _parse_graph(wiki_dir, metadata)
     # 🔴 3.3.0（fish-bot 回報）：種子自己也進 L3，且排在所有鄰居前面。
     # 舊版種子不進 L3 → 種子只拿 L1 一層 RRF 分數，鄰居（L1 有名次就）拿兩層，k=60 把名次差壓平，
     # 兩層必勝一層 → 最相關的頁輸給樞紐頁（knowledge-map 等），等於懲罰 related 寫得認真的頁。
@@ -252,12 +263,31 @@ def best_paragraph(body: str, query: str, tokenizer: str, limit: int = 200) -> s
     return one[:limit]
 
 
-def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[dict], dict]:
+@dataclass
+class Shelf:
+    """一個知識櫃載入後的狀態。"""
+    wiki_dir: Path
+    domain: str
+    metadata: dict[str, dict]
+    docs: dict
+    df: dict
+    graph: dict | None
+    texts: dict[str, str]
+    userdict: Path | None
+    tokenizer: str
+    index_used: bool
+    index_fresh: bool
+    has_embeddings: bool
+    manifest: dict
+    warnings: list[str]
+    hints: list[str]
+
+
+def _load_shelf(wiki_dir: Path, args, domain: str, need_docs: bool) -> Shelf:
     idx = _read_index(wiki_dir)
     mf = idx["manifest"] or {}
     warnings: list[str] = []
     hints: list[str] = []
-    skipped: dict[str, str] = {}
 
     metadata = idx["metadata"]
     pages = None
@@ -277,8 +307,6 @@ def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[
         warnings.append(ErrorCode.TOKENIZER_MISMATCH)
         tokenizer = have
         postings = None                      # 索引用別的分詞建的，不能拿來查
-        if pages is None:
-            pages = _scan_pages(wiki_dir)
         # 🔴 F-5（aidev-agent 回報）：訊息要可行動 —— 只報 code 等於要使用者自己猜怎麼修。
         hints.append(
             f"索引用 '{want}' 分詞建立，本機查詢用 '{have}' → 已改記憶體重算（較慢）。"
@@ -292,31 +320,59 @@ def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[
         if not index_fresh:
             warnings.append(ErrorCode.INDEX_STALE)
 
-    want_layers = [l.strip().upper() for l in args.layers.split(",")] if args.layers else list(ALL_LAYERS)
-    lr: dict[str, list[tuple[str, float]]] = {}
-
-    l0 = layer0(query, metadata) if "L0" in want_layers else []
-    if l0:
-        lr["L0"] = l0
-    index_used = False
-    if "L1" in want_layers:
-        if pages is None and postings is None:
+    docs, df, index_used = {}, {}, False
+    userdict = idx["userdict"] if idx["userdict"].exists() else None
+    if need_docs:
+        if pages is None and not (postings and postings.get("docs")):
             pages = _scan_pages(wiki_dir)
-        l1, index_used = layer1(query, postings, pages, tokenizer,
-                                idx["userdict"] if idx["userdict"].exists() else None)
+        docs, df, index_used = _corpus(postings, pages, tokenizer, userdict)
+    return Shelf(wiki_dir=wiki_dir, domain=domain, metadata=metadata, docs=docs, df=df, graph=idx["graph"],
+                 texts={pid: m["_text"] for pid, m in (pages or {}).items()}, userdict=userdict,
+                 tokenizer=tokenizer, index_used=index_used, index_fresh=index_fresh,
+                 has_embeddings=idx["embeddings"], manifest=mf, warnings=warnings, hints=hints)
+
+
+def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[dict], dict]:
+    """查單一櫃。"""
+    return run_queries([(domain, wiki_dir)], query, args)
+
+
+def run_queries(targets: list[tuple[str, Path]], query: str, args) -> tuple[list[dict], dict]:
+    """查一到多櫃，排序跨櫃可比。
+
+    🔴 3.4.0（game-team 回報）：舊版每櫃各查各的，再用櫃內名次做一次 RRF → 每櫃第一名同分，
+    前 N 筆等於照 --domains 順序各拿一筆。現在所有櫃子一起計分，domain 順序只決定同分時的先後。
+    """
+    want_layers = [l.strip().upper() for l in args.layers.split(",")] if args.layers else list(ALL_LAYERS)
+    shelves = [_load_shelf(wd, args, d, "L1" in want_layers) for d, wd in targets]
+    skipped: dict[str, str] = {}
+    lr: dict[str, list[tuple[tuple[int, str], float]]] = {}
+
+    if "L0" in want_layers:
+        l0 = sorted((((i, p), v) for i, s in enumerate(shelves) for p, v in layer0(query, s.metadata)),
+                    key=lambda kv: -kv[1])
+        if l0:
+            lr["L0"] = l0
+    if "L1" in want_layers:
+        l1 = layer1(query, shelves)
         if l1:
             lr["L1"] = l1
     if "L2" in want_layers:
-        skipped["L2"] = "no_embeddings" if not idx["embeddings"] else "not_implemented"
+        skipped["L2"] = "not_implemented" if any(s.has_embeddings for s in shelves) else "no_embeddings"
     if "L3" in want_layers:
         seeds = list(dict.fromkeys(p for p, _ in (lr.get("L0", []) + lr.get("L1", []))))[:3]   # 去重（同頁可能同時在 L0、L1）
-        l3 = layer3(seeds, idx["graph"], wiki_dir, metadata) if seeds else []
-        if l3:
-            lr["L3"] = l3
+        if seeds:
+            # 連結只在自己那一櫃內有效，所以只需要種子所在的櫃子
+            graph: dict[str, dict] = {"out": {}, "in": {}}
+            for i in {i for i, _ in seeds}:
+                g = shelves[i].graph or _parse_graph(shelves[i].wiki_dir, shelves[i].metadata)
+                for side in ("out", "in"):
+                    graph[side].update({(i, p): [(i, q) for q in qs] for p, qs in g.get(side, {}).items()})
+            lr["L3"] = layer3(seeds, graph, shelves[0].wiki_dir, {})
 
-    texts: dict[str, str] = {pid: m["_text"] for pid, m in (pages or {}).items()}
     if not lr:
-        fb = fallback_layer(query, wiki_dir, metadata, texts)
+        fb = [((i, p), v) for i, s in enumerate(shelves)
+              for p, v in fallback_layer(query, s.wiki_dir, s.metadata, s.texts)]
         if fb:
             lr["fallback"] = fb
 
@@ -326,8 +382,9 @@ def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[
     ranked = sorted(fused.items(), key=lambda kv: (kv[0] not in exact, -kv[1]["score"]))
 
     results: list[dict] = []
-    for pid, info in ranked:
-        m = metadata.get(pid)
+    for (i, pid), info in ranked:
+        shelf = shelves[i]
+        m = shelf.metadata.get(pid)
         if not m:
             continue
         if args.type and m.get("type") != args.type:
@@ -342,17 +399,15 @@ def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[
             want_tags = [t.strip() for t in args.tags.split(",") if t.strip()]
             if not any(t in (m.get("tags") or []) for t in want_tags):
                 continue
-        text = texts.get(pid) or _page_text(wiki_dir, m)
-        texts[pid] = text
-        body = strip_frontmatter(text)
+        body = strip_frontmatter(shelf.texts.get(pid) or _page_text(shelf.wiki_dir, m))
         row = {
-            "page": f"{domain}/{pid}" if domain else pid,
+            "page": f"{shelf.domain}/{pid}" if shelf.domain else pid,
             "slug": m.get("slug", ""), "title": m.get("title", ""),
             "score": round(info["score"], 6), "layers": info["layers"],
             "type": m.get("type", ""), "status": m.get("status", ""),
             "trust": m.get("trust", ""), "approved": m.get("approved", None),
             "tags": m.get("tags") or [],
-            "summary": best_paragraph(body, query, tokenizer),
+            "summary": best_paragraph(body, query, shelf.tokenizer),
         }
         if args.full:
             row["content"] = body
@@ -362,43 +417,16 @@ def run_query(wiki_dir: Path, query: str, args, domain: str = "") -> tuple[list[
 
     meta = {
         "total": len(fused), "top_k": args.top_k, "truncated": False, "out_file": None,
-        "domains": [domain] if domain else [],
-        "index_used": index_used, "index_version": mf.get("index_version"),
-        "index_fresh": index_fresh,
-        "layers_used": [l for l in lr], "layers_skipped": skipped,
-        "tokenizer": tokenizer, "bm25_backend": mf.get("bm25_backend", "purepy"),
-        "warnings": warnings,
-        "hints": hints,
+        "domains": [s.domain for s in shelves if s.domain],
+        "index_used": all(s.index_used for s in shelves),
+        "index_version": next((s.manifest["index_version"] for s in shelves if s.manifest.get("index_version")), None),
+        "index_fresh": all(s.index_fresh for s in shelves),
+        "layers_used": list(lr), "layers_skipped": skipped,
+        "tokenizer": shelves[0].tokenizer, "bm25_backend": shelves[0].manifest.get("bm25_backend", "purepy"),
+        "warnings": sorted({w for s in shelves for w in s.warnings}),
+        "hints": list(dict.fromkeys(h for s in shelves for h in s.hints)),
     }
     return results, meta
-
-
-def _merge_domains(per_domain: list[tuple[str, list[dict], dict]], top_k: int) -> tuple[list[dict], dict]:
-    """跨 domain 再做一次 RRF。"""
-    fused: dict[str, dict] = {}
-    for _dom, rows, _meta in per_domain:
-        for rank, r in enumerate(rows):
-            e = fused.setdefault(r["page"], {"row": r, "score": 0.0})
-            e["score"] += 1.0 / (RRF_K + rank + 1)
-    merged = sorted(fused.values(), key=lambda e: -e["score"])
-    rows = []
-    for e in merged[:top_k]:
-        r = dict(e["row"])
-        r["score"] = round(e["score"], 6)
-        rows.append(r)
-    meta = {
-        "total": len(fused), "top_k": top_k, "truncated": False, "out_file": None,
-        "domains": [d for d, _, _ in per_domain],
-        "index_used": all(m["index_used"] for _, _, m in per_domain),
-        "index_version": next((m["index_version"] for _, _, m in per_domain), None),
-        "index_fresh": all(m["index_fresh"] for _, _, m in per_domain),
-        "layers_used": sorted({l for _, _, m in per_domain for l in m["layers_used"]}),
-        "layers_skipped": {k: v for _, _, m in per_domain for k, v in m["layers_skipped"].items()},
-        "tokenizer": next((m["tokenizer"] for _, _, m in per_domain), "bigram"),
-        "bm25_backend": next((m["bm25_backend"] for _, _, m in per_domain), "purepy"),
-        "warnings": sorted({w for _, _, m in per_domain for w in m["warnings"]}),
-    }
-    return rows, meta
 
 
 def _apply_budget(rows: list[dict], max_chars: int, out: str, meta: dict) -> None:
@@ -495,11 +523,7 @@ def main() -> None:
                                 "build", "--wiki_dir", str(wd)],
                                capture_output=True, check=False)
 
-    if len(targets) == 1 and not targets[0][0]:
-        rows, meta = run_query(targets[0][1], args.query, args)
-    else:
-        per = [(d, *run_query(wd, args.query, args, domain=d)) for d, wd in targets]
-        rows, meta = _merge_domains([(d, r, m) for d, r, m in per], args.top_k)
+    rows, meta = run_queries(targets, args.query, args)
 
     _apply_budget(rows, args.max_chars, args.out, meta)
     meta["elapsed_ms"] = int((time.time() - t0) * 1000)
