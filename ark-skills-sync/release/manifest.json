@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r79",
-  "commit": "9033192",
-  "generated_at": "2026-12-18T17:02:27+08:00",
+  "release": "skills-2026.12-r80",
+  "commit": "b4e0cff",
+  "generated_at": "2026-12-28T18:32:15+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -665,9 +665,9 @@
       "updated": "2026-10-29"
     },
     "ark-wiki-engine": {
-      "version": "3.3.0",
-      "tree_hash": "sha256:380745e077af460cd1a12d3711420d3880850b5a150e8d280940b9168d36dd62",
-      "contract_hash": "sha256:d3053099112dc1dca23597f8c8fec0b6808513f17b0f16cfb6bc1f853c20f52c",
+      "version": "3.4.0",
+      "tree_hash": "sha256:77011fcb7358ac0ff2d4835c651b58283ae936ea17ad24fb9b617100aca00927",
+      "contract_hash": "sha256:829230b6a4ed996b96078242e2151f24a52dd4973579ca44594fce169a21b831",
       "status": "active",
       "category": "pipeline",
       "depends_on": [],
@@ -675,7 +675,7 @@
         "mcp-wiki-server",
         "team-mcp.wiki_query"
       ],
-      "updated": "2026-11-17"
+      "updated": "2026-12-28"
     },
     "ark-xlsx-tool": {
       "version": "1.0.1",
