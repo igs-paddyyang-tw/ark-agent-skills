@@ -1,0 +1,16 @@
+{
+ "facts": [
+  {
+   "claim": "沒打中時遊戲區沒有任何字",
+   "verdict": "屬實",
+   "evidence": "08-strip-miss.png（虛構範例）",
+   "fix_hint": "加一行短字"
+  },
+  {
+   "claim": "最大獎的畫面沒有寫倍率",
+   "verdict": "屬實",
+   "evidence": "10-strip-big-win.png（虛構範例）",
+   "fix_hint": "金額上方加倍率"
+  }
+ ]
+}

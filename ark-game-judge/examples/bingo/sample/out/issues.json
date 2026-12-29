@@ -1,0 +1,93 @@
+{
+ "issues": [
+  {
+   "title": "整房和自己混在一起",
+   "plain": "結算標題是全房中獎數，玩家以為是自己的",
+   "severity": "高",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-junior",
+     "idx": 1,
+     "quote": "我只買 4 張，怎麼可能中 7 次"
+    },
+    {
+     "judge": "claude-senior",
+     "idx": 1,
+     "quote": "標題是全房中獎數，自己的要往下找"
+    }
+   ]
+  },
+  {
+   "title": "小卡的字太小",
+   "plain": "四張小卡上的「差幾格」看不清楚",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-junior",
+     "idx": 2,
+     "quote": "「差 3」小到要瞇眼看"
+    },
+    {
+     "judge": "claude-art",
+     "idx": 2,
+     "quote": "字高不到大卡的一半"
+    }
+   ]
+  },
+  {
+   "title": "中獎後空等",
+   "plain": "自己連成線後不知道還要等多久",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-junior",
+     "idx": 3,
+     "quote": "不知道還要多久"
+    },
+    {
+     "judge": "claude-senior",
+     "idx": 2,
+     "quote": "自己中了以後要等別人"
+    }
+   ]
+  },
+  {
+   "title": "背景佔走卡的位置",
+   "plain": "最上面兩成是沒有資訊的背景",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-art",
+     "idx": 1,
+     "quote": "沒有資訊的背景佔了最好的位置"
+    }
+   ]
+  },
+  {
+   "title": "大小獎沒有落差",
+   "plain": "一條線和最大獎演得一樣",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-art",
+     "idx": 3,
+     "quote": "沒有落差"
+    }
+   ]
+  }
+ ],
+ "keep": [
+  {
+   "what": "大卡蓋章清楚、買滿時每張差幾格都看得到",
+   "judges": [
+    "claude-junior",
+    "claude-senior"
+   ]
+  }
+ ]
+}

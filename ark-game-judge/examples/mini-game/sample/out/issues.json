@@ -1,0 +1,87 @@
+{
+ "issues": [
+  {
+   "title": "沒打中沒有交代",
+   "plain": "最常見的結果，遊戲區沒有任何字",
+   "severity": "高",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-junior",
+     "idx": 1,
+     "quote": "我以為當機了"
+    },
+    {
+     "judge": "claude-senior",
+     "idx": 1,
+     "quote": "最常看到的結果畫面上一個字都沒有"
+    }
+   ]
+  },
+  {
+   "title": "大獎看不到倍率",
+   "plain": "最大獎只有金額",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-senior",
+     "idx": 2,
+     "quote": "看不到我中的是幾倍"
+    },
+    {
+     "judge": "claude-art",
+     "idx": 3,
+     "quote": "看不出是最大獎"
+    }
+   ]
+  },
+  {
+   "title": "贏的錢看不懂",
+   "plain": "注額、倍率和贏得對不起來",
+   "severity": "高",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-junior",
+     "idx": 2,
+     "quote": "押 1 為什麼會贏 500"
+    }
+   ]
+  },
+  {
+   "title": "大獎光太平",
+   "plain": "放射光蓋滿全畫面",
+   "severity": "中",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-art",
+     "idx": 1,
+     "quote": "放射光蓋滿全畫面"
+    }
+   ]
+  },
+  {
+   "title": "大目標頂出框",
+   "plain": "西瓜被切掉又壓字",
+   "severity": "低",
+   "points": [],
+   "sayers": [
+    {
+     "judge": "claude-art",
+     "idx": 2,
+     "quote": "西瓜的葉子被切掉"
+    }
+   ]
+  }
+ ],
+ "keep": [
+  {
+   "what": "一局很快，可以馬上再按",
+   "judges": [
+    "claude-senior"
+   ]
+  }
+ ]
+}

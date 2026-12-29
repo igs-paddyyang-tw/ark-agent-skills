@@ -1,0 +1,16 @@
+{
+ "facts": [
+  {
+   "claim": "結算標題的數字是整間房的中獎數，不是自己的",
+   "verdict": "屬實",
+   "evidence": "05-port-settle4.png：標題 7、自己的卡只有 1 張連線（虛構範例）",
+   "fix_hint": "標題改用自己的中獎張數"
+  },
+  {
+   "claim": "自己連成線後，到結算前畫面沒有再提醒",
+   "verdict": "屬實",
+   "evidence": "13-strip-line.png 第一排（虛構範例）",
+   "fix_hint": "顯示剩餘名額"
+  }
+ ]
+}

@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-29 (新增 ark-game-judge 1.2.0 —— 遊戲畫面評審團)
+
+> Paddy 12-29：「對齊上游、建立標準、產出 ark-game-judge skill，補上 mini-game 和 bingo 的範例」。原作 guanwenwang（game-judge-panel 1.0.0），H5 小遊戲與賓果兩個專案各改過一版，收成一份。
+
+- 三位 AI 評審（資淺玩家、資深玩家、美術顧問）各看各的；程式數人數、檢查逐字引文與有沒有漏；查證 → 修正計畫 → 一頁報告 → 新舊盲評
+- 標準：`references/judge-standard.md`（十一個分數、怎麼排先後）、`references/prep-contract.md`（拍圖與量秒數的契約；前端節奏凍時鐘、伺服器節奏用正式速度）
+- 範例：`examples/bingo`、`examples/mini-game` 各有開場範本（`panel.mjs new <資料夾> bingo`）、該拍什麼、該看什麼，和一份虛構的完整答案
+- 相對 game-judge-panel 1.1.0：題目原文由 SKILL.md 移到 `references/question-bank.md`；報告樣式移到 `assets/`；加回歸測試 7 項
+- 影響：裝過 `game-judge-panel` 的專案改裝這支、移除舊的；指令用法相同
+
 ## 2026-12-28 (ark-wiki-engine 3.4.0 —— 跨 domain 排序改看相關度)
 
 > game-team 回報：`wiki_query` 搜共用範圍時，正確的頁常排第 3 或掉出前三。
