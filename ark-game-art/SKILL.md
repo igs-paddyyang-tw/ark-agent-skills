@@ -18,8 +18,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.7.0"
-  updated: 2026-12-18
+  version: "1.8.0"
+  updated: 2026-12-31
   outputs:
     - { format: png, audience: human }
     - { format: data, audience: ai }
@@ -165,6 +165,7 @@ python scripts/art_run.py examples/material/kitsu-still-green.png --run out/stil
 
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| 1.8.0 | 2026-12-31 | 效能改寫，輸出像素不變：衍生與換色只算看得到的像素、逐格最多 8 條執行緒、中間檔改低壓縮、棋盤底快取。1024 立繪 34 格（32 執行緒主機）：衍生 5.8→0.55 秒、換色 6.0→0.33 秒、全程 17.6→6.6 秒；六組素材 1,307 個產物新舊逐像素相同。`frames/` 與 `assetpack/` 的 PNG 約大兩成，圖集位元組不變；介面與 `frames.json` 格式不變。測試 T11（已反證） |
 | 1.7.0 | 2026-12-18 | 新 `references/feature-art-kit-sop.md`（產品功能新素材產圖包：六步流程與出口條件、包格式契約 9 項、提詞規則、前端缺圖退回、驗收；來源 bingo-bot MVP 10 件＋V1 收集冊 35 件）；description 加觸發詞；腳本不變 |
 | 1.6.1 | 2026-12-17 | 提詞參考擴充：`prompts.md` 加 P-6（現有魚種表換畫風：參考圖兩版、朝向、共用段＋每格一句、不透明句）與底色表兩列；`q-sheet-workflow.md` 判準 6～11（半透明／發光透綠、`--reach 16` 回原圖重切、綠色殘留量法、`--join` 依表、Boss `--size 192`、TG 照片壓縮）；新 `examples/prompts/fish-anime-60.txt`、`examples/gallery/fish-anime-60.jpg`；腳本不變 |
 | 1.6.0 | 2026-12-17 | 新 `references/theme-swap-prompts.md`（老虎機／魚機換主題 11 張圖的提詞模板、共同規則：數字由程式寫、框上緣留給標題、特效中間鏤空；產回來的坑：暖色光暈色差還原、淡出幀合成、空幀）；新 `examples/prompts/`（捕魚宙斯、捕魚金兔實際提詞全文）、`examples/gallery/theme-swap.jpg`；`prompts.md` 加 P-5 指路 |

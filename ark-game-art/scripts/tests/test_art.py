@@ -10,6 +10,7 @@ T6 守門：圖集被改 → QA-01 P0；塞回 key 色 → QA-04 P1
 T7 配方：art_run --recipes recipes/slot-symbol.json → idle／win／land 三狀態 QA pass；不存在的狀態 → exit 2
 T8 合併：連續圖 walk×4 ＋ --derive hit,dying,death（recipes/fish.json）→ 一份圖集四狀態 QA pass、dying 循環；art_merge 狀態名重複 → exit 2
 T9 依輪廓切：交錯排列的 6 個角色（投影切格會黏成一格）→ art_split 切出 6 個、列欄正確；--min-px 過大 → exit 2
+T11 效能改寫等價：半透明像素換色＝整張計算；低壓縮中間檔像素相同（在 T6 之前跑）
 T10 生物配方：recipes/fish.json 全部狀態一份圖集 QA pass；split 參數真的一分為二（alpha 欄投影兩段）；
     art_prompt 生物動作：crab_walk 提詞為俯視＋蟹腳動作，walk 仍側視
 """
@@ -134,6 +135,20 @@ try:
     pw = (tmp / "r10p/prompts/walk.txt").read_text(encoding="utf-8") if (tmp / "r10p/prompts/walk.txt").exists() else ""
     ok("top-down view" in pc and "walking legs" in pc and "side view" in pw, "T10 crab_walk 提詞應俯視＋蟹腳動作、walk 仍側視")
 
+    # T11（1.8.0 效能改寫的等價性）：只算看得到的像素，結果要與整張都算相同；中間檔低壓縮不改像素
+    import art_recolor
+    rng = np.random.default_rng(7)
+    t = rng.integers(0, 256, (90, 120, 4), dtype=np.uint8); t[:, :50, 3] = 0; t[:, 50:70, 3] = rng.integers(1, 9, (90, 20))
+    full = t.copy(); full[..., 3] = 255
+    vis = t[..., 3] > 0
+    for kw in ({"hue": 170, "only_hue": (10, 50)}, {"hue": -75, "only_hue": (340, 60), "sat": 1.3, "val": 0.8}, {"cmap": {"#FF8A3C": "#4CC3FF"}, "tol": 120, "protect": ("#FFFFFF",)}):
+        got, ref = art_recolor.recolor(t, **kw), art_recolor.recolor(full, **kw)
+        ok((got[vis][:, :3] == ref[vis][:, :3]).all() and (got[..., 3] == t[..., 3]).all(), f"T11 半透明像素換色結果與整張計算不同：{kw}")
+        ok((ref[vis][:, :3] != t[vis][:, :3]).any(), f"T11 測資沒有任何像素被換色（等於沒驗）：{kw}")
+    _art.save_rgba(t, tmp / "t11a.png"); _art.save_rgba(t, tmp / "t11b.png", fast=True)
+    a, b = _art.load_rgba(tmp / "t11a.png"), _art.load_rgba(tmp / "t11b.png")
+    ok((a == b).all() and (a[vis] == t[vis]).all() and not a[~vis].any(), "T11 存檔後像素改變，或全透明像素帶殘色")
+
     # T6
     d = tmp / "a/atlas"
     img = _art.load_rgba(d / "kitsu.png"); img[4:20, 4:20] = (0, 255, 0, 255)
@@ -146,5 +161,5 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T10，{len(CLIS)} 支 CLI）")
+print("❌ 失敗：\n   " + "\n   ".join(fails) if fails else f"✅ ark-game-art 測試通過（T1–T11，{len(CLIS)} 支 CLI）")
 raise SystemExit(1 if fails else 0)

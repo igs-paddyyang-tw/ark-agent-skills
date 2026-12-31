@@ -111,7 +111,9 @@ def run(atlas_dir, out_dir=None, key=None, strict=False) -> dict:
     # 給人看的產物
     out_dir.mkdir(parents=True, exist_ok=True)
     cw, ch = man["cell"]
-    for st, frs in cells.items():
+
+    def gif(item):
+        st, frs = item
         z = max(1, min(4, 256 // max(cw, ch)))
         ims = []
         for c in frs:
@@ -121,6 +123,7 @@ def run(atlas_dir, out_dir=None, key=None, strict=False) -> dict:
         if ims:
             ims[0].save(out_dir / f"{st}.gif", save_all=True, append_images=ims[1:], duration=int(1000 / man["states"][st]["fps"]),
                         loop=0 if man["states"][st]["loop"] else 1, disposal=2)
+    _art.pmap(gif, cells.items())
     order = [(st, c) for st, frs in cells.items() for c in frs]
     if order:
         cols = max(len(v) for v in cells.values())

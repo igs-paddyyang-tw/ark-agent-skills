@@ -56,6 +56,13 @@ def hsv_to_rgb(hsv: np.ndarray) -> np.ndarray:
 
 
 def recolor(arr: np.ndarray, hue=None, only_hue=None, sat=1.0, val=1.0, cmap=None, tol=40.0, protect=(), protect_tol=36.0) -> np.ndarray:
+    """只算看得到的像素（alpha>0）；全透明像素原樣帶過（save_rgba 會把它們的 RGB 清 0）。"""
+    vis = arr[..., 3] > 0
+    if not vis.all():
+        res = arr.copy()
+        if vis.any():
+            res[vis] = recolor(arr[vis][None], hue, only_hue, sat, val, cmap, tol, protect, protect_tol)[0]
+        return res
     rgb = arr[..., :3].astype(np.float32)
     out = rgb.copy()
     if cmap:
@@ -71,11 +78,11 @@ def recolor(arr: np.ndarray, hue=None, only_hue=None, sat=1.0, val=1.0, cmap=Non
             lo, hi = only_hue
             hh = hsv[..., 0]
             m &= ((hh >= lo) & (hh <= hi)) if lo <= hi else ((hh >= lo) | (hh <= hi))
-        hsv2 = hsv.copy()
-        hsv2[..., 0] = (hsv[..., 0] + (hue or 0)) % 360
-        hsv2[..., 1] = np.clip(hsv[..., 1] * sat, 0, 1)
-        hsv2[..., 2] = np.clip(hsv[..., 2] * val, 0, 1)
-        out[m] = (hsv_to_rgb(hsv2) * 255.0)[m]
+        hsv2 = hsv[m]          # 只有真的要換色的像素才轉回 RGB
+        hsv2[..., 0] = (hsv2[..., 0] + (hue or 0)) % 360
+        hsv2[..., 1] = np.clip(hsv2[..., 1] * sat, 0, 1)
+        hsv2[..., 2] = np.clip(hsv2[..., 2] * val, 0, 1)
+        out[m] = hsv_to_rgb(hsv2) * 255.0
     for pc in protect:
         keep = np.linalg.norm(rgb - np.array(_art.parse_hex(pc), np.float32), axis=2) <= protect_tol
         out[keep] = rgb[keep]
@@ -89,16 +96,16 @@ def run(frames_dir, out_dir, variant, **kw) -> dict:
         raise ValueError(f"{frames_dir} 沒有 frames.json（先 art_slice.py 或 art_derive.py）")
     base = meta["name"]
     new = {**meta, "name": variant, "variant_of": base, "states": {}}
-    n = 0
+    jobs = []
     for st, info in meta["states"].items():
         files = []
         for fn in info["files"]:
             nf = fn.replace(base, variant, 1)
-            _art.save_rgba(recolor(_art.load_rgba(frames_dir / st / fn), **kw), out_dir / st / nf)
-            files.append(nf); n += 1
+            jobs.append((frames_dir / st / fn, out_dir / st / nf)); files.append(nf)
         new["states"][st] = {**info, "files": files}
+    _art.pmap(lambda t: _art.save_rgba(recolor(_art.load_rgba(t[0]), **kw), t[1], fast=True), jobs)
     _art.write_json(out_dir / "frames.json", new)
-    return {"frames": n, "variant": variant}
+    return {"frames": len(jobs), "variant": variant}
 
 
 def main() -> int:

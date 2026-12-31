@@ -82,7 +82,8 @@ RECIPES = {
 }
 
 
-def render_frame(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: int, pivot: tuple[int, int]) -> np.ndarray:
+def render_crop(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: int, pivot: tuple[int, int]) -> tuple[np.ndarray, tuple[int, int]]:
+    """回傳（有內容的那一塊像素, 它在畫布上的左上角 x,y）：調色只算這一塊，不算整張畫布。"""
     w, h = base.size
     sx, sy = p.get("sx", 1.0), p.get("sy", 1.0)
     nw, nh = max(1, round(w * sx)), max(1, round(h * sy))
@@ -112,7 +113,8 @@ def render_frame(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: i
         right.paste(layer, (sp, 0))
         twin.alpha_composite(right)
         layer = twin
-    arr = np.array(layer, dtype=np.float32)
+    box = layer.getchannel("A").getbbox() or (0, 0, 1, 1)
+    arr = np.array(layer.crop(box), dtype=np.float32)
     rgb, a = arr[..., :3], arr[..., 3:4]
     ds = p.get("desat", 0.0)
     if ds:
@@ -127,7 +129,22 @@ def render_frame(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: i
     a = a * p.get("alpha", 1.0)
     if pixel:
         a = np.where(a >= 128, 255.0, 0.0) if p.get("alpha", 1.0) >= 1.0 else a
-    return np.dstack([np.clip(rgb, 0, 255), np.clip(a, 0, 255)]).round().astype(np.uint8)
+    return np.dstack([np.clip(rgb, 0, 255), np.clip(a, 0, 255)]).round().astype(np.uint8), box[:2]
+
+
+def _place(fr: np.ndarray, x: int, y: int, w: int, h: int) -> np.ndarray:
+    """把 fr 放進 w×h 透明格子的 (x, y)；超出格子的部分裁掉。"""
+    cell = np.zeros((h, w, 4), dtype=np.uint8)
+    xa, ya, xb, yb = max(0, x), max(0, y), min(w, x + fr.shape[1]), min(h, y + fr.shape[0])
+    if xb > xa and yb > ya:
+        cell[ya:yb, xa:xb] = fr[ya - y:yb - y, xa - x:xb - x]
+    return cell
+
+
+def render_frame(base: Image.Image, p: dict, facing: int, pixel: bool, canvas: int, pivot: tuple[int, int]) -> np.ndarray:
+    """同 render_crop，但回傳整張畫布。"""
+    fr, (x, y) = render_crop(base, p, facing, pixel, canvas, pivot)
+    return _place(fr, x, y, canvas, canvas)
 
 
 def run(src, out_dir, name, states=("idle", "hurt", "attack", "jump", "death"), facing="right", pixel=False, recipes_path=None, pad=2, size=None) -> dict:
@@ -150,32 +167,33 @@ def run(src, out_dir, name, states=("idle", "hurt", "attack", "jump", "death"), 
     pivot = (canvas // 2, int(canvas * 0.72))
     f = 1 if facing == "right" else -1
 
-    rendered = {st: [render_frame(base, p, f, pixel, canvas, pivot) for p in recipes[st]["frames"]] for st in states}
+    todo = [(st, p) for st in states for p in recipes[st]["frames"]]
+    rendered = {st: [] for st in states}
+    for (st, _), fr in zip(todo, _art.pmap(lambda t: render_crop(base, t[1], f, pixel, canvas, pivot), todo)):
+        rendered[st].append(fr)
     # 所有狀態共用一個格子：左右取對稱最大外擴、上取最高、下固定為地面線
     px, py = pivot
     half, top = 1, 1
     for frs in rendered.values():
-        for fr in frs:
+        for fr, (ox, oy) in frs:
             b = _art.alpha_bbox(fr)
             if b:
-                half = max(half, px - b[0], b[2] - px)
-                top = max(top, py - b[1])
+                half = max(half, px - ox - b[0], ox + b[2] - px)
+                top = max(top, py - oy - b[1])
     cw, ch = half * 2 + pad * 2, top + pad * 2
     x0, y0 = px - half - pad, py - top - pad
 
     out_dir = Path(out_dir)
-    states_meta = {}
+    states_meta, jobs = {}, []
     for st, frs in rendered.items():
         d = out_dir / st
         d.mkdir(parents=True, exist_ok=True)
         for old in d.glob("*.png"):
             old.unlink()
-        files = []
-        for j, fr in enumerate(frs):
-            fn = f"{name}_{st}_{j:02d}.png"
-            _art.save_rgba(fr[y0:y0 + ch, x0:x0 + cw], d / fn)
-            files.append(fn)
+        files = [f"{name}_{st}_{j:02d}.png" for j in range(len(frs))]
+        jobs += [(fr, at, d / fn) for (fr, at), fn in zip(frs, files)]
         states_meta[st] = {"frames": len(frs), "files": files, "fps": recipes[st].get("fps", 12), "loop": bool(recipes[st].get("loop", False)), "derived": True}
+    _art.pmap(lambda t: _art.save_rgba(_place(t[0], t[1][0] - x0, t[1][1] - y0, cw, ch), t[2], fast=True), jobs)
     meta = {"name": name, "cell": [cw, ch], "anchor": {"x": 0.5, "y": round((ch - pad) / ch, 4)}, "align": "bottom", "pad": pad,
             "states": states_meta, "source": str(src), "facing": facing, "pixel": pixel}
     _art.write_json(out_dir / "frames.json", meta)

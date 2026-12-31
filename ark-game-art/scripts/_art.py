@@ -5,8 +5,11 @@ aldegad/sprite-gen（Apache-2.0）的公開文件，未複製其程式碼；見 
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +17,16 @@ from PIL import Image
 
 VERSION = "1.0.0"
 CHROMA_CANDIDATES = {"green": (0, 255, 0), "magenta": (255, 0, 255), "blue": (0, 0, 255), "cyan": (0, 255, 255)}
+
+
+def pmap(fn, items) -> list:
+    """逐格工作多執行緒跑（Pillow／NumPy 的重活會放開 GIL），回傳順序同輸入；最多 8 條，不佔滿機器。"""
+    items = list(items)
+    n = min(8, os.cpu_count() or 1, len(items))
+    if n <= 1:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(n) as ex:
+        return list(ex.map(fn, items))
 
 
 # ── 基本 I/O ────────────────────────────────────────────────
@@ -34,12 +47,14 @@ def load_rgba(path) -> np.ndarray:
     return np.array(Image.open(path).convert("RGBA"), dtype=np.uint8)
 
 
-def save_rgba(arr: np.ndarray, path) -> None:
-    """存檔前把 alpha=0 的 RGB 清成 0：線性取樣時不會把殘色滲進邊緣（暗邊／亮邊）。"""
-    out = arr.copy()
-    out[out[..., 3] == 0, :3] = 0
+def save_rgba(arr: np.ndarray, path, fast: bool = False) -> None:
+    """存檔前把 alpha=0 的 RGB 清成 0：線性取樣時不會把殘色滲進邊緣（暗邊／亮邊）。
+
+    fast=True：各站之間傳遞的中間檔用（低壓縮：像素相同、寫得快、檔案較大）；圖集等交付物維持最佳壓縮。
+    """
+    out = arr * (arr[..., 3:4] > 0)
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(out, "RGBA").save(path, optimize=True)
+    Image.fromarray(out, "RGBA").save(path, **({"compress_level": 1} if fast else {"optimize": True}))
 
 
 def read_json(path, default=None):
@@ -57,9 +72,11 @@ def sha256_file(path) -> str:
 
 
 def alpha_bbox(arr: np.ndarray, thr: int = 8):
-    ys, xs = np.where(arr[..., 3] > thr)
-    if len(xs) == 0:
+    m = arr[..., 3] > thr
+    ys = np.flatnonzero(m.any(axis=1))
+    if len(ys) == 0:
         return None
+    xs = np.flatnonzero(m.any(axis=0))
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
@@ -243,7 +260,9 @@ def to_uniform_cells(frames: list[np.ndarray], pad: int = 2, align: str = "botto
     return out, (cw, ch)
 
 
+@functools.lru_cache(maxsize=8)
 def checker(w: int, h: int, s: int = 8, a=(205, 205, 205), b=(245, 245, 245)) -> Image.Image:
+    """棋盤底（有快取，會重複回傳同一張）：呼叫端先 .convert()／.copy() 再改，不要就地修改。"""
     yy, xx = np.mgrid[0:h, 0:w]
     m = ((xx // s + yy // s) % 2).astype(bool)
     img = np.empty((h, w, 3), dtype=np.uint8)
