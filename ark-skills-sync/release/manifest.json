@@ -1,7 +1,7 @@
 {
-  "release": "skills-2026.12-r81",
-  "commit": "d6e2956",
-  "generated_at": "2026-12-29T18:14:51+08:00",
+  "release": "skills-2027.01-r82",
+  "commit": "a84ea64",
+  "generated_at": "2027-01-01T23:30:28+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -233,14 +233,14 @@
       "updated": "2026-10-20"
     },
     "ark-game-art": {
-      "version": "1.7.0",
-      "tree_hash": "sha256:42574286647e65eafcc12302595513ef46d530c975b63801fc7a839de28869f2",
-      "contract_hash": "sha256:f46534ae28fe72ea6323c012827b5832b13d67fc994339651fb9cf67de64ac22",
+      "version": "1.8.0",
+      "tree_hash": "sha256:90a685b70690d49ef8951909899cae5473696c9e3b8d40baa629601644c2f895",
+      "contract_hash": "sha256:0a0d1d3f14f347be4a05aefede869b551635fc0baf848732faadb5814b44b6e7",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-12-18"
+      "updated": "2026-12-31"
     },
     "ark-game-judge": {
       "version": "1.2.0",
