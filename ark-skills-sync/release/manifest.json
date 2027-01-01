@@ -1,7 +1,7 @@
 {
-  "release": "skills-2027.01-r82",
-  "commit": "a84ea64",
-  "generated_at": "2027-01-01T23:30:28+08:00",
+  "release": "skills-2027.01-r83",
+  "commit": "06d2362",
+  "generated_at": "2027-01-01T23:45:47+08:00",
   "skills": {
     "ark-agent-bot-builder": {
       "version": "3.3.0",
@@ -615,14 +615,14 @@
       "updated": "2026-12-18"
     },
     "ark-svg-animation": {
-      "version": "1.8.0",
-      "tree_hash": "sha256:0a23abcba0c0403b47083fd5d9f656138d711798ca9f10adfb3d5f00d87826e5",
-      "contract_hash": "sha256:228c3d313a79529f5aafdc2e221787056c48528e6b2ec335bb637145e0932068",
+      "version": "1.9.0",
+      "tree_hash": "sha256:64d1e4d8b05c563801125fafca824a1610517eb1685a047831c2337a434ca882",
+      "contract_hash": "sha256:f024fd2191f172b0c16fd7483c2d64ef79c386010be61232924a440804a1daba",
       "status": "active",
       "category": "view",
       "depends_on": [],
       "replaces": [],
-      "updated": "2026-12-16"
+      "updated": "2027-01-01"
     },
     "ark-telegram-sender": {
       "version": "2.2.0",
