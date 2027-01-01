@@ -29,7 +29,7 @@ node $S/trace.mjs --check out/
 | `--fps` | 8 | 寫進 manifest 與動畫 SVG |
 | `--inset` | 0.03 | 每格四邊內縮比例（切掉格線）|
 | `--tol` | 36 | 背景色容許差。背景沒去乾淨加大，角色淺色部位被去掉就縮小 |
-| `--sheet [--scale 2]` | 不出 | 另出 `<name>.png`＋`<name>.json`（PixiJS），需要 headless Chromium |
+| `--sheet [--scale 2]` | 不出 | 另出 `<name>.png`＋`<name>.json`（PixiJS），需要 resvg 或 headless Chromium |
 
 輸入：8-bit RGB(A) PNG 直接解碼（零相依）；其他格式（JPG、WebP、調色盤 PNG）經 headless Chromium 轉一次。
 

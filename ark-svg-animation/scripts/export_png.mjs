@@ -8,52 +8,43 @@
 //   node export_png.mjs --batch list.json --out-dir src/        # [{"name":"yuanbao","kind":"icon","spec":{"name":"yuanbao"}}, …]
 //   node export_png.mjs --creature NEMO --out nemo.png [--length 120] [--strip] [--facing right|up]   # 生物（1.8.0）：立繪＝swim 第 0 格；--strip＝swim 全部格橫排（給 ark-game-art 切格）
 //     🔴 蟹類（*_CRAB）預設朝上：朝右時身體轉 90°，game-art QA 擋不到（12-16 魚種驗證）
-// exit：0 成功／1 產出驗證失敗（空白、沒有透明通道）／2 參數錯／3 沒有 Chromium
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// exit：0 成功／1 產出驗證失敗（空白、沒有透明通道）／2 參數錯／3 沒有轉圖引擎（raster.mjs：resvg 優先、Chromium 備援）
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { asset } from './gamekit.mjs';
 import { creature } from './svg_anim.mjs';
-import { decodePng, findChrome } from './sheet.mjs';
+import { pickEngine, rasterize } from './raster.mjs';
+import { decodePng } from './sheet.mjs';
 
-/** 一張 gamekit 素材 → 透明底 PNG；回傳 { w, h, ink }（ink＝不透明像素比例） */
-export function exportPng({ kind, spec = {}, out, size = 256, pad = 0.12, chrome = findChrome() }) {
-  if (!chrome) return { skipped: '找不到 headless Chromium（設 ARK_SVGA_CHROME 或安裝 playwright chromium）' };
-  const a = asset(kind, spec), m = Math.round(size * pad), W = size + m * 2;
-  const tmp = mkdtempSync(path.join(tmpdir(), 'svga-png-')), html = path.join(tmp, 'p.html');
-  writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block;width:${size}px;height:${size}px;margin:${m}px}</style></head><body>${a.svg}</body></html>`);
-  mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-  execFileSync(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
-    '--force-device-scale-factor=1', `--window-size=${W},${W}`, `--screenshot=${path.resolve(out)}`, `file://${html}`], { stdio: 'ignore', timeout: 60000 });
+/** 讀回 PNG 量：尺寸、不透明比例、貼邊像素 */
+function measure(out) {
   const img = decodePng(readFileSync(out));
   let ink = 0, edge = 0;
   for (let i = 3; i < img.px.length; i += img.bpp) if (img.px[i] > 16) ink++;
   for (let x = 0; x < img.w; x++) for (const y of [0, img.h - 1]) if (img.px[(y * img.w + x) * img.bpp + 3] > 16) edge++;
   for (let y = 0; y < img.h; y++) for (const x of [0, img.w - 1]) if (img.px[(y * img.w + x) * img.bpp + 3] > 16) edge++;
-  return { w: img.w, h: img.h, bpp: img.bpp, ink: ink / (img.w * img.h), edge, alias: a.meta.alias };
+  return { w: img.w, h: img.h, bpp: img.bpp, ink: ink / (img.w * img.h), edge };
+}
+
+/** 一張 gamekit 素材 → 透明底 PNG；回傳 { w, h, ink, engine }（ink＝不透明像素比例） */
+export function exportPng({ kind, spec = {}, out, size = 256, pad = 0.12, chrome, engine }) {
+  const a = asset(kind, spec), m = Math.round(size * pad), W = size + m * 2;
+  const pick = pickEngine([a.svg], { chrome, engine });
+  if (pick.skipped) return { skipped: pick.skipped };
+  rasterize({ width: W, height: W, cells: [{ x: m, y: m, w: size, h: size, svg: a.svg, fit: true }] }, 1, out, pick);
+  return { ...measure(out), alias: a.meta.alias, engine: pick.engine };
 }
 
 /** 生物 → 透明底 PNG：立繪（swim 第 0 格）或 swim 連續圖橫排（格距＝格寬 25%，ark-game-art art_slice 自動切得開） */
-export function exportCreature({ name, out, length = 120, strip = false, facing, pad = 0.12, chrome = findChrome() }) {
-  if (!chrome) return { skipped: '找不到 headless Chromium（設 ARK_SVGA_CHROME 或安裝 playwright chromium）' };
+export function exportCreature({ name, out, length = 120, strip = false, facing, pad = 0.12, chrome, engine }) {
   facing ??= /_CRAB$/.test(name) ? 'up' : 'right';
   const { frames, meta } = creature({ name, length, facing });
   const [w, h] = meta.viewBox.map(Math.ceil), gap = Math.round(w * 0.25), m = Math.round(Math.max(w, h) * pad);
   const list = strip ? frames.swim : [frames.swim[0]];
-  const W = m * 2 + list.length * (w + gap) - gap, H = h + m * 2;
-  const body = list.map((s, i) => `<div style="position:absolute;left:${m + i * (w + gap)}px;top:${m}px;width:${w}px;height:${h}px">${s}</div>`).join('');
-  const tmp = mkdtempSync(path.join(tmpdir(), 'svga-png-')), html = path.join(tmp, 'c.html');
-  writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>${body}</body></html>`);
-  mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-  execFileSync(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
-    '--force-device-scale-factor=1', `--window-size=${W},${H}`, `--screenshot=${path.resolve(out)}`, `file://${html}`], { stdio: 'ignore', timeout: 60000 });
-  const img = decodePng(readFileSync(out));
-  let ink = 0, edge = 0;
-  for (let i = 3; i < img.px.length; i += img.bpp) if (img.px[i] > 16) ink++;
-  for (let x = 0; x < img.w; x++) for (const y of [0, img.h - 1]) if (img.px[(y * img.w + x) * img.bpp + 3] > 16) edge++;
-  for (let y = 0; y < img.h; y++) for (const x of [0, img.w - 1]) if (img.px[(y * img.w + x) * img.bpp + 3] > 16) edge++;
-  return { w: img.w, h: img.h, bpp: img.bpp, ink: ink / (img.w * img.h), edge, frames: list.length, facing, fallback: !!meta.fallback };
+  const pick = pickEngine(list, { chrome, engine });
+  if (pick.skipped) return { skipped: pick.skipped };
+  rasterize({ width: m * 2 + list.length * (w + gap) - gap, height: h + m * 2, cells: list.map((svg, i) => ({ x: m + i * (w + gap), y: m, w, h, svg })) }, 1, out, pick);
+  return { ...measure(out), frames: list.length, facing, fallback: !!meta.fallback, engine: pick.engine };
 }
 
 /** 產出驗收：要有透明通道、主體不能空、四邊要留白（被裁到會讓 game-art 判斷錯） */
@@ -77,7 +68,7 @@ if (isMain) {
     if (r.skipped) { console.error(`⏭  ${r.skipped}`); process.exit(3); }
     const p = checkPng({ ...r, ink: r.ink * (r.frames > 1 ? 2 : 1) });
     if (r.fallback) p.push(`「${opt('creature')}」不在物種登錄表，畫成預設體型 → 名稱打錯？可用名稱見 references/species-registry.md`);
-    console.log(p.length ? `❌ ${opt('out')}：${p.join('；')}` : `✅ ${opt('out')}（${r.w}×${r.h}，${r.frames} 格，朝${r.facing === 'up' ? '上' : '右'}，透明底）`);
+    console.log(p.length ? `❌ ${opt('out')}：${p.join('；')}` : `✅ ${opt('out')}（${r.w}×${r.h}，${r.frames} 格，朝${r.facing === 'up' ? '上' : '右'}，透明底，${r.engine}）`);
     process.exit(p.length ? 1 : 0);
   }
   let jobs;
@@ -91,7 +82,7 @@ if (isMain) {
     const r = exportPng({ kind: j.kind, spec: j.spec ?? {}, out: j.out, size, pad });
     if (r.skipped) { console.error(`⏭  ${r.skipped}`); process.exit(3); }
     const p = checkPng(r);
-    console.log(p.length ? `❌ ${j.out}：${p.join('；')}` : `✅ ${j.out}（${r.w}×${r.h}，透明底，主體 ${(r.ink * 100).toFixed(0)}%）`);
+    console.log(p.length ? `❌ ${j.out}：${p.join('；')}` : `✅ ${j.out}（${r.w}×${r.h}，透明底，主體 ${(r.ink * 100).toFixed(0)}%，${r.engine}）`);
     bad += p.length ? 1 : 0;
   }
   process.exit(bad ? 1 : 0);

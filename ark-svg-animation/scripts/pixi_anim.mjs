@@ -16,12 +16,14 @@
 //   node pixi_anim.mjs --svg my.svg --motion bounce --out out/my
 //   node pixi_anim.mjs --png my.png --motion pulse --out out/my
 //   node pixi_anim.mjs --check out/wild [--pixi pixi.min.js]   # PNG＝JSON 尺寸、每格非空白、逐格 PNG 齊全、相鄰格有變化；給 --pixi 另用真的 PixiJS 解析
-// exit：0 成功／1 驗證失敗／2 參數錯／3 沒有 Chromium（不產半套檔案）
+// exit：0 成功／1 驗證失敗／2 參數錯／3 沒有轉圖引擎（不產半套檔案）
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { deflateSync } from 'node:zlib';
 import { asset } from './gamekit.mjs';
-import { decodePng, findChrome, pixiParse, render } from './sheet.mjs';
+import { decodePng, encodePng, pickEngine, rasterize } from './raster.mjs';
+import { pixiParse } from './sheet.mjs';
+
+export { encodePng };
 
 export const PIXI_ANIM_VERSION = '1.6.0';
 export const MOTIONS = ['win', 'pulse', 'bounce', 'flip'];
@@ -106,16 +108,6 @@ export function atlasJson(name, motion, lay, w, h, scale, fps) {
     meta: { app: 'ark-svg-animation pixi_anim', version: PIXI_ANIM_VERSION, image: `${name}.png`, format: 'RGBA8888', size: { w: lay.width * scale, h: lay.height * scale }, scale: String(scale), fps } };
 }
 
-// ── 最小 PNG 編碼（RGBA8、filter 0）：把圖集切回逐格 PNG，不引第三方 ──
-const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-const chunk = (type, data) => { const len = Buffer.alloc(4), crc = Buffer.alloc(4), td = Buffer.concat([Buffer.from(type, 'ascii'), data]); len.writeUInt32BE(data.length); crc.writeUInt32BE(crc32(td)); return Buffer.concat([len, td, crc]); };
-export function encodePng(w, h, rgba) {
-  const raw = Buffer.alloc(h * (w * 4 + 1));
-  for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-}
 function crop(img, x, y, w, h) {
   const out = Buffer.alloc(w * h * 4);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -148,15 +140,16 @@ function demoHtml(name, motion, fps, pixiSrc) {
 }
 
 /** 一次跑完：逐格 SVG → 截圖成圖集 → 切逐格 PNG → AssetPack 資料夾 → JSON → 示範頁 */
-export function buildAnim({ out, source, motion = 'win', frames: count = 12, scale = 2, fps = 24, pixi, chrome = findChrome() }) {
-  if (!chrome) return { skipped: '找不到 headless Chromium（設 ARK_SVGA_CHROME 或安裝 playwright chromium）—— 跳過，未產任何檔案' };
+export function buildAnim({ out, source, motion = 'win', frames: count = 12, scale = 2, fps = 24, pixi, chrome, engine }) {
   const src = loadSource(source), name = src.name.replace(/[^\w-]/g, '_');
   const { frames, w, h } = motionFrames(src, motion, count);
+  const pick = pickEngine(frames, { chrome, engine });
+  if (pick.skipped) return { skipped: `${pick.skipped} —— 跳過，未產任何檔案` };
   const lay = gridLayout(frames.map((svg, i) => ({ key: `${name}/${motion}_${String(i).padStart(2, '0')}`, svg })), w, h, scale);
   mkdirSync(out, { recursive: true });
   for (const d of ['frames', 'assetpack']) rmSync(path.join(out, d), { recursive: true, force: true });
   const sheetPng = path.join(out, `${name}.png`);
-  render(chrome, lay, scale, sheetPng);
+  rasterize(lay, scale, sheetPng, pick);
   const img = decodePng(readFileSync(sheetPng)), pack = path.join(out, 'assetpack', `${name}{tps}`);
   mkdirSync(path.join(out, 'frames'), { recursive: true }); mkdirSync(pack, { recursive: true });
   const files = lay.cells.map((c, i) => {
@@ -170,7 +163,7 @@ export function buildAnim({ out, source, motion = 'win', frames: count = 12, sca
   writeFileSync(path.join(out, 'demo.html'), demoHtml(name, motion, fps, pixiSrc));
   const manifest = { version: PIXI_ANIM_VERSION, name, from: src.from, motion, frames: files.length, fps, scale, size: [w * scale, h * scale], sheet: `${name}.json`, files: files.map((f) => `frames/${f}`), assetpack: `assetpack/${name}{tps}/`, pixi: pixiSrc };
   writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  return { name, manifest };
+  return { name, manifest, engine: pick.engine };
 }
 
 /** 驗收：圖集 PNG＝JSON、每格非空白、逐格 PNG 齊全且尺寸對、相鄰格有變化（動作真的有動） */

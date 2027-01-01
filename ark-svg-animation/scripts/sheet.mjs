@@ -1,42 +1,23 @@
 #!/usr/bin/env node
 // sheet.mjs —— 建置期：逐格 SVG → PixiJS spritesheet（每種一組 <NAME>.png＋<NAME>.json）。
 //
-// 作法：把該物種所有格依座標排進一個透明背景的 HTML，用 headless Chromium 截一張圖 = 拼圖 PNG。
-//   與瀏覽器執行時 Graphics.svg() 同一個繪製引擎；座標是自己排的，JSON 與 PNG 一定對得上。
-// Chromium：$ARK_SVGA_CHROME → ~/.cache/ms-playwright/*/chrome-headless-shell|chrome → PATH 的 chromium／google-chrome。
-//   都找不到 → 明說跳過（exit 3），不產半套檔案。
+// 作法：把該物種所有格依座標排成一張透明底的圖；座標是自己排的，JSON 與 PNG 一定對得上。
+// 轉圖引擎（raster.mjs）：resvg 優先、headless Chromium 備援；都沒有 → 明說跳過（exit 3），不產半套檔案。
 //
 //   node sheet.mjs --out out/sheets [--names A,B|all] [--length 100] [--scale 1|2] [--facing up|right]
 //   node sheet.mjs --check out/sheets      # 驗 PNG 尺寸＝JSON、每格非空白、animations 與 frames 對得上
 //   node sheet.mjs --check out/sheets --pixi <pixi.min.js>   # 另外用真的 PixiJS 在 headless Chromium 跑 Spritesheet.parse（AC-6）
-// exit：0 成功／1 驗證失敗／2 參數錯／3 沒有 Chromium
+// exit：0 成功／1 驗證失敗／2 參數錯／3 沒有轉圖引擎
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { inflateSync } from 'node:zlib';
+import { decodePng, findChrome, pickEngine, rasterize } from './raster.mjs';
 import { creature, SPECIES, VERSION } from './svg_anim.mjs';
 
-const GAP = 2; // 格與格之間的透明間隔（避免縮放取樣時互相滲色）
+export { decodePng, findChrome };
 
-/** 找 headless Chromium；找不到回 null */
-export function findChrome() {
-  const env = process.env.ARK_SVGA_CHROME;
-  if (env && existsSync(env)) return env;
-  const base = path.join(homedir(), '.cache', 'ms-playwright');
-  if (existsSync(base)) {
-    for (const d of readdirSync(base).sort().reverse()) {
-      for (const sub of ['chrome-linux/chrome-headless-shell', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/chrome', 'chrome-linux64/chrome']) {
-        const p = path.join(base, d, sub);
-        if (existsSync(p)) return p;
-      }
-    }
-  }
-  for (const n of ['chromium', 'chromium-browser', 'google-chrome']) {
-    try { const p = execFileSync('which', [n], { encoding: 'utf8' }).trim(); if (p) return p; } catch { /* 沒有 */ }
-  }
-  return null;
-}
+const GAP = 2; // 格與格之間的透明間隔（避免縮放取樣時互相滲色）
 
 /** 排版：所有格一列（swim 再 catch），格寬高＝viewBox 取整 */
 export function layout(frames, meta) {
@@ -61,40 +42,8 @@ export function sheetJson(name, lay, meta, scale) {
   };
 }
 
-export function render(chrome, lay, scale, png) {
-  const tmp = mkdtempSync(path.join(tmpdir(), 'svga-sheet-'));
-  const html = path.join(tmp, 'sheet.html');
-  const body = lay.cells.map((c) => `<div style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px">${c.svg}</div>`).join('');
-  writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>${body}</body></html>`);
-  execFileSync(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
-    `--force-device-scale-factor=${scale}`, `--window-size=${lay.width},${lay.height}`, `--screenshot=${png}`, `file://${html}`], { stdio: 'ignore', timeout: 60000 });
-}
-
-// ── PNG 最小解碼（RGBA8、不交錯）：只為了驗「每格非空白」，不引第三方 ─────────
-export function decodePng(buf) {
-  if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('不是 PNG');
-  let off = 8, w = 0, h = 0, ct = 0, depth = 0;
-  const idat = [];
-  while (off < buf.length) {
-    const len = buf.readUInt32BE(off), type = buf.toString('ascii', off + 4, off + 8), data = buf.subarray(off + 8, off + 8 + len);
-    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; ct = data[9]; if (data[12]) throw new Error('不支援交錯 PNG'); }
-    if (type === 'IDAT') idat.push(data);
-    off += 12 + len;
-  }
-  if (depth !== 8 || (ct !== 6 && ct !== 2)) throw new Error(`不支援的 PNG 格式（depth ${depth}、color ${ct}）`);
-  const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), row = px.subarray(y * stride, (y + 1) * stride), prev = y ? px.subarray((y - 1) * stride, y * stride) : null;
-    for (let i = 0; i < stride; i++) {
-      const a = i >= bpp ? row[i - bpp] : 0, b = prev ? prev[i] : 0, c = prev && i >= bpp ? prev[i - bpp] : 0;
-      let v = src[i];
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
-      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
-      row[i] = v & 0xff;
-    }
-  }
-  return { w, h, bpp, px };
-}
+/** 舊介面（1.8.0 以前）：指定 Chromium 畫。新程式用 raster.mjs 的 pickEngine＋rasterize */
+export function render(chrome, lay, scale, png) { rasterize(lay, scale, png, { engine: 'chrome', chrome }); }
 
 /** 驗一組 sheet：PNG 尺寸＝JSON、每格有不透明像素、animations 只指向存在的 frame */
 export function checkSheet(dir, name) {
@@ -158,19 +107,19 @@ export function pixiParse(dir, names, pixiPath, chrome = findChrome()) {
   return problems;
 }
 
-export function buildSheets({ out, names, length = 100, scale = 1, facing = 'up', chrome = findChrome() }) {
-  if (!chrome) return { skipped: '找不到 headless Chromium（設 ARK_SVGA_CHROME 或安裝 playwright chromium）—— 跳過，未產任何檔案', built: [] };
+export function buildSheets({ out, names, length = 100, scale = 1, facing = 'up', chrome, engine }) {
+  const work = names.map((name) => { const { frames, meta } = creature({ name, length, facing }); return { meta, lay: layout(frames, meta) }; });
+  const pick = pickEngine(work.flatMap((x) => x.lay.cells.map((c) => c.svg)), { chrome, engine });
+  if (pick.skipped) return { skipped: `${pick.skipped} —— 跳過，未產任何檔案`, built: [] };
   mkdirSync(out, { recursive: true });
   const built = [];
-  for (const name of names) {
-    const { frames, meta } = creature({ name, length, facing });
-    const lay = layout(frames, meta);
-    render(chrome, lay, scale, path.join(out, `${meta.name}.png`));
+  for (const { meta, lay } of work) {
+    rasterize(lay, scale, path.join(out, `${meta.name}.png`), pick);
     writeFileSync(path.join(out, `${meta.name}.json`), JSON.stringify(sheetJson(meta.name, lay, meta, scale), null, 1) + '\n');
     built.push(meta.name);
   }
   writeFileSync(path.join(out, 'index.json'), JSON.stringify({ version: VERSION, length, scale, facing, sheets: built.map((n) => `${n}.json`) }, null, 2) + '\n');
-  return { built };
+  return { built, engine: pick.engine };
 }
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
@@ -191,5 +140,5 @@ if (isMain) {
   const names = !n || n === 'all' ? Object.keys(SPECIES) : n.split(',').map((x) => x.trim()).filter(Boolean);
   const r = buildSheets({ out: opt('out'), names, length: Number(opt('length', 100)), scale: Number(opt('scale', 1)), facing: opt('facing', 'up') });
   if (r.skipped) { console.error(`⏭  ${r.skipped}`); process.exit(3); }
-  console.log(`✅ ${r.built.length} 組 sheet → ${opt('out')}（index.json）`);
+  console.log(`✅ ${r.built.length} 組 sheet → ${opt('out')}（index.json，${r.engine}）`);
 }

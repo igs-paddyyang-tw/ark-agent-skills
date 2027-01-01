@@ -3,7 +3,7 @@
 ## 什麼時候用
 
 要在 PixiJS 播一段**短循環動畫**（老虎機符號中獎、按鈕呼吸、金幣翻面、道具跳動），手上只有一張圖、不想買 Spine。
-全程免費：本 skill 產圖、headless Chromium 截圖、PixiJS 內建 `AnimatedSprite` 播放；要併進專案資產管線時用官方免費的 **AssetPack**。
+全程免費：本 skill 產圖、resvg 轉圖（或 headless Chromium）、PixiJS 內建 `AnimatedSprite` 播放；要併進專案資產管線時用官方免費的 **AssetPack**。
 
 | 需求 | 用什麼 |
 |---|---|
@@ -88,4 +88,4 @@ npx assetpack
 
 - 本頁只做**整張圖**的動作；部件各自動要骨架動畫（見上表）。
 - 點陣來源（`--png`）只是被移動、縮放、加光，不改像素、不描形；要向量化用 `trace.mjs`。
-- 截圖會用建置機器的 Chromium 字型與繪製；同參數同一台機器逐位元組相同，換機器像素可能微差（JSON 與格數不變）。
+- 轉圖預設 resvg（不用系統字型）；改用 Chromium 時由該機器的瀏覽器版本繪製，換機器像素可能微差（JSON 與格數不變）。同一批素材不要混用兩個引擎。

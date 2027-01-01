@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 (ark-svg-animation 1.9.0 —— SVG 轉圖改用 resvg，Chromium 備援)
+
+> Paddy 2027-01-01 #D3 選 1：SVG 轉圖改 resvg，量完再決定要不要 Rust。
+
+- 新 `raster.mjs`：`export_png`／`sheet`／`pixi_anim`／`trace --sheet` 共用；resvg（wasm）優先，沒裝或內容需要瀏覽器時改用 Chromium；`ARK_SVGA_ENGINE=auto|resvg|chrome`
+- 實測：5 個符號 719→171 ms、61 種圖集 9.4→2.6 秒；單張大圖集沒有變快（12 格 2 倍 750→1009 ms）
+- 新 `raster_compare.mjs`：gamekit 全部樣本、61 物種、四種動作共 203 組與 Chromium 比對，沒有成片差異，只有 1 px 邊緣線
+- 影響：指令與 JSON 不變；**裝了 resvg 之後重產的 PNG 邊緣像素會與舊圖略有不同**，同一批素材不要混用。沒裝 resvg 的環境行為與 1.8.0 相同
+
 ## 2026-12-31 (ark-game-art 1.8.0 —— 效能改寫，輸出像素不變)
 
 > Paddy 12-31：依《ark-game-art 效能與 Rust／WASM 適用性分析》進行優化。先改 Python 結構，不引入 Rust。

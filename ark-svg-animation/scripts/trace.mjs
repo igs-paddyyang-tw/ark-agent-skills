@@ -304,7 +304,7 @@ export function storyboardSvg(frames, meta, cols = Math.min(4, frames.length), g
 const isMain = typeof process !== 'undefined' && process.argv?.[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const fs = await import('node:fs'), path = (await import('node:path')).default, { execFileSync } = await import('node:child_process'), os = await import('node:os');
-  const { decodePng, findChrome, render, layout, sheetJson } = await import('./sheet.mjs');
+  const { decodePng, layout, sheetJson } = await import('./sheet.mjs'), { findChrome, pickEngine, rasterize } = await import('./raster.mjs');
   const { checkSecurity, checkWellFormed } = await import('./verify_svg.mjs');
   const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : d; }, has = (k) => a.includes(`--${k}`);
   const t0 = Date.now();
@@ -351,8 +351,8 @@ if (isMain) {
   fs.writeFileSync(path.join(out, 'preview.html'), `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${meta.name}</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;gap:16px;background:Canvas;color:CanvasText;font:14px system-ui,sans-serif}svg{max-width:92vw;height:auto}.s svg{max-width:96vw}</style></head><body><div>${animSvg(list, meta, 3)}</div><div class="s">${storyboardSvg(list, meta)}</div><p>${meta.name}｜${meta.frames} 格｜${meta.fps} FPS｜${meta.viewBox.join('×')}｜${meta.palette.length} 色｜單格最大 ${(meta.bytes.max / 1024).toFixed(1)} KB</p></body></html>`);
   let sheet = null;
   if (has('sheet')) {
-    const chrome = findChrome(); if (!chrome) { console.error('⏭  --sheet 需要 headless Chromium（設 ARK_SVGA_CHROME）—— 向量檔已產出，sheet 跳過'); process.exitCode = 3; }
-    else { const scale = Number(opt('scale', 2)), lay = layout(frames, meta); render(chrome, lay, scale, path.join(out, `${meta.name}.png`)); const j = sheetJson(meta.name, lay, meta, scale); j.meta.version = TRACE_VERSION; j.meta.fps = meta.fps; fs.writeFileSync(path.join(out, `${meta.name}.json`), JSON.stringify(j, null, 1) + '\n'); sheet = `${meta.name}.json`; }
+    const pick = pickEngine(list); if (pick.skipped) { console.error(`⏭  --sheet：${pick.skipped} —— 向量檔已產出，sheet 跳過`); process.exitCode = 3; }
+    else { const scale = Number(opt('scale', 2)), lay = layout(frames, meta); rasterize(lay, scale, path.join(out, `${meta.name}.png`), pick); const j = sheetJson(meta.name, lay, meta, scale); j.meta.version = TRACE_VERSION; j.meta.fps = meta.fps; fs.writeFileSync(path.join(out, `${meta.name}.json`), JSON.stringify(j, null, 1) + '\n'); sheet = `${meta.name}.json`; }
   }
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ ...meta, files, sheet, ms: Date.now() - t0 }, null, 2) + '\n');
   meta.warnings.forEach((x) => console.log('⚠️ ', x));

@@ -4,7 +4,7 @@
 
 前端打包不能依賴 `.kiro/skills/…` 路徑 → **複製 `scripts/` 整個目錄**進專案（例：`pixi-client/packages/svg-anim/`），
 在專案的來源清單（例：`VENDORED.json`）記上游 repo、commit、`VERSION`、sha256。更新時重新複製並比對 `VERSION`。
-`scripts/` 只依賴自己（零相依）；`sheet.mjs`／`verify_svg.mjs` 只在 node 用，可不打包。
+`scripts/` 只依賴自己（零相依）；`sheet.mjs`／`raster.mjs`／`verify_svg.mjs` 只在 node 用，可不打包（resvg 是建置期選用套件，不進前端）。
 
 ## 函式庫
 

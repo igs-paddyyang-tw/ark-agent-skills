@@ -23,8 +23,8 @@ metadata:
   category: view
   form: executor
   domain: game
-  version: "1.8.0"
-  updated: 2026-12-16
+  version: "1.9.0"
+  updated: 2027-01-01
   outputs:
     - { format: data, audience: ai }
     - { format: png, audience: human }
@@ -112,8 +112,13 @@ node $S/pixi_anim.mjs --check out/wild [--pixi pixi.min.js]              # 圖�
 node $S/palette.mjs --image ref.jpg [--json]                           # 參考圖 → 色票（只取色，給 scene 的 palette）
 node $S/gamekit.mjs preview --out kit.html [--profile texture|flat]    # 全部 kind × 4 theme
 ARK_SVGA_PIXI=node_modules/pixi.js/dist/pixi.min.js node $S/pixi_check.mjs   # flat 輸出：PixiJS 與瀏覽器形狀比對
+node $S/raster_compare.mjs [--out DIR]                                 # 兩個轉圖引擎逐素材比對（升級 resvg、新增素材類型後跑）
 node --test $S/tests/*.test.mjs
 ```
+
+**轉圖引擎（1.9.0，`raster.mjs`）**：`export_png`／`sheet`／`pixi_anim`／`trace --sheet` 預設用 resvg，沒裝或內容要瀏覽器才畫得對（`<text>`、CSS 動畫、外部資源）時自動改用 headless Chromium，都沒有 exit 3。
+安裝一次：`npm i --prefix ~/.cache/ark-resvg @resvg/resvg-wasm@2.6.2`（或裝在專案 node_modules）。`ARK_SVGA_ENGINE=chrome` 強制用瀏覽器。
+🔴 兩個引擎的邊緣抗鋸齒略有不同，**同一批素材不要混用**；要在舊圖上補幾張時用原本的引擎。取色、PixiJS 解析、`pixi_check` 仍需要 Chromium。
 
 | 參數 | 說明 |
 |---|---|
@@ -148,6 +153,7 @@ humanoid 另有：`form`（walk／crawl／boss）、`stage`、`ref`、`look`（`
 
 | 版本 | 日期 | 變更 |
 |---|---|---|
+| 1.9.0 | 2027-01-01 | 新 `raster.mjs`：SVG 轉 PNG 改 resvg（wasm）優先、Chromium 備援；沒有瀏覽器的環境也能出圖。實測 5 個符號 719→171 ms、61 種圖集 9.4→2.6 秒；**單張大圖集沒有變快**（wild 12 格 2 倍：750→1009 ms）。避開 resvg 兩個問題：曲線漸層範圍用控制點算（轉圖前在極值點切線）、畫布外的裁切群組會崩潰（逐格畫再拼）。新 `raster_compare.mjs`：203 組素材與 Chromium 比對，沒有成片差異；測試 +12 |
 | 1.8.0 | 2026-12-16 | `export_png.mjs --creature`：生物立繪（swim 第 0 格）或 `--strip` 游動連續圖 → 透明底，交 ark-game-art 切格＋衍生；`*_CRAB` 預設朝上（朝右會轉 90°）、未登錄名稱回報 fallback 並 exit 1；19 種原創魚驗證；測試 +1 |
 | 1.7.0 | 2026-12-16 | 新 `export_png.mjs`：gamekit 素材 → 透明底 PNG（四邊留白、有 alpha、非空白守門；`--batch`）；向量素材給 ark-game-art 前一律透明底（綠幕會染到半透明陰影，12-16 元寶實測）；測試 +2（貼邊反證）|
 | 1.6.0 | 2026-12-16 | 新 `pixi_anim.mjs`＋`references/pixi-anim.md`（PixiJS 免費自建動畫 SOP）：來源 gamekit／自己的 SVG／自己的 PNG，動作 `win`／`pulse`／`bounce`／`flip` → 逐格 PNG、圖集（TexturePacker hash，多列排版每邊 ≤ 4096——一列 8396 px 在 GPU 上整張變黑，實測抓到）、AssetPack `{tps}` 資料夾、PixiJS v8 `AnimatedSprite` 示範頁（`preferWorkers: false`）；`--check` 驗尺寸、上限、非空白、有動、真的 PixiJS 解析；零相依 PNG 編碼；既有輸出逐位元組不變；測試 +5（Paddy 12-16） |
